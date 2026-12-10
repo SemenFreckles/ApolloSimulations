@@ -1,0 +1,365 @@
+"use client";
+
+import { Client, type Room } from "colyseus.js";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { TIME_SCALES, type Certainty, type Clock } from "@apollo/sim-core";
+import { districts, noteById } from "@apollo/content/src/client";
+import type { Live, NpcLive, NpcPublic } from "@/lib/live";
+import { loadSettings, playerKey, saveSettings, type Settings } from "@/lib/settings";
+import Scene, { type SceneHandle } from "./Scene";
+
+const SERVER = process.env.NEXT_PUBLIC_WORLDS_SERVER || "ws://localhost:2567";
+const district = districts[0]!;
+
+interface Line {
+  who: "you" | "npc" | "system";
+  text: string;
+  original?: string | null;
+  lang?: string | null;
+  action?: string | null;
+  scripted?: boolean;
+  invented?: boolean;
+}
+
+const CERTAINTY: Record<Certainty, { label: string; tone: string }> = {
+  attested: { label: "Attested in ancient sources", tone: "bg-emerald-900/70 text-emerald-200" },
+  reconstructed: { label: "Reconstructed from evidence", tone: "bg-sky-900/70 text-sky-200" },
+  debated: { label: "Debated by scholars", tone: "bg-amber-900/70 text-amber-200" },
+  extrapolated: { label: "Extrapolated: a reasoned guess", tone: "bg-orange-900/70 text-orange-200" },
+  invented: { label: "Invented for the simulation", tone: "bg-rose-900/70 text-rose-200" },
+};
+
+const ERRORS: Record<string, string> = {
+  too_far: "They are too far away to hear you.",
+  busy: "Wait for them to answer.",
+  too_fast: "Give them a moment.",
+  too_many: "You have talked a great deal. Walk for a while and try again in a few minutes.",
+};
+
+const SPEED_LABEL: Record<number, string> = { 1: "Real time", 30: "×30", 120: "×120", 600: "×600" };
+
+export default function Game() {
+  const router = useRouter();
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [status, setStatus] = useState<"connecting" | "ready" | "failed" | "closed">("connecting");
+  const [npcs, setNpcs] = useState<NpcPublic[]>([]);
+  const [modelLive, setModelLive] = useState(true);
+  const [hud, setHud] = useState({ date: "", hour: "", timeScale: 30, paused: false });
+  const [near, setNear] = useState<string | null>(null);
+  const [talkTo, setTalkTo] = useState<string | null>(null);
+  const [logs, setLogs] = useState<Record<string, Line[]>>({});
+  const [waiting, setWaiting] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [noteId, setNoteId] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [thirdPerson, setThirdPerson] = useState(false);
+  const [help, setHelp] = useState(true);
+
+  const room = useRef<Room | null>(null);
+  const scene = useRef<SceneHandle | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const logEnd = useRef<HTMLDivElement>(null);
+  const labels = useRef(new Map<string, HTMLDivElement>());
+  const live = useRef<Live>({
+    clock: { year: -1, day: 98, minute: 420 } as Clock,
+    npcs: new Map<string, NpcLive>(),
+    player: { x: district.spawn.x, z: district.spawn.z, heading: district.spawn.heading, pitch: 0 },
+    keys: new Set<string>(),
+    thirdPerson: false,
+    frozen: false,
+    correction: null,
+  });
+
+  const exit = useCallback(() => {
+    // Instant exit: no confirmation. Leave the room and go straight to the menu.
+    try {
+      room.current?.send("exit");
+      void room.current?.leave();
+    } catch {}
+    document.exitPointerLock?.();
+    router.push("/");
+  }, [router]);
+
+  // ── connection ────────────────────────────────────────────────
+  useEffect(() => {
+    const s = loadSettings();
+    if (!s) {
+      router.replace("/");
+      return;
+    }
+    setSettings(s);
+    let cancelled = false;
+    let joined: Room | null = null;
+    new Client(SERVER)
+      .create("roma_mea", { ...s, key: playerKey() })
+      .then((r) => {
+        if (cancelled) return void r.leave();
+        joined = r;
+        room.current = r;
+        r.onMessage("init", (m: { you: { x: number; z: number; heading: number }; npcs: NpcPublic[]; live: boolean }) => {
+          Object.assign(live.current.player, { x: m.you.x, z: m.you.z, heading: m.you.heading });
+          setNpcs(m.npcs);
+          setModelLive(m.live);
+          setStatus("ready");
+        });
+        r.onMessage("state", (m: { clock: Clock; date: string; hour: string; timeScale: number; paused: boolean; npcs: NpcLive[] }) => {
+          live.current.clock = m.clock;
+          live.current.npcs = new Map(m.npcs.map((n) => [n.id, n]));
+          setHud((h) => (h.date === m.date && h.hour === m.hour && h.timeScale === m.timeScale && h.paused === m.paused ? h : { date: m.date, hour: m.hour, timeScale: m.timeScale, paused: m.paused }));
+        });
+        r.onMessage("correct", (m: { x: number; z: number }) => (live.current.correction = m));
+        r.onMessage("event", () => {});
+        r.onMessage("reply", (m: { npcId: string; error?: string; speech?: string; original?: string | null; original_language?: string | null; action?: string | null; source?: string; invented?: boolean; live?: boolean; ends_conversation?: boolean }) => {
+          setWaiting(false);
+          if (typeof m.live === "boolean") setModelLive(m.live);
+          const line: Line = m.error
+            ? { who: "system", text: ERRORS[m.error] ?? "They do not answer." }
+            : { who: "npc", text: m.speech ?? "", original: m.original, lang: m.original_language, action: m.action, scripted: m.source === "scripted", invented: m.invented };
+          setLogs((l) => ({ ...l, [m.npcId]: [...(l[m.npcId] ?? []), line, ...(m.ends_conversation ? [{ who: "system" as const, text: "They turn away. The conversation is over for now." }] : [])] }));
+        });
+        r.onLeave(() => !cancelled && setStatus((st) => (st === "ready" ? "closed" : st)));
+      })
+      .catch(() => !cancelled && setStatus("failed"));
+    return () => {
+      cancelled = true;
+      void joined?.leave();
+    };
+  }, [router]);
+
+  // ── panels freeze movement and release the mouse ──────────────
+  const panelOpen = !!talkTo || !!noteId;
+  useEffect(() => {
+    live.current.frozen = !!talkTo;
+    if (panelOpen) document.exitPointerLock?.();
+    if (talkTo) setTimeout(() => input.current?.focus(), 30);
+  }, [talkTo, panelOpen]);
+  useEffect(() => {
+    live.current.thirdPerson = thirdPerson;
+  }, [thirdPerson]);
+  useEffect(() => {
+    void logEnd.current?.scrollIntoView({ block: "end" });
+  }, [logs, waiting, talkTo]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2600);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  // Walking away ends the conversation.
+  useEffect(() => {
+    if (talkTo && near !== talkTo) setTalkTo(null);
+  }, [near, talkTo]);
+
+  // ── keyboard ──────────────────────────────────────────────────
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.tagName === "INPUT";
+      if (e.key === "Escape") {
+        setTalkTo(null);
+        setNoteId(null);
+        setHelp(false);
+        return;
+      }
+      if (typing) return;
+      const k = e.key.toLowerCase();
+      live.current.keys.add(k);
+      if (k.startsWith("arrow") || k === " ") e.preventDefault();
+      if (k === "e" && near && !talkTo) {
+        e.preventDefault();
+        setHelp(false);
+        setNoteId(null);
+        setTalkTo(near);
+      } else if (k === "n") {
+        const id = scene.current?.inspect() ?? null;
+        if (id && noteById(id)) setNoteId(id);
+        else setToast("Nothing here has a note. Look at a building and press N.");
+      } else if (k === "v") setThirdPerson((t) => !t);
+      else if (k === "h") setHelp((h) => !h);
+    };
+    const up = (e: KeyboardEvent) => live.current.keys.delete(e.key.toLowerCase());
+    const blur = () => live.current.keys.clear();
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+    };
+  }, [near, talkTo]);
+
+  const say = () => {
+    const text = draft.trim();
+    if (!text || !talkTo || waiting) return;
+    setDraft("");
+    if (text.toLowerCase() === "/exit") return exit();
+    setLogs((l) => ({ ...l, [talkTo]: [...(l[talkTo] ?? []), { who: "you", text }] }));
+    setWaiting(true);
+    room.current?.send("speak", { npcId: talkTo, text });
+  };
+
+  const updateSetting = (patch: Partial<Settings>) => {
+    if (!settings) return;
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    saveSettings(next);
+    room.current?.send("settings", patch);
+  };
+
+  const onMove = useCallback((x: number, z: number, heading: number) => room.current?.send("move", { x, z, heading }), []);
+
+  if (status === "failed" || status === "closed") {
+    return (
+      <main className="mx-auto max-w-lg px-6 py-24">
+        <h1 className="font-serif text-3xl">{status === "failed" ? "The world server can't be reached" : "You have left Rome"}</h1>
+        {status === "failed" && (
+          <p className="mt-3 text-dim">
+            Nothing answered at <code className="text-parchment">{SERVER}</code>. Start it with <code className="text-parchment">npm run worlds:dev</code> and try again.
+          </p>
+        )}
+        <button onClick={() => router.push("/")} className="mt-6 rounded bg-ochre px-4 py-2 font-semibold text-night">Back to the menu</button>
+      </main>
+    );
+  }
+
+  const npc = npcs.find((n) => n.id === talkTo);
+  const nearNpc = npcs.find((n) => n.id === near);
+  const note = noteById(noteId ?? undefined);
+  const log = talkTo ? logs[talkTo] ?? [] : [];
+
+  return (
+    <div className="fixed inset-0 select-none overflow-hidden">
+      {status === "ready" && <Scene live={live} district={district} npcs={npcs} onNear={setNear} onMove={onMove} handle={scene} labels={labels} />}
+      {npcs.map((n) => (
+        <div key={n.id} ref={(el) => { if (el) labels.current.set(n.id, el); }} style={{ display: "none" }} className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded bg-black/55 px-2 py-0.5 text-xs">
+          {n.name}
+        </div>
+      ))}
+      {status === "connecting" && <p className="p-8 text-dim">Entering the Forum…</p>}
+
+      {/* crosshair */}
+      {!thirdPerson && !panelOpen && <div className="pointer-events-none absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/70" />}
+
+      {/* date and hour */}
+      <button onClick={() => setNoteId("seasonal_hours")} className="absolute left-4 top-4 rounded-lg border border-edge bg-panel/85 px-4 py-2 text-left backdrop-blur hover:border-ochre" title="How Roman hours work">
+        <div className="font-serif text-lg leading-tight">{hud.hour || "…"}</div>
+        <div className="text-xs text-dim">{hud.date} · Forum Romanum</div>
+      </button>
+
+      {/* controls: Exit is always here, always one click */}
+      <div className="absolute right-4 top-4 flex flex-wrap items-center justify-end gap-2">
+        <div className="flex overflow-hidden rounded-lg border border-edge bg-panel/85 text-sm backdrop-blur">
+          <button onClick={() => room.current?.send("time", { paused: !hud.paused })} className={`px-3 py-2 ${hud.paused ? "bg-ochre text-night" : "hover:bg-edge"}`}>
+            {hud.paused ? "Resume" : "Pause"}
+          </button>
+          {TIME_SCALES.filter((t) => t > 0).map((t) => (
+            <button key={t} onClick={() => room.current?.send("time", { timeScale: t, paused: false })} className={`border-l border-edge px-3 py-2 ${!hud.paused && hud.timeScale === t ? "bg-edge text-ochre" : "hover:bg-edge"}`}>
+              {SPEED_LABEL[t]}
+            </button>
+          ))}
+        </div>
+        <button onClick={() => updateSetting({ language: settings?.language === "english" ? "original" : "english" })} className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre" title="Language people speak in">
+          {settings?.language === "original" ? "Latin / Greek + English" : "English"}
+        </button>
+        <button onClick={() => setThirdPerson((t) => !t)} className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre">
+          {thirdPerson ? "Third person" : "First person"}
+        </button>
+        <button onClick={exit} className="rounded-lg bg-cinnabar px-4 py-2 text-sm font-semibold text-white hover:brightness-110">Exit</button>
+      </div>
+
+      {!modelLive && status === "ready" && (
+        <div className="absolute left-4 top-20 max-w-xs rounded border border-amber-700/60 bg-amber-950/80 px-3 py-2 text-xs text-amber-200">
+          No Claude API credentials on the server: people answer with a few scripted lines. Set ANTHROPIC_API_KEY and restart the server for real conversation.
+        </div>
+      )}
+
+      {help && status === "ready" && !panelOpen && (
+        <div className="absolute bottom-6 left-4 max-w-sm rounded-lg border border-edge bg-panel/90 p-4 text-sm backdrop-blur">
+          <p className="font-serif text-base">Finding your way</p>
+          <ul className="mt-2 space-y-1 text-dim">
+            <li><b className="text-parchment">Click</b> the view to look around with the mouse</li>
+            <li><b className="text-parchment">W A S D</b> or arrow keys to walk, <b className="text-parchment">Shift</b> to hurry</li>
+            <li><b className="text-parchment">E</b> speak to someone nearby</li>
+            <li><b className="text-parchment">N</b> Historian&apos;s Note for the building you are looking at</li>
+            <li><b className="text-parchment">V</b> first / third person · <b className="text-parchment">H</b> hide this</li>
+          </ul>
+        </div>
+      )}
+
+      {nearNpc && !talkTo && (
+        <div className="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 rounded-full border border-edge bg-panel/90 px-4 py-2 text-sm">
+          <b className="text-ochre">E</b> — speak to {nearNpc.name}
+        </div>
+      )}
+      {toast && <div className="pointer-events-none absolute bottom-36 left-1/2 -translate-x-1/2 rounded bg-black/70 px-3 py-1.5 text-sm">{toast}</div>}
+
+      {/* conversation */}
+      {npc && (
+        <div className="absolute bottom-4 left-1/2 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2 select-text rounded-lg border border-edge bg-panel/95 shadow-xl backdrop-blur">
+          <div className="flex items-start justify-between gap-3 border-b border-edge px-4 py-3">
+            <div>
+              <div className="font-serif text-lg leading-tight">{npc.name}</div>
+              <div className="text-xs text-dim">{npc.trade}</div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {!npc.historical && (
+                <button onClick={() => setNoteId("invented_people")} className={`rounded px-2 py-0.5 text-xs ${CERTAINTY.invented.tone}`} title="Why this person is invented">
+                  Invented person
+                </button>
+              )}
+              <button onClick={() => setTalkTo(null)} className="rounded px-2 py-0.5 text-sm text-dim hover:text-parchment" aria-label="End conversation">Esc ✕</button>
+            </div>
+          </div>
+          <div className="max-h-56 space-y-2 overflow-y-auto px-4 py-3 text-sm">
+            {log.length === 0 && <p className="text-dim">{live.current.npcs.get(npc.id)?.doing ? `${npc.name} is ${live.current.npcs.get(npc.id)!.doing}.` : ""} Say something.</p>}
+            {log.map((l, i) =>
+              l.who === "you" ? (
+                <p key={i} className="text-dim"><span className="text-parchment/70">You:</span> {l.text}</p>
+              ) : l.who === "system" ? (
+                <p key={i} className="italic text-amber-200/80">{l.text}</p>
+              ) : (
+                <div key={i}>
+                  {l.action && <p className="text-xs italic text-dim">{l.action}</p>}
+                  {l.original && <p className="font-serif text-base italic text-ochre" lang={l.lang === "greek" ? "el" : "la"}>{l.original}</p>}
+                  <p className={l.original ? "text-dim" : "text-parchment"}>{l.text}</p>
+                  {(l.scripted || l.invented) && (
+                    <p className="mt-0.5 text-[11px] text-dim/80">
+                      {l.scripted ? "Scripted line (language model unavailable)" : "Contains an invented everyday detail"}
+                    </p>
+                  )}
+                </div>
+              ),
+            )}
+            {waiting && <p className="text-dim">…</p>}
+            <div ref={logEnd} />
+          </div>
+          <form onSubmit={(e) => { e.preventDefault(); say(); }} className="flex gap-2 border-t border-edge p-3">
+            <input
+              ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={400}
+              placeholder={`Speak to ${npc.name.split(" ")[0]}…  (type /exit to leave the world)`}
+              className="min-w-0 flex-1 rounded border border-edge bg-night px-3 py-2 text-sm outline-none focus:border-ochre"
+            />
+            <button disabled={waiting || !draft.trim()} className="rounded bg-ochre px-4 py-2 text-sm font-semibold text-night disabled:opacity-40">Say</button>
+          </form>
+        </div>
+      )}
+
+      {/* Historian's Note */}
+      {note && (
+        <aside className="absolute right-4 top-20 w-[min(24rem,calc(100vw-2rem))] select-text rounded-lg border border-edge bg-panel/95 p-4 shadow-xl backdrop-blur">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] uppercase tracking-widest text-dim">Historian&apos;s Note</p>
+              <h2 className="font-serif text-xl leading-tight">{note.title}</h2>
+            </div>
+            <button onClick={() => setNoteId(null)} className="text-dim hover:text-parchment" aria-label="Close note">✕</button>
+          </div>
+          <span className={`mt-2 inline-block rounded px-2 py-0.5 text-xs ${CERTAINTY[note.certainty].tone}`}>{CERTAINTY[note.certainty].label}</span>
+          <p className="mt-3 text-sm leading-relaxed">{note.text}</p>
+          <p className="mt-3 text-xs text-dim">Evidence: {note.sources.join(" · ")}</p>
+        </aside>
+      )}
+    </div>
+  );
+}

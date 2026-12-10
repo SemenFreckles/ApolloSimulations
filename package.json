@@ -21,7 +21,8 @@
     "samples:zip": "tsx scripts/zip-samples.ts",
     "setup": "npm run storage:init && npm run db:deploy && npm run db:seed",
     "test": "vitest run",
-    "typecheck": "tsc -p apps/web --noEmit && tsc -p apps/worker --noEmit && tsc -p apps/play --noEmit"
+    "typecheck": "tsc -p apps/web --noEmit && tsc -p apps/worker --noEmit && tsc -p apps/play --noEmit && tsc -p apps/worlds-server --noEmit && tsc -p apps/worlds-web --noEmit",
+    "worlds:dev": "concurrently -n server,web -c green,yellow \"npm run dev -w @apollo/worlds-server\" \"npm run dev -w @apollo/worlds-web\""
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

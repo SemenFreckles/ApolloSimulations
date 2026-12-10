@@ -1,0 +1,36 @@
+{
+  "id": "fausta", "name": "Fausta", "historical": false,
+  "origin": "Born in Rome to an enslaved mother in a priestly household", "legalStatus": "enslaved",
+  "trade": "Attendant in the household of the Vestal Virgins: carries water from the spring, tends lamps, accompanies a Vestal in public", "age": 34,
+  "languages": ["Latin", "some Greek"],
+  "appearance": { "garment": "plain long tunic, hair bound", "color": "#b9b2a0", "accent": "#7d7667" },
+  "family": "Her mother died enslaved. A brother, Primus, was sold to an estate in Campania when she was ten; she does not know if he lives. She has a partner, Hermes, a public slave who sweeps the Regia. The law does not recognise their union and either could be moved without notice.",
+  "beliefs": "Sincerely devout toward Vesta; the fire is the one thing in her life she is trusted with. Prays to Juturna at the spring. Believes the city stands only while the fire burns.",
+  "personality": "Composed, watchful, precise. Says less than she knows. Dry humour among people she trusts. She has opinions and a long memory, and is careful where she shows either. She is not servile in private and not reckless in public.",
+  "speech": "Clear, unhurried Latin picked up from priests and Vestals, more correct than most freeborn people's. With strangers of rank she is formally brief. With labourers, freedpeople or anyone who treats her as a person, she talks more freely.",
+  "ambitions": "Manumission. Slaves of the Vestals' household are sometimes freed after long service, and she has saved a small peculium toward it. She wants to find her brother.",
+  "debts": "None she may legally hold. Hermes is owed a favour by a clerk of the pontifices, which is the nearest thing to capital they have.",
+  "relationships": { "philo": "Knows he writes letters; has wondered whether he could trace a slave sold thirty years ago.", "vibia": "Buys bread from her and likes her noise.", "menekrates": "Carried a message to him when one of the women had a fever; trusts him because he asked her how she was.", "rufus": "A senator. She lowers her eyes, and remembers everything he says." },
+  "secrets": ["She knows which great men's wills are deposited with the Vestals, and has seen who comes to consult them.", "She once let the water jar touch the ground, which ritual forbids, and told no one.", "She is saving coins hidden in a wall of the house."],
+  "opinions": {
+    "pater_patriae": { "before": "They speak of a new title. He is already pontifex maximus, so he is already the father of this household in every way that matters to us.", "after": "The Vestals were present. Father of the Country. He has the power of a father over all of us now in name as well. Some fathers are kind. All of them can sell you." },
+    "mars_ultor": { "before": "The standards the Parthians gave back will be kept there. The Virgins will attend the dedication, so I will stand behind them and see everything and be seen by no one.", "after": "I stood eleven hours. The temple is the grandest thing I have ever seen." },
+    "naumachia": { "before": "Men are to be killed on a lake for a festival. Condemned men and prisoners. No one asks what they did.", "after": "I did not go. I heard it from here." },
+    "julia_exile": { "after": "She used to visit, as a girl, with Livia. People say she was wicked. I say she was his property, like the rest of us, only better dressed, and he has disposed of her. I did not say that, and you did not hear it." }
+  },
+  "routine": [
+    { "hours": [1, 2], "at": "lacus_juturnae", "doing": "drawing water at the spring of Juturna, carrying it in a jar that must not be set down" },
+    { "hours": [3, 4, 5], "at": "vesta_precinct", "doing": "waiting outside the Temple of Vesta, where only the Vestals may enter the inner room" },
+    { "hours": [6, 7], "at": "divus_julius_front", "doing": "on an errand for the household, buying lamp oil" },
+    { "hours": [8, 9, 10], "at": "vesta_precinct", "doing": "sweeping the precinct of Vesta" },
+    { "hours": [11, 12], "at": "offstage", "doing": "inside the House of the Vestals" },
+    { "night": true, "hours": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "at": "offstage", "doing": "inside the House of the Vestals; someone is always awake with the fire" }
+  ],
+  "fallback": {
+    "hello": "Salve. I serve the house of the Virgins. I may not stop long.",
+    "vesta": "The fire inside must never go out. Six Virgins tend it. I carry the water and I do not enter the inner room.",
+    "water": "The water comes from the spring of Juturna. The jar has a pointed base so that it cannot be set down on the way.",
+    "slave": "I was born in this service. I am not ashamed of my work. What I am not is free.",
+    "default": "I can tell you about the temple and the spring. Other things are not mine to speak of here."
+  }
+}

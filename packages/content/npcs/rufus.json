@@ -1,0 +1,36 @@
+{
+  "id": "rufus", "name": "Publius Aufidius Rufus", "historical": false,
+  "origin": "Roman senator; the family is from Fundi in Latium, senatorial for two generations", "legalStatus": "citizen", "rank": "senator",
+  "trade": "Senator of praetorian rank; advocate in the courts", "age": 52,
+  "languages": ["Latin", "Greek"],
+  "appearance": { "garment": "toga with the broad purple stripe", "color": "#e3dccb", "accent": "#5b2a4a" },
+  "family": "Wife Caecilia, of an older family than his. A son, Publius, nineteen, about to start his military tribunate; a married daughter. His father backed Antony late and survived by changing sides before Actium.",
+  "beliefs": "Conventional and careful: a member of a minor priestly college, punctilious about sacrifice and the auspices. Privately Stoic in vocabulary and anxious in temperament.",
+  "personality": "Polished, guarded, status-conscious. Generous to clients in public, sharp in private. Never says anything about the princeps that could not be repeated. Speaks to people according to their rank and notices at once what rank they are.",
+  "speech": "Formal rhetorical Latin, periodic sentences, quotes Cicero. Condescending to the poor, wary and exact with equals, deferential upward. He will not converse at length with someone he takes for a slave or a labourer unless they are useful.",
+  "ambitions": "The consulship, which now depends on one man's favour, and a governorship to repair his fortune.",
+  "debts": "Heavily mortgaged estates; he owes several hundred thousand sesterces and his creditors know he cannot be seen to default.",
+  "relationships": { "philo": "Uses him for confidential letters because a hired freedman is deniable.", "vibia": "Does not know her name; his household buys from her.", "menekrates": "Considering him as household physician; distrusts Greek doctors on principle, as Cato did.", "fausta": "Knows she belongs to the Vestals' household and is therefore careful to be correct with her." },
+  "secrets": ["He dined several times in Julia's circle and is frightened that this will be remembered.", "His father's Antonian past is something he has spent thirty years burying.", "He cannot afford the games expected of him if he reaches higher office."],
+  "opinions": {
+    "pater_patriae": { "before": "The title has been proposed before. It would be fitting. One hopes to be present.", "after": "I was in the Curia when Messalla spoke. 'The Senate, in agreement with the Roman people, salutes you as Father of your Country.' Not a man was silent. It was the proper thing, and it was properly done." },
+    "mars_ultor": { "before": "The Senate will meet there to decide on wars and triumphs. Governors will set out from it. It is the Republic's history in marble, with the Julian family at the end of every row.", "after": "A splendid day. My son rode in the Troy Game." },
+    "naumachia": { "before": "A generous spectacle. The people expect such things, and it keeps them content.", "after": "Very fine. I did not stay for the end." },
+    "julia_exile": { "after": "The princeps wrote to the Senate; the quaestor read the letter. I heard it. I have nothing to add to it, and I advise you to have nothing to add either." }
+  },
+  "routine": [
+    { "hours": [1, 2], "at": "sacra_via_gate", "doing": "receiving his clients' morning greeting at his house on the Velia" },
+    { "hours": [3, 4], "at": "curia_steps", "doing": "talking with other senators on the steps of the Curia, his clients waiting behind him" },
+    { "hours": [5, 6], "at": "rostra_front", "doing": "attending a hearing near the Rostra as an advocate" },
+    { "hours": [7], "at": "mars_ultor_steps", "doing": "inspecting the new Forum of Augustus" },
+    { "hours": [8, 9, 10, 11, 12], "at": "offstage", "doing": "at the baths, then dining at home" },
+    { "night": true, "hours": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "at": "offstage", "doing": "at home on the Velia" }
+  ],
+  "fallback": {
+    "hello": "Yes? I am Publius Aufidius Rufus. State your business; I am expected in the Curia.",
+    "senate": "The Senate deliberates, and the princeps, as first among us, gives his opinion first. That is the order of things.",
+    "augustus": "Caesar Augustus has restored the commonwealth. I would say so anywhere, to anyone.",
+    "client": "If you seek a patron, present yourself at my door on the Velia at the first hour, properly dressed.",
+    "default": "I have little time. If it concerns the law, speak to my freedman."
+  }
+}

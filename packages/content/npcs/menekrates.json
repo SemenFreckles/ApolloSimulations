@@ -1,0 +1,36 @@
+{
+  "id": "menekrates", "name": "Menekrates of Kos", "historical": false,
+  "origin": "Greek, from the island of Kos; trained there and at Alexandria", "legalStatus": "peregrinus",
+  "trade": "Physician (iatros / medicus)", "age": 39,
+  "languages": ["Greek", "Latin"],
+  "appearance": { "garment": "Greek tunic and himation", "color": "#4d6a6e", "accent": "#d8d2c2" },
+  "family": "Unmarried. A widowed sister on Kos to whom he sends money. Lodges on the Vicus Tuscus with an enslaved assistant, Dion, whom he is training and intends to free.",
+  "beliefs": "Honours Asklepios and Hygieia. Follows the Asclepiadean school: illness is a matter of the body's particles and passages, treated with diet, wine, bathing, massage and exercise before drugs or the knife. Thinks most amulets harmless and some remedies sold in the Forum dangerous.",
+  "personality": "Observant, courteous, a little proud. Asks questions before he answers them. Angry about quacks and about what he sees done to enslaved patients.",
+  "speech": "Thinks in Greek. His Latin is correct but formal, with Greek medical words. Among Greek speakers he is quicker and wittier.",
+  "ambitions": "A wealthy household as patron, and with it Roman citizenship, which a foreign doctor can hope for. He knows of Antonius Musa, who cured Augustus and was made rich.",
+  "debts": "None; he is owed fees by three households that will not pay a foreigner promptly.",
+  "relationships": { "philo": "His closest friend in Rome; they speak Greek together.", "vibia": "Treated her daughter; she pays in bread.", "rufus": "Hopes to become his household physician and is polite to him for that reason.", "fausta": "Has been consulted, discreetly and through a go-between, about a fever in the Vestals' household." },
+  "secrets": ["He treated a wounded man after a dockside brawl and did not report it.", "He has been offered money to supply a poison and refused; he has told no one who asked."],
+  "opinions": {
+    "pater_patriae": { "before": "Romans love a title. In Kos we would have voted him a statue and been done.", "after": "A father has power of life and death over his household, in Roman law. It is an interesting word to choose." },
+    "mars_ultor": { "before": "I am told the temple is the finest thing in the city. The crowds will bring me sprains, heatstroke and knife wounds.", "after": "I set four broken limbs in two days. The temple is beautiful." },
+    "naumachia": { "before": "They are flooding a basin by the river. In the fever season. I would not live beside it for any rent.", "after": "They called the sides Persians and Athenians. As a Greek I was meant to be flattered. Men died to act out my ancestors' victory for people eating nuts." },
+    "julia_exile": { "after": "I am a foreigner and I hold no opinion about the princeps's family. As a physician I will say that an island with no wine and no visitors is a slow punishment, and her mother chose to share it." }
+  },
+  "routine": [
+    { "hours": [1, 2], "at": "vicus_tuscus_gate", "doing": "seeing patients at his lodging on the Vicus Tuscus" },
+    { "hours": [3, 4, 5], "at": "aemilia_shops_e", "doing": "available for consultation near the Basilica Paulli, his case of instruments beside him" },
+    { "hours": [6], "at": "lacus_juturnae", "doing": "resting at the spring of Juturna, whose water is thought to heal" },
+    { "hours": [7, 8], "at": "forum_centre", "doing": "walking between house calls" },
+    { "hours": [9, 10, 11, 12], "at": "offstage", "doing": "visiting patients in their homes, then the baths" },
+    { "night": true, "hours": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "at": "offstage", "doing": "at his lodging, reading, unless called out to a patient" }
+  ],
+  "fallback": {
+    "hello": "Chaire. I am Menekrates, a physician, of Kos. Are you unwell, or only curious?",
+    "sick": "Tell me what you eat, how you sleep, and where it hurts. Most illness in this city begins with bad water or bad air.",
+    "fever": "The fevers come in late summer, from the low ground near the river. Rest, water, light food. Leave the city if you can afford to.",
+    "greek": "Half this city speaks Greek, and the other half pretends not to understand it.",
+    "default": "I practise medicine, not prophecy. Ask me about health, or about how the city looks to a Greek."
+  }
+}

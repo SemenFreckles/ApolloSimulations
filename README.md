@@ -168,3 +168,56 @@ npm test
 - **Deferred to later phases:** Orbit feed and preview clips, new builds/rollback UI (the
   `GameVersion` table is ready), Studio analytics charts, comment word filters and user blocking,
   the DMCA form, SDK features, remix.
+
+---
+
+# APOLLO WORLDS — Rome, 2 BC (prototype)
+
+A living, historically grounded Rome you can walk through and talk to. It lives in this repo
+beside the platform: `packages/sim-core` (simulation), `packages/content` (history as data),
+`apps/worlds-server` (authoritative server + NPC minds), `apps/worlds-web` (3D client).
+Specs: `docs/world-bible.md`, `docs/public-sim.md`, `docs/private-sim.md`. Design:
+`docs/architecture.md`. What is built and what is not: `docs/roadmap.md`.
+
+**Milestone 1 is built:** a walkable Forum Romanum, day and night on Roman seasonal hours, and
+five people you can talk to, in the private mode (*Roma Mea*).
+
+## Run it
+
+It needs Node 20+ and nothing else: no database, Redis or Docker for this milestone.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+Put your Claude API key in `.env` as `ANTHROPIC_API_KEY=...` (or run `ant auth login` once
+instead). Without credentials everything still runs, and people answer with a few scripted lines.
+
+```bash
+npm run worlds:dev
+```
+
+Open http://localhost:3100. The server listens on ws://localhost:2567.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | none | NPC conversation through the Claude API |
+| `WORLDS_PORT` | `2567` | Server port |
+| `WORLDS_DIALOGUE_MODEL` | `claude-opus-5-5` | Model for direct conversation |
+| `WORLDS_AMBIENT_MODEL` | `claude-haiku-5-5` | Model for background work (memory summaries) |
+| `NEXT_PUBLIC_WORLDS_SERVER` | `ws://localhost:2567` | Where the client connects |
+
+## Controls
+
+Click the view to look with the mouse. `W A S D` or arrow keys walk, `Shift` hurries. `E` speaks
+to someone nearby, `N` opens the Historian's Note for the building you are looking at, `V`
+switches first and third person. **Exit** (top right) leaves immediately; so does typing `/exit`.
+
+## Tests
+
+`npm test` covers the Roman clock, routines, move validation, snapshots, date-aware NPC
+knowledge, prompt assembly, the scripted fallback, rate limiting and memory.

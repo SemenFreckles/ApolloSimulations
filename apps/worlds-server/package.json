@@ -1,0 +1,18 @@
+{
+  "name": "@apollo/worlds-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "dotenv -e ../../.env -- tsx watch src/index.ts",
+    "start": "dotenv -e ../../.env -- tsx src/index.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@apollo/content": "*",
+    "@apollo/sim-core": "*",
+    "@colyseus/ws-transport": "0.16.5",
+    "colyseus": "0.16.5",
+    "zod": "^3.24.1"
+  }
+}

@@ -1,0 +1,137 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { z } from "zod/v4";
+import type { Clock, NewsItem, NpcProfile, NpcState } from "@apollo/sim-core";
+import { MemoryStore } from "./memory";
+import { RULES, profileBlock, turnMessage, worldBlock, type Exchange, type PlayerView } from "./prompt";
+
+/** Direct conversation with a player, and all historical figures: the stronger model. */
+export const DIALOGUE_MODEL = process.env.WORLDS_DIALOGUE_MODEL || "claude-opus-5-5";
+/** Background work (memory summaries now, ambient chatter in M2): the fast, cheap model. */
+export const AMBIENT_MODEL = process.env.WORLDS_AMBIENT_MODEL || "claude-haiku-5-5";
+
+const Reply = z.object({
+  speech: z.string().describe("What the person says, in natural English. One to four sentences."),
+  original: z.string().nullable().describe("The same line in Latin or Greek when requested, else null."),
+  original_language: z.enum(["latin", "greek"]).nullable(),
+  mood: z.enum(["warm", "neutral", "guarded", "amused", "irritated", "afraid", "grieved"]),
+  action: z.string().nullable().describe("A brief physical action, e.g. 'shifts the basket to her other hip', or null."),
+  ends_conversation: z.boolean().describe("True if the person walks away or refuses to go on."),
+  invented: z.boolean().describe("True if the reply contains an invented detail not given in the context."),
+});
+
+export type NpcReply = z.infer<typeof Reply> & { source: "model" | "scripted" };
+
+export interface TalkInput {
+  profile: NpcProfile;
+  others: NpcProfile[];
+  npc: NpcState;
+  place: string;
+  clock: Clock;
+  news: NewsItem[];
+  player: PlayerView;
+  playerKey: string;
+  text: string;
+}
+
+export class Minds {
+  private client: Anthropic | null = null;
+  readonly memory = new MemoryStore();
+  /** Set after an authentication failure so we stop calling the API for this process. */
+  private disabled = false;
+
+  constructor() {
+    try {
+      // Resolves ANTHROPIC_API_KEY, or a profile from `ant auth login`.
+      this.client = new Anthropic({ maxRetries: 1, timeout: 45_000 });
+    } catch {
+      this.client = null;
+    }
+  }
+
+  get live() {
+    return !!this.client && !this.disabled;
+  }
+
+  async talk(input: TalkInput): Promise<NpcReply> {
+    const mem = this.memory.get(input.playerKey, input.profile.id);
+    let reply: NpcReply | null = null;
+    if (this.live) {
+      try {
+        reply = await this.ask(input, mem.summary, mem.recent);
+      } catch (err) {
+        if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
+          this.disabled = true;
+          console.warn("[minds] Claude API credentials rejected; using scripted lines. Set ANTHROPIC_API_KEY and restart.");
+        } else if (err instanceof Anthropic.APIError) {
+          console.warn(`[minds] API error ${err.status}: ${err.message}`);
+        } else if (/authentication method/i.test((err as Error).message)) {
+          this.disabled = true;
+          console.warn("[minds] No Claude API credentials found; using scripted lines. Run `ant auth login` or set ANTHROPIC_API_KEY, then restart.");
+        } else {
+          console.warn("[minds] request failed:", (err as Error).message);
+        }
+      }
+    }
+    reply ??= scripted(input.profile, input.text);
+    this.memory.add(input.playerKey, input.profile.id, { player: input.text, npc: reply.speech });
+    void this.summarise(input);
+    return reply;
+  }
+
+  private async ask(input: TalkInput, memory: string, recent: Exchange[]): Promise<NpcReply | null> {
+    const response = await this.client!.beta.messages.parse({
+      model: DIALOGUE_MODEL,
+      max_tokens: 2000,
+      // Short spoken replies: low effort keeps the street conversation responsive.
+      output_config: { effort: "low", format: betaZodOutputFormat(Reply) },
+      // If a safety classifier declines, the API retries on a fallback model for us.
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      system: [
+        { type: "text", text: RULES },
+        { type: "text", text: worldBlock, cache_control: { type: "ephemeral" } },
+        { type: "text", text: profileBlock(input.profile, input.others), cache_control: { type: "ephemeral" } },
+      ],
+      messages: [{ role: "user", content: turnMessage({ ...input, memory, recent: recent.slice(-6) }) }],
+    });
+    if (response.stop_reason === "refusal" || !response.parsed_output) return null;
+    return { ...response.parsed_output, source: "model" };
+  }
+
+  /** Folds older exchanges into a short memory, written from the NPC's point of view. */
+  private async summarise(input: TalkInput) {
+    const { playerKey, profile } = input;
+    const old = this.memory.overflow(playerKey, profile.id);
+    if (!old) return;
+    const previous = this.memory.get(playerKey, profile.id).summary;
+    let summary = [previous, `Spoke before about: ${old.map((e) => e.player).join(" / ").slice(0, 400)}`].filter(Boolean).join(" ").slice(-900);
+    if (this.live) {
+      try {
+        const res = await this.client!.messages.create({
+          model: AMBIENT_MODEL,
+          max_tokens: 400,
+          system: `You keep the memory of ${profile.name}, ${profile.trade}, in Rome. Write, in at most 80 words and in the third person, what ${profile.name} would remember about this visitor: who they seem to be, what was discussed, any promise, favour, insult or trust. Plain prose, no preamble.`,
+          messages: [{
+            role: "user",
+            content: `Visitor: "${input.player.name}", ${input.player.role}.\nEarlier memory: ${previous || "none"}\nConversation:\n${old.map((e) => `Visitor: ${e.player}\n${profile.name}: ${e.npc}`).join("\n")}`,
+          }],
+        });
+        const text = res.content.find((b) => b.type === "text");
+        if (res.stop_reason !== "refusal" && text?.type === "text" && text.text.trim()) summary = text.text.trim();
+      } catch (err) {
+        console.warn("[minds] memory summary failed:", (err as Error).message);
+      }
+    }
+    this.memory.fold(playerKey, profile.id, old.length, summary);
+  }
+}
+
+/** Keyword-matched lines from the profile, used when the model is unavailable. */
+export function scripted(profile: NpcProfile, text: string): NpcReply {
+  const lower = text.toLowerCase();
+  const greeting = /^\s*(hi|hello|hail|salve|ave|chaire|greetings|good (morning|day|evening))\b/.test(lower);
+  const hit = Object.keys(profile.fallback).find((k) => k !== "default" && k !== "hello" && lower.includes(k));
+  const speech = (hit && profile.fallback[hit]) || (greeting && profile.fallback.hello) || profile.fallback.default || "…";
+  return { speech, original: null, original_language: null, mood: "neutral", action: null, ends_conversation: false, invented: false, source: "scripted" };
+}

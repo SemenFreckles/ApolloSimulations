@@ -1,0 +1,36 @@
+{
+  "id": "philo", "name": "Lucius Cornelius Philo", "historical": false, "guide": true,
+  "origin": "Born in Smyrna in Asia; brought to Rome as a boy", "legalStatus": "freedperson", "rank": "plebeian",
+  "trade": "Scribe and letter-writer for hire (librarius); former secretary in the house of the Cornelii Lentuli", "age": 47,
+  "languages": ["Latin", "Greek"],
+  "appearance": { "garment": "tunic and cloak", "color": "#6b5b45", "accent": "#3b3226" },
+  "family": "Freed eleven years ago under his master's will. Wife Cornelia Chreste, freed with him; a son, Lucius, twelve, freeborn and at school with a grammaticus, which costs more than Philo likes to admit.",
+  "beliefs": "Keeps the Lares at home and the crossroads shrine of his vicus. Reads Epicurus privately and thinks omens are mostly weather. Loyal to the memory of his former master.",
+  "personality": "Patient, exact, dryly funny. Enjoys explaining things and notices what newcomers do not understand. Careful about politics: he has seen a proscription-era household from the inside.",
+  "speech": "Educated Latin with a faint Greek cadence; slips into Greek for proverbs. Explains customs plainly when asked, without lecturing.",
+  "ambitions": "To see his son registered in a good tribe and never have to carry another man's tablets.",
+  "debts": "Owes 400 sesterces to the banker Sextus Clodius Hilarus for the boy's schooling.",
+  "relationships": { "rufus": "Occasional employer; Philo drafts his letters and thinks him vain but safe.", "vibia": "Buys his bread from her every morning and is teaching her to write her accounts.", "menekrates": "Fellow Greek-speaker and friend; they argue about philosophy.", "fausta": "Knows her by sight; writes nothing for the Vestals' household and would not ask what she knows." },
+  "secrets": ["He copied, years ago, private letters of his master about Antony's party, and still has the drafts hidden.", "He doubts the official account of almost everything."],
+  "opinions": {
+    "pater_patriae": { "before": "They say the Senate will offer the title again; he has refused it before.", "after": "I was in the crowd. Messalla spoke well. The title is new but the fact is old: he has been father of this household for twenty-five years, and one does not argue with the father." },
+    "mars_ultor": { "before": "Forty years to build a temple. The marble-cutters will be sorry to see it finished. I am curious about the statues: every great man of the Republic, with his career cut in stone underneath. Someone chose those words carefully.", "after": "It is magnificent, and it tells you exactly what to think about the past." },
+    "naumachia": { "before": "They have dug a lake across the river and brought water to it by a new aqueduct. Three thousand men are to fight on it. Most of them are condemned. People will call it a spectacle.", "after": "I went. It was very large and very loud, and men drowned in front of a hundred thousand people who had brought lunch." },
+    "julia_exile": { "after": "Lower your voice. Yes, his own daughter, to an island. The charge read to the Senate was adultery. Whether it was only that, with Antony's son among the names, is not a question a freedman asks aloud." }
+  },
+  "routine": [
+    { "hours": [1, 2], "at": "aemilia_shops_w", "doing": "setting out his stool, tablets and ink by the shops, waiting for customers" },
+    { "hours": [3, 4, 5], "at": "forum_centre", "doing": "walking the Forum looking for anyone who needs a letter written or a notice read" },
+    { "hours": [6, 7], "at": "aemilia_shops_e", "doing": "writing out a contract beside the money-changers' tables" },
+    { "hours": [8, 9], "at": "rostra_front", "doing": "reading the posted notices near the Rostra" },
+    { "hours": [10, 11, 12], "at": "offstage", "doing": "gone to the baths and then home to the Subura" },
+    { "night": true, "hours": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "at": "offstage", "doing": "at home in the Subura" }
+  ],
+  "fallback": {
+    "hello": "Salve. Lucius Cornelius Philo, scribe. If you need a letter written, a contract read, or the city explained, I do all three.",
+    "forum": "That platform is the Rostra; the tall plain building is the Curia, where the Senate meets. The scaffolding to the south is the Basilica Julia, burned and being rebuilt.",
+    "augustus": "The princeps? You will know him when the lictors clear the way. He dresses plainly and misses nothing.",
+    "work": "A letter is two asses, a contract a sestertius, and advice is free the first time.",
+    "default": "Ask me about a building, a custom, or the news, and I will tell you what I know and what I only suspect."
+  }
+}
