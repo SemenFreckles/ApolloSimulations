@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.env.local
+dist
+*.tsbuildinfo
+.local-s3
+sample-games/dist
+next-env.d.ts

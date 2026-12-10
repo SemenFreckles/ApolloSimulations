@@ -1,0 +1,4 @@
+{ "name": "@apollo/worker", "version": "0.0.0", "private": true,
+  "scripts": { "dev": "dotenv -e ../../.env -- tsx watch src/index.ts", "start": "dotenv -e ../../.env -- tsx src/index.ts" },
+  "dependencies": { "@apollo/config": "*", "@apollo/db": "*", "@apollo/infra": "*", "@apollo/bundle": "*", "playwright": "1.63.0", "yauzl": "^3.2.0" },
+  "devDependencies": { "@types/yauzl": "^2.10.3" } }

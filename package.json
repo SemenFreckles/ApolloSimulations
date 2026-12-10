@@ -1,0 +1,40 @@
+{
+  "name": "apollo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "npm run generate -w @apollo/db",
+    "dev": "concurrently -n web,worker,play -c yellow,magenta,cyan \"npm run dev -w @apollo/web\" \"npm run dev -w @apollo/worker\" \"npm run dev -w @apollo/play\"",
+    "build": "npm run build -w @apollo/web",
+    "start": "concurrently -n web,worker,play \"npm run start -w @apollo/web\" \"npm run start -w @apollo/worker\" \"npm run start -w @apollo/play\"",
+    "db:migrate": "npm run migrate -w @apollo/db",
+    "db:deploy": "npm run deploy -w @apollo/db",
+    "db:seed": "npm run seed -w @apollo/db",
+    "storage:init": "dotenv -e .env -- tsx scripts/storage-init.ts",
+    "s3:local": "tsx scripts/local-s3.ts",
+    "samples:zip": "tsx scripts/zip-samples.ts",
+    "setup": "npm run storage:init && npm run db:deploy && npm run db:seed",
+    "test": "vitest run",
+    "typecheck": "tsc -p apps/web --noEmit && tsc -p apps/worker --noEmit && tsc -p apps/play --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "dotenv-cli": "^8.0.0",
+    "s3rver": "^3.7.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0",
+    "yazl": "^3.3.1",
+    "@types/yazl": "^2.4.5"
+  },
+  "overrides": {
+    "@prisma/client": "6.19.3"
+  }
+}

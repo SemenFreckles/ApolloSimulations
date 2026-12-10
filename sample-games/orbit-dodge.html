@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Orbit Dodge</title>
+<style>html,body{margin:0;height:100%;background:#07060f;overflow:hidden;touch-action:none}canvas{display:block;width:100vw;height:100vh}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Orbit Dodge - your probe circles a planet. Tap / click / space to reverse direction and
+// slip between the asteroids that cross your orbit. One-button game, works on touch.
+const c = document.getElementById("c"), g = c.getContext("2d");
+let W, H, R, ang = 0, dir = 1, rocks = [], score = 0, best = 0, dead = false, tick = 0;
+function fit() { W = c.width = innerWidth; H = c.height = innerHeight; R = Math.min(W, H) * 0.3; }
+addEventListener("resize", fit); fit();
+function act() { if (dead) { dead = false; rocks = []; score = 0; tick = 0; } else dir *= -1; }
+addEventListener("pointerdown", act);
+addEventListener("keydown", e => { if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); act(); } });
+function spawn() {
+  const a = Math.random() * Math.PI * 2, far = Math.max(W, H) * 0.75, sp = 1.6 + Math.min(3, score / 12);
+  rocks.push({ x: W / 2 + Math.cos(a) * far, y: H / 2 + Math.sin(a) * far, vx: -Math.cos(a + (Math.random() - .5) * .5) * sp, vy: -Math.sin(a + (Math.random() - .5) * .5) * sp, r: 9 + Math.random() * 9, passed: false });
+}
+function loop() {
+  tick++;
+  g.fillStyle = "rgba(7,6,15,0.35)"; g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2;
+  g.strokeStyle = "rgba(255,255,255,0.12)"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke();
+  const grad = g.createRadialGradient(cx - R * .1, cy - R * .1, 4, cx, cy, R * .38);
+  grad.addColorStop(0, "#b79cff"); grad.addColorStop(1, "#3b2a8c");
+  g.fillStyle = grad; g.beginPath(); g.arc(cx, cy, R * .36, 0, 7); g.fill();
+  if (!dead) {
+    ang += dir * (0.028 + Math.min(0.02, score / 900));
+    if (tick % Math.max(26, 70 - score) === 0) spawn();
+  }
+  const sx = cx + Math.cos(ang) * R, sy = cy + Math.sin(ang) * R;
+  for (const r of rocks) {
+    if (!dead) { r.x += r.vx; r.y += r.vy; }
+    g.fillStyle = "#8f93a8"; g.beginPath(); g.arc(r.x, r.y, r.r, 0, 7); g.fill();
+    if (!dead && Math.hypot(r.x - sx, r.y - sy) < r.r + 7) { dead = true; best = Math.max(best, score); }
+    const d = Math.hypot(r.x - cx, r.y - cy);
+    if (!r.passed && d < R * .36 + r.r) { r.passed = true; r.gone = true; if (!dead) score++; }
+  }
+  rocks = rocks.filter(r => !r.gone);
+  g.fillStyle = "#f5b942"; g.shadowColor = "#f5b942"; g.shadowBlur = 20; g.beginPath(); g.arc(sx, sy, 7, 0, 7); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "700 34px system-ui,sans-serif"; g.fillText(score, cx, cy + 12);
+  if (dead) { g.font = "600 20px system-ui,sans-serif"; g.fillText("Hit! Best " + best + " · tap to retry", cx, cy + R + 50); }
+  else if (score === 0 && tick < 240) { g.font = "500 16px system-ui,sans-serif"; g.fillText("Tap or press space to reverse", cx, cy + R + 50); }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

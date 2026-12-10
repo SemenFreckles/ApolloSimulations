@@ -1,0 +1,4 @@
+html, body { margin: 0; height: 100%; background: #04050a; overflow: hidden; font-family: system-ui, sans-serif; color: #fff; }
+canvas { display: block; width: 100vw; height: 100vh; }
+#hud { position: fixed; top: 14px; left: 18px; display: flex; gap: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#msg { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; font-size: 22px; font-weight: 600; pointer-events: none; white-space: pre-line; }

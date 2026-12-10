@@ -1,0 +1,287 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
+enum Visibility {
+  PUBLIC
+  UNLISTED
+  PRIVATE
+  DRAFT
+}
+
+enum GameStatus {
+  PROCESSING
+  LIVE
+  FAILED
+  UNPUBLISHED
+}
+
+enum VersionStatus {
+  UPLOADING
+  VALIDATING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum Rating {
+  EVERYONE
+  TEEN
+  MATURE
+}
+
+enum Orientation {
+  LANDSCAPE
+  PORTRAIT
+}
+
+enum ReportTarget {
+  GAME
+  COMMENT
+  PROFILE
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  role          Role       @default(USER)
+  status        UserStatus @default(ACTIVE)
+  createdAt     DateTime   @default(now())
+
+  profile       Profile?
+  accounts      Account[]
+  games         Game[]
+  likes         Like[]
+  comments      Comment[]
+  plays         Play[]
+  reports       Report[]       @relation("reporter")
+  notifications Notification[] @relation("recipient")
+  actedOn       Notification[] @relation("actor")
+  followers     Follow[]       @relation("following")
+  following     Follow[]       @relation("follower")
+}
+
+// Auth.js adapter tables
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Profile {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username    String   @unique
+  displayName String
+  bio         String   @default("")
+  avatarKey   String?
+  bannerKey   String?
+  links       String[] @default([])
+}
+
+model Game {
+  id               String      @id @default(cuid())
+  ownerId          String
+  owner            User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug             String
+  title            String
+  description      String      @default("")
+  coverKey         String?
+  genre            String      @default("other")
+  controls         String[]    @default([])
+  orientation      Orientation @default(LANDSCAPE)
+  aspectRatio      String      @default("16:9")
+  rating           Rating      @default(EVERYONE)
+  visibility       Visibility  @default(DRAFT)
+  status           GameStatus  @default(PROCESSING)
+  flaggedForReview Boolean     @default(false)
+  madeWithAi       Boolean     @default(false)
+  pinnedAt         DateTime?
+  currentVersionId String?     @unique
+  currentVersion   GameVersion? @relation("current", fields: [currentVersionId], references: [id], onDelete: SetNull)
+  playCount        Int         @default(0)
+  likeCount        Int         @default(0)
+  commentCount     Int         @default(0)
+  totalPlaySeconds Int         @default(0)
+  publishedAt      DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  versions GameVersion[] @relation("versions")
+  tags     GameTag[]
+  likes    Like[]
+  comments Comment[]
+  plays    Play[]
+
+  @@unique([ownerId, slug])
+  @@index([status, visibility, publishedAt])
+}
+
+model GameVersion {
+  id                        String        @id @default(cuid())
+  gameId                    String
+  game                      Game          @relation("versions", fields: [gameId], references: [id], onDelete: Cascade)
+  currentOf                 Game?         @relation("current")
+  number                    Int
+  status                    VersionStatus @default(UPLOADING)
+  sourceName                String
+  uploadKey                 String
+  uploadId                  String?
+  bundlePrefix              String?
+  entryPath                 String?
+  fileCount                 Int           @default(0)
+  sizeBytes                 BigInt        @default(0)
+  engine                    String?
+  needsCrossOriginIsolation Boolean       @default(false)
+  thumbnailKey              String?
+  previewKey                String?
+  changelog                 String        @default("")
+  logs                      Json          @default("[]")
+  errorMessage              String?
+  createdAt                 DateTime      @default(now())
+
+  plays Play[]
+
+  @@unique([gameId, number])
+}
+
+model Tag {
+  id    String    @id @default(cuid())
+  slug  String    @unique
+  name  String
+  games GameTag[]
+}
+
+model GameTag {
+  gameId String
+  tagId  String
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, tagId])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+model Like {
+  userId    String
+  gameId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, gameId])
+}
+
+model Comment {
+  id        String    @id @default(cuid())
+  gameId    String
+  game      Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    Comment?  @relation("thread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("thread")
+  body      String
+  hidden    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  @@index([gameId, createdAt])
+}
+
+model Play {
+  id          String       @id @default(cuid())
+  gameId      String
+  game        Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  versionId   String?
+  version     GameVersion? @relation(fields: [versionId], references: [id], onDelete: SetNull)
+  userId      String?
+  user        User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  startedAt   DateTime     @default(now())
+  endedAt     DateTime?
+  durationSec Int          @default(0)
+
+  @@index([gameId, startedAt])
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  reporterId   String
+  reporter     User         @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetType   ReportTarget
+  targetId     String
+  reason       String
+  details      String       @default("")
+  status       ReportStatus @default(OPEN)
+  resolvedById String?
+  createdAt    DateTime     @default(now())
+
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation("recipient", fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  actorId   String?
+  actor     User?     @relation("actor", fields: [actorId], references: [id], onDelete: Cascade)
+  gameId    String?
+  data      Json      @default("{}")
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}

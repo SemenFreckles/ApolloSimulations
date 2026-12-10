@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #08070f; color: #fff; font-family: system-ui, sans-serif; }
+main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; }
+h1 { margin: 0; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; }
+p { margin: 0; opacity: 0.75; min-height: 1.4em; }
+#pads { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(76vw, 52vh); aspect-ratio: 1; }
+#pads button { border: 0; border-radius: 22px; opacity: 0.45; transition: opacity 0.1s, transform 0.1s; cursor: pointer; }
+#pads button:nth-child(1) { background: #f5b942; }
+#pads button:nth-child(2) { background: #8b5cf6; }
+#pads button:nth-child(3) { background: #2dd4bf; }
+#pads button:nth-child(4) { background: #fb7185; }
+#pads button.on { opacity: 1; transform: scale(1.04); }
+#start { border: 0; border-radius: 999px; padding: 12px 34px; font-size: 16px; font-weight: 700; background: #fff; color: #08070f; cursor: pointer; }

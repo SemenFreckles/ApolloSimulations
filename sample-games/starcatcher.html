@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Starcatcher</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05060d; overflow: hidden; touch-action: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Starcatcher - catch falling stars, dodge the red comets. Mouse / touch / arrow keys.
+const c = document.getElementById("c"), x = c.getContext("2d");
+let W, H, px, score = 0, lives = 3, best = 0, t = 0, things = [], keys = {}, over = false;
+const bg = Array.from({ length: 90 }, () => [Math.random(), Math.random(), Math.random() * 1.5 + 0.3]);
+function fit() { W = c.width = innerWidth; H = c.height = innerHeight; if (px == null) px = W / 2; }
+addEventListener("resize", fit); fit();
+addEventListener("pointermove", e => px = e.clientX);
+addEventListener("pointerdown", e => { px = e.clientX; if (over) reset(); });
+addEventListener("keydown", e => { keys[e.key] = true; if (over && e.key === " ") reset(); });
+addEventListener("keyup", e => keys[e.key] = false);
+function reset() { score = 0; lives = 3; things = []; over = false; t = 0; }
+function star(cx, cy, r, color) {
+  x.beginPath();
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+  x.closePath(); x.fillStyle = color; x.shadowColor = color; x.shadowBlur = 18; x.fill(); x.shadowBlur = 0;
+}
+function frame() {
+  t++;
+  x.fillStyle = "#05060d"; x.fillRect(0, 0, W, H);
+  for (const s of bg) { x.fillStyle = "rgba(255,255,255," + (0.25 + 0.25 * Math.sin(t / 40 + s[0] * 9)) + ")"; x.fillRect(s[0] * W, (s[1] * H + t * s[2] * 0.2) % H, s[2], s[2]); }
+  const pw = Math.max(70, W * 0.09), py = H - 60;
+  if (!over) {
+    if (keys.ArrowLeft || keys.a) px -= 9;
+    if (keys.ArrowRight || keys.d) px += 9;
+    px = Math.max(pw / 2, Math.min(W - pw / 2, px));
+    if (t % Math.max(14, 44 - Math.floor(score / 4)) === 0) things.push({ x: 30 + Math.random() * (W - 60), y: -20, v: 2.5 + Math.random() * 2 + score / 25, bad: Math.random() < 0.22 });
+    for (const o of things) {
+      o.y += o.v;
+      if (o.y > py - 14 && o.y < py + 16 && Math.abs(o.x - px) < pw / 2 + 8) { o.dead = true; if (o.bad) lives--; else score++; }
+      else if (o.y > H + 20) { o.dead = true; if (!o.bad) lives--; }
+    }
+    things = things.filter(o => !o.dead);
+    if (lives <= 0) { over = true; best = Math.max(best, score); }
+  }
+  for (const o of things) star(o.x, o.y, o.bad ? 11 : 13, o.bad ? "#ff5470" : "#f5b942");
+  x.fillStyle = "#e9e6ff"; x.beginPath(); x.roundRect(px - pw / 2, py, pw, 12, 6); x.fill();
+  x.fillStyle = "#f5b942"; x.beginPath(); x.arc(px, py, 5, 0, 7); x.fill();
+  x.fillStyle = "#fff"; x.font = "600 20px system-ui, sans-serif"; x.textAlign = "left";
+  x.fillText("Score " + score, 20, 34); x.textAlign = "right"; x.fillText("♥".repeat(Math.max(0, lives)), W - 20, 34);
+  if (over) {
+    x.textAlign = "center"; x.font = "700 42px system-ui, sans-serif"; x.fillText("Game over", W / 2, H / 2 - 10);
+    x.font = "500 18px system-ui, sans-serif"; x.fillText("Score " + score + "  ·  Best " + best + "  ·  tap or press space", W / 2, H / 2 + 28);
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
