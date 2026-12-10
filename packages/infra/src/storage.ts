@@ -3,6 +3,7 @@ import {
   GetObjectCommand,
   PutObjectCommand,
   HeadBucketCommand,
+  HeadObjectCommand,
   CreateBucketCommand,
   CreateMultipartUploadCommand,
   UploadPartCommand,
@@ -102,23 +103,30 @@ export function presignPart(key: string, uploadId: string, partNumber: number): 
   return getSignedUrl(s3Public(), new UploadPartCommand({ Bucket: Bucket(), Key: key, UploadId: uploadId, PartNumber: partNumber }), { expiresIn: 6 * 3600 });
 }
 
-/** Completes a multipart upload from the parts the bucket actually holds. Returns the total size. */
-export async function completeMultipartUpload(key: string, uploadId: string): Promise<number> {
-  const parts: { PartNumber: number; ETag: string }[] = [];
-  let size = 0;
-  let marker: string | undefined;
-  do {
-    const page = await s3().send(new ListPartsCommand({ Bucket: Bucket(), Key: key, UploadId: uploadId, PartNumberMarker: marker }));
-    for (const p of page.Parts ?? []) {
-      parts.push({ PartNumber: p.PartNumber!, ETag: p.ETag! });
-      size += p.Size ?? 0;
-    }
-    marker = page.IsTruncated ? page.NextPartNumberMarker : undefined;
-  } while (marker);
+/**
+ * Completes a multipart upload and returns the object's size. The part list comes from the
+ * bucket itself (ListParts), so a client can't claim parts it never sent. `clientParts` (the
+ * ETags the browser saw) is only a fallback for S3 emulators that don't implement ListParts.
+ */
+export async function completeMultipartUpload(key: string, uploadId: string, clientParts: { PartNumber: number; ETag: string }[] = []): Promise<number> {
+  let parts: { PartNumber: number; ETag: string }[] = [];
+  try {
+    let marker: string | undefined;
+    do {
+      const page = await s3().send(new ListPartsCommand({ Bucket: Bucket(), Key: key, UploadId: uploadId, PartNumberMarker: marker }));
+      for (const p of page.Parts ?? []) parts.push({ PartNumber: p.PartNumber!, ETag: p.ETag! });
+      marker = page.IsTruncated ? page.NextPartNumberMarker : undefined;
+    } while (marker);
+  } catch (err) {
+    const name = (err as { name?: string }).name;
+    if (name !== "MethodNotAllowed" && name !== "NotImplemented") throw err;
+    parts = clientParts;
+  }
   if (parts.length === 0) throw new Error("No parts were uploaded");
   parts.sort((a, b) => a.PartNumber - b.PartNumber);
   await s3().send(new CompleteMultipartUploadCommand({ Bucket: Bucket(), Key: key, UploadId: uploadId, MultipartUpload: { Parts: parts } }));
-  return size;
+  const head = await s3().send(new HeadObjectCommand({ Bucket: Bucket(), Key: key }));
+  return head.ContentLength ?? 0;
 }
 
 export async function abortMultipartUpload(key: string, uploadId: string) {

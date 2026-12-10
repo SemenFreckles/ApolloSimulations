@@ -1,0 +1,170 @@
+# APOLLO
+
+Publish a playable web game in under a minute; play anything instantly in the browser.
+
+This repository contains **Phase 1 (MVP)**: sign-in, profiles, upload (`.html` and `.zip`), the
+processing pipeline (validation, safety scan, pre-compression, headless boot check, thumbnail),
+the sandboxed player, Explore, search, likes, threaded comments, follows, notifications, Studio
+(list + edit), reporting and an admin review queue.
+
+## How it fits together
+
+```
+apps/
+  web/      Next.js 15 (App Router) + Tailwind 4. UI, server actions, API routes, Auth.js.
+  worker/   BullMQ consumer. Unzip → validate → scan → compress → boot in Chromium → thumbnail.
+  play/     The game host. Serves bundles on the isolated play domain with CSP/MIME/COOP/COEP.
+packages/
+  db/       Prisma schema, migrations, seed.
+  bundle/   Pure upload rules: allowlist, index.html detection, limits, scan, engine detection.
+  infra/    S3 client (multipart, presign), BullMQ queue, Redis rate limiter.
+  config/   Environment parsing, limits, shared constants.
+sample-games/   Four small original HTML5 games used by the seed.
+```
+
+Upload flow: the browser asks `POST /api/uploads` for presigned part URLs, PUTs the file
+**directly to object storage** in 8 MB parts (three at a time, each retried on failure), then calls
+`/complete`. The worker picks the job up and moves the version through
+`UPLOADING → VALIDATING → PROCESSING → READY`; the upload screen polls and shows each step.
+
+Every game is served from its own origin, `g-<gameId>.<PLAY_HOST_SUFFIX>`, and embedded with
+`<iframe sandbox="allow-scripts allow-pointer-lock allow-same-origin">`.
+
+## Run it locally
+
+Requirements: Node 20+, and either Docker or local Postgres 16 + Redis.
+
+```bash
+cp .env.example .env
+```
+
+```bash
+docker compose up -d
+```
+
+```bash
+npm install
+```
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm run setup
+```
+
+```bash
+npm run dev
+```
+
+- `npm run setup` creates the bucket, applies migrations and seeds four users and four sample
+  games. The games are queued through the real pipeline and go live a few seconds after
+  `npm run dev` starts the worker.
+- App: http://localhost:3000. Games are served from `http://g-<id>.play.localhost:4000`
+  (browsers resolve `*.localhost` to loopback; no hosts-file edits).
+- Sign in at `/signin` with the **dev login** as `nova`, `kepler`, `luna` or `mission_control`
+  (admin), or type a new username to create an account. Magic-link emails land in Mailpit at
+  http://localhost:8025.
+- To test uploads by hand: `npm run samples:zip` writes `sample-games/dist/*.zip`; the two
+  `.html` files in `sample-games/` can be uploaded as they are.
+
+**Without Docker:** run Postgres and Redis yourself, then start an S3 stand-in with
+`npm run s3:local` (keep it running) and set `S3_ACCESS_KEY_ID=S3RVER` and
+`S3_SECRET_ACCESS_KEY=S3RVER` in `.env`. Magic-link email needs an SMTP server; the dev login
+works without one.
+
+### Tests
+
+```bash
+npm test
+```
+
+- `packages/bundle/src/validate.test.ts` — upload validation: formats, size and file-count limits,
+  index.html detection (root and one folder deep), executables, path traversal, allowlist
+  stripping, miner/phishing patterns, engine detection.
+- `apps/worker/src/extract.test.ts` — real zip extraction honours the plan; corrupt zips fail cleanly.
+- `apps/play/src/handler.test.ts` — security headers on the game domain: CSP, sandbox,
+  frame-ancestors, no cookies/CORS, nosniff, COOP/COEP only when needed, headers on error
+  responses, `application/wasm`, Brotli/gzip negotiation, host and method checks.
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string |
+| `REDIS_URL` | Redis for BullMQ and rate limits (must speak the Redis protocol) |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE` | Object storage (S3, R2 or MinIO) |
+| `S3_PUBLIC_ENDPOINT` | Endpoint browsers use for presigned uploads, if different from `S3_ENDPOINT` |
+| `APP_URL` | Origin of the web app. The only origin allowed to frame games and talk to the player shim |
+| `PLAY_PROTOCOL`, `PLAY_HOST_SUFFIX`, `PLAY_PORT` | The isolated game domain, e.g. `https` + `apollo-play.net` |
+| `PLAY_HOST_RESOLVER_RULES` | Optional Chromium host mapping so the worker can reach the play service on a private network |
+| `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST` | Auth.js |
+| `EMAIL_SERVER`, `EMAIL_FROM` | SMTP for magic-link sign-in (enabled when `EMAIL_SERVER` is set) |
+| `AUTH_GOOGLE_ID/SECRET`, `AUTH_DISCORD_ID/SECRET` | OAuth providers (each enabled only when both values are set) |
+| `ALLOW_DEV_LOGIN` | Username-only sign-in for local development. Ignored when `NODE_ENV=production` |
+| `WORKER_CONCURRENCY` | Builds processed in parallel (default 2) |
+
+## Security model
+
+- **Separate, cookieless origin per game.** The play service never sets cookies or CORS headers
+  and only answers `g-<id>` / `v-<id>` hosts under `PLAY_HOST_SUFFIX`.
+- **Sandbox twice.** The iframe carries the sandbox attribute, and the same sandbox is sent as a
+  CSP directive, so opening a game URL directly is restricted in the same way.
+- **CSP on every game response:** `default-src`/`connect-src 'self'`, `form-action 'none'`,
+  `frame-src 'none'`, `object-src 'none'`, `frame-ancestors <APP_URL>`. Games cannot call other
+  domains. Inline scripts and `eval` are allowed because single-file and engine builds need them;
+  the protection is the origin isolation.
+- **postMessage bridge with origin checks both ways.** The worker injects a small shim into the
+  entry HTML (mute + "loaded" signal). It only accepts messages from `APP_URL` and only posts to
+  it; the player only accepts messages from the game's own origin and window.
+- **Uploads:** type allowlist, executables rejected by extension and by magic number, zip-slip and
+  zip-bomb guards, 500 MB / 2,000 file limits, pattern scan for miners and credential-phishing
+  forms. The worker's browser may only reach the build's own origin.
+- **Abuse controls:** verified email required to publish, upload/comment/report rate limits,
+  uploads from accounts under 7 days old are flagged for the admin queue, Mature games require
+  sign-in plus an age confirmation.
+
+## Deploying
+
+1. **Database:** Neon or Supabase Postgres. Run `npm run db:deploy`.
+2. **Redis:** any hosted Redis that supports BullMQ (Upstash Redis protocol endpoint, Redis Cloud).
+3. **Storage:** an R2 or S3 bucket, private. Allow `PUT` from `APP_URL` in the bucket's CORS rules
+   (`npm run storage:init` attempts this).
+4. **Web (`apps/web`):** Vercel or any Node host. `npm run build`, then `npm run start -w @apollo/web`.
+5. **Play (`apps/play`):** a small always-on Node service behind a CDN, with wildcard DNS and a
+   wildcard TLS certificate for `*.apollo-play.net`. The CDN must forward the `Host` header and
+   vary on `Accept-Encoding`. Use a registrable domain that is different from the app's.
+6. **Worker (`apps/worker`):** a container with Chromium (the official Playwright image works).
+   It needs the database, Redis, storage and HTTP access to the play service.
+7. Submit the play domain to the [Public Suffix List](https://publicsuffix.org) so one game cannot
+   set cookies visible to its sibling subdomains.
+8. Set `ALLOW_DEV_LOGIN=false` and a real `AUTH_SECRET`.
+
+## Where this deviates from the spec, and why
+
+| Spec | What was built | Why |
+| --- | --- | --- |
+| Bundles served straight from R2/CloudFront | A `play` service in front of storage | Per-game subdomains, CSP and conditional COOP/COEP need logic per request. It ports to a Cloudflare Worker later. |
+| tus or S3 multipart | S3 multipart with presigned part URLs | Same direct-to-storage behaviour with no extra server; works on S3, R2 and MinIO. |
+| `apollo.gg/@user/slug` routes | Middleware rewrites `/@user/...` to `/u/user/...` | `@` folders are reserved for parallel routes in the App Router. |
+| Malware scanning | Pattern and magic-number scan | Catches obvious miners, phishing forms and executables. It is not antivirus; `scanText` is the hook for ClamAV. |
+| Mute toggle | Injected shim suspends AudioContexts and mutes media elements | A page cannot mute a cross-origin iframe. Best effort: a game that resumes its own AudioContext can un-mute itself. |
+| Upload modal | A dedicated `/upload` page | Same drag-and-drop flow; survives the long processing wait better than a modal. |
+| Game subdomain per game | Opaque id (`g-<id>`), not the username | Renaming a user or game never changes the game's origin or its stored data. |
+| Schema | Added `packages/infra`, `Game.pinnedAt`, media *keys* instead of URLs; `LeaderboardEntry`/`SaveData`/`Achievement` deferred | Keys keep storage location out of the database; the SDK tables arrive with the SDK in Phase 2. |
+| Thumbnails/covers from CDN | Served by the app at `/media/...` with immutable caching | One less bucket policy locally; put the CDN in front of it in production. |
+
+## Known limits of this MVP
+
+- **Resume:** each part retries on failure, but an upload does not survive a page reload.
+- **Abandoned uploads** stay in Studio as "uploading" until deleted; there is no cleanup job yet.
+- **Private/unlisted builds:** the app hides the page, but the game-domain URL itself is
+  unauthenticated (the domain is cookieless) and relies on the unguessable id.
+- **Boot check:** fails a build if index.html won't load, the load times out or the tab crashes.
+  Uncaught script errors are recorded in the processing log as warnings, not failures.
+- **Threaded builds (SharedArrayBuffer):** the player page is isolated with
+  `COEP: credentialless`, which Safari does not support; those builds show a warning badge there.
+- **Deferred to later phases:** Orbit feed and preview clips, new builds/rollback UI (the
+  `GameVersion` table is ready), Studio analytics charts, comment word filters and user blocking,
+  the DMCA form, SDK features, remix.

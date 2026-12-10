@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { prisma } from "@apollo/db";
+import { getViewer } from "@/lib/session";
+import { signOutAction } from "@/app/actions";
+import { Avatar } from "./Avatar";
+
+export function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-2.5" aria-label="APOLLO home">
+      <span className="relative block h-5 w-5 rounded-full bg-sun shadow-[0_0_18px_2px] shadow-sun/40">
+        <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-void ring-2 ring-sun" />
+      </span>
+      <span className="text-[15px] font-semibold tracking-[0.28em]">APOLLO</span>
+    </Link>
+  );
+}
+
+export async function Nav() {
+  const viewer = await getViewer();
+  const unread = viewer ? await prisma.notification.count({ where: { userId: viewer.id, readAt: null } }) : 0;
+  return (
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-void/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+        <Logo />
+        <form action="/search" className="mx-auto hidden w-full max-w-md sm:block">
+          <input name="q" type="search" placeholder="Search games, tags, creators" aria-label="Search" className="input h-10 rounded-full py-0" />
+        </form>
+        <nav className="ml-auto flex items-center gap-2 sm:ml-0">
+          <Link href="/search" className="btn btn-ghost sm:hidden" aria-label="Search">Search</Link>
+          {viewer ? (
+            <>
+              <Link href="/upload" className="btn btn-primary">Upload</Link>
+              <Link href="/notifications" className="btn btn-ghost relative px-3" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+                {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-sun" />}
+              </Link>
+              <details className="relative">
+                <summary className="flex cursor-pointer list-none items-center rounded-full [&::-webkit-details-marker]:hidden" aria-label="Account menu">
+                  <Avatar name={viewer.profile.displayName} src={viewer.profile.avatarKey} size={36} />
+                </summary>
+                <div className="card absolute right-0 mt-2 w-52 overflow-hidden p-1.5 text-sm shadow-2xl shadow-black/60">
+                  <p className="truncate px-3 py-2 text-dim">@{viewer.profile.username}</p>
+                  <MenuLink href={`/@${viewer.profile.username}`}>Your profile</MenuLink>
+                  <MenuLink href="/studio">Studio</MenuLink>
+                  <MenuLink href="/settings">Settings</MenuLink>
+                  {viewer.role === "ADMIN" && <MenuLink href="/admin">Moderation</MenuLink>}
+                  <form action={signOutAction}>
+                    <button className="w-full cursor-pointer rounded-lg px-3 py-2 text-left hover:bg-raised">Sign out</button>
+                  </form>
+                </div>
+              </details>
+            </>
+          ) : (
+            <Link href="/signin" className="btn btn-primary">Sign in</Link>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function MenuLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return <Link href={href} className="block rounded-lg px-3 py-2 hover:bg-raised">{children}</Link>;
+}
