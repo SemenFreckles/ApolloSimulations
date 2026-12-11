@@ -1,0 +1,25 @@
+import { cookies } from "next/headers";
+import { prisma, type Prisma } from "@apollo/db";
+import type { Viewer } from "./session";
+
+/** Mature prompts are shown only to signed-in people who have confirmed they are 18 or older. */
+export async function matureOk(viewer: Viewer | null): Promise<boolean> {
+  return !!viewer && (await cookies()).get("apollo_age_ok")?.value === "1";
+}
+
+/** What a visitor may be shown in lists: live prompts, without Mature unless they may see it. */
+export function visibleWhere(mature: boolean): Prisma.SimPromptWhereInput {
+  return { status: "LIVE", creator: { status: "ACTIVE" }, ...(mature ? {} : { rating: { not: "MATURE" } }) };
+}
+
+export const promptCard = {
+  id: true, title: true, logline: true, genre: true, era: true, place: true, rating: true, mode: true, coverKey: true,
+  publishedAt: true, likeCount: true, commentCount: true, viewCount: true, remixCount: true, parentId: true,
+  creator: { select: { profile: { select: { username: true, displayName: true, avatarKey: true } } } },
+} satisfies Prisma.SimPromptSelect;
+
+export type PromptCardData = Prisma.SimPromptGetPayload<{ select: typeof promptCard }>;
+
+export function listPrompts(mature: boolean, where: Prisma.SimPromptWhereInput, orderBy: Prisma.SimPromptOrderByWithRelationInput[], take = 24) {
+  return prisma.simPrompt.findMany({ where: { AND: [visibleWhere(mature), where] }, orderBy, take, select: promptCard });
+}

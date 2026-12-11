@@ -171,7 +171,33 @@ npm test
 
 ---
 
-# APOLLO WORLDS — Rome, 2 BC (prototype)
+# APOLLO WORLDS — Prompt Premieres
+
+Worlds (`/worlds` in the main app) is where people write, publish and compete with
+**simulation prompts**: blueprints for worlds people want to live in. Published prompts are
+permanent and cannot be edited by anyone. Full notes: [docs/prompt-premieres.md](docs/prompt-premieres.md).
+
+Milestone 1 is built: drafts with autosave, publishing with a database-enforced lock and a
+content hash, prompt pages, likes, threaded comments, views, creator profiles, and the Rome
+prototype hidden behind `FEATURE_ROME_SIM`.
+
+```bash
+npm run db:deploy          # applies the SimPrompt tables and the immutability trigger
+npm run db:seed:worlds     # official Rome prompt + 20 examples from demo accounts
+npm run dev                # http://localhost:3000/worlds
+npm test                   # includes the immutability tests (they need the database running)
+npm run db:unseed:worlds   # removes the examples and demo accounts before launch
+```
+
+Cover uploads need object storage running (`docker compose up`, or `npm run s3:local`).
+With the dev login, sign in as `marisol`, `okafor`, `wren`, `hoshi` (creators) or `ada` (a reader).
+
+**Rome is hidden.** With `FEATURE_ROME_SIM=false` (the default) every Rome page redirects to
+`/worlds` and the Rome server refuses connections. To open it for internal testing, sign in as
+an admin, go to Moderation, choose "Turn on for me", then "Open Rome" (with `npm run worlds:dev`
+running). Set `FEATURE_ROME_SIM=true` to open it to everyone.
+
+# APOLLO WORLDS — Rome, 2 BC (prototype, hidden)
 
 A living, historically grounded Rome you can walk through and talk to. It lives in this repo
 beside the platform: `packages/sim-core` (simulation), `packages/content` (history as data),

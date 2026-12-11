@@ -18,6 +18,8 @@ export default async function NotificationsPage() {
   const games = new Map(
     (await prisma.game.findMany({ where: { id: { in: gameIds } }, select: { id: true, title: true, slug: true, owner: { select: { profile: { select: { username: true } } } } } })).map((g) => [g.id, g]),
   );
+  const promptIds = [...new Set(items.map((n) => n.promptId).filter((id): id is string => !!id))];
+  const prompts = new Map((await prisma.simPrompt.findMany({ where: { id: { in: promptIds } }, select: { id: true, title: true } })).map((p) => [p.id, p]));
   // Opening the page marks everything as read.
   await prisma.notification.updateMany({ where: { userId: viewer.id, readAt: null }, data: { readAt: new Date() } });
 
@@ -34,15 +36,22 @@ export default async function NotificationsPage() {
             const gameHref = game ? `/@${game.owner.profile?.username}/${game.slug}` : null;
             const who = actor?.displayName ?? "Someone";
             const count = (n.data as { count?: number } | null)?.count;
+            const world = n.promptId ? prompts.get(n.promptId) : undefined;
             const text =
-              n.type === "NEW_FOLLOWER" ? `${who} started following you`
+              n.type === "NEW_PROMPT" ? `${who} published a new world: ${world?.title ?? "untitled"}`
+              : n.type === "PROMPT_REMIXED" ? `${who} remixed your world as ${world?.title ?? "a new prompt"}`
+              : n.type === "PROMPT_COMMENT" ? `${who} commented on ${world?.title ?? "your world"}`
+              : n.type === "PROMPT_REPLY" ? `${who} replied to your comment on ${world?.title ?? "a world"}`
+              : n.type === "PROMPT_LIKE_MILESTONE" ? `${world?.title ?? "Your world"} reached ${count} ${count === 1 ? "like" : "likes"}`
+              : n.type === "PROMPT_REMOVED" ? `${world?.title ?? "One of your worlds"} was removed by a moderator`
+              :              n.type === "NEW_FOLLOWER" ? `${who} started following you`
               : n.type === "COMMENT" ? `${who} commented on ${game?.title ?? "your game"}`
               : n.type === "REPLY" ? `${who} replied to your comment on ${game?.title ?? "a game"}`
               : n.type === "NEW_GAME" ? `${who} published ${game?.title ?? "a new game"}`
               : n.type === "LIKE_MILESTONE" ? `${game?.title ?? "Your game"} reached ${count} ${count === 1 ? "like" : "likes"}`
               : n.type === "GAME_UNPUBLISHED" ? `${game?.title ?? "One of your games"} was unpublished by a moderator`
               : "Something happened";
-            const href = n.type === "NEW_FOLLOWER" && actor ? `/@${actor.username}` : gameHref ?? "#";
+            const href = n.type === "NEW_FOLLOWER" && actor ? `/@${actor.username}` : world ? `/worlds/p/${world.id}` : gameHref ?? "#";
             return (
               <li key={n.id}>
                 <Link href={href} className={`flex items-center gap-3.5 p-4 transition hover:bg-raised ${n.readAt ? "" : "bg-sun/5"}`}>

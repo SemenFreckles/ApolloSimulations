@@ -16,6 +16,8 @@
     "db:migrate": "npm run migrate -w @apollo/db",
     "db:deploy": "npm run deploy -w @apollo/db",
     "db:seed": "npm run seed -w @apollo/db",
+    "db:seed:worlds": "npm run seed:worlds -w @apollo/db",
+    "db:unseed:worlds": "npm run unseed:worlds -w @apollo/db",
     "storage:init": "dotenv -e .env -- tsx scripts/storage-init.ts",
     "s3:local": "tsx scripts/local-s3.ts",
     "samples:zip": "tsx scripts/zip-samples.ts",

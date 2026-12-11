@@ -21,3 +21,4 @@ export async function publishIfReady(gameId: string) {
     });
   }
 }
+export * from "./simprompt";

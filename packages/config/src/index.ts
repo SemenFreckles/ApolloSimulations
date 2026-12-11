@@ -70,3 +70,34 @@ export function slugify(input: string): string {
 export const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
 /** Usernames that would collide with app routes or mislead people. */
 export const RESERVED_USERNAMES = new Set(["admin", "apollo", "api", "studio", "upload", "settings", "search", "signin", "media", "u", "orbit", "explore", "support", "help"]);
+
+// ── Prompt Premieres ────────────────────────────────────────────
+export * from "./rome";
+
+export const SIM_GENRES = [
+  { id: "HISTORICAL", label: "Historical", from: "#3b2a14", to: "#b7791f" },
+  { id: "SCIFI", label: "Sci-Fi", from: "#0b1d3a", to: "#22d3ee" },
+  { id: "FANTASY", label: "Fantasy", from: "#1f1147", to: "#a78bfa" },
+  { id: "PARTY", label: "Party / Social", from: "#4a0d3a", to: "#fb7185" },
+  { id: "HORROR", label: "Horror", from: "#190909", to: "#b91c1c" },
+  { id: "SPORTS", label: "Sports", from: "#06281c", to: "#34d399" },
+  { id: "SLICE_OF_LIFE", label: "Slice of Life", from: "#2a2412", to: "#fcd34d" },
+  { id: "MYSTERY", label: "Mystery", from: "#0f172a", to: "#94a3b8" },
+  { id: "OTHER", label: "Other", from: "#181823", to: "#9594a8" },
+] as const;
+export type SimGenreId = (typeof SIM_GENRES)[number]["id"];
+export const simGenre = (id: string) => SIM_GENRES.find((g) => g.id === id) ?? SIM_GENRES[SIM_GENRES.length - 1]!;
+
+export const SIM_MODES = [
+  { id: "PUBLIC", label: "Public", blurb: "A shared world many people live in together" },
+  { id: "PRIVATE", label: "Private", blurb: "A personal world for one person" },
+  { id: "BOTH", label: "Both", blurb: "Works as a shared world or a personal one" },
+] as const;
+
+export const SIM_LIMITS = {
+  title: 100, logline: 200, body: 20_000, minBody: 200, tags: 8, tagLength: 24, era: 40, place: 60,
+  comment: 2000, commentEditMinutes: 5, draftsPerUser: 50, publishesPerDay: 10, likesPerMinute: 60,
+} as const;
+
+/** The account that publishes APOLLO's own example prompts. The username is reserved. */
+export const OFFICIAL_USERNAME = "apollo";

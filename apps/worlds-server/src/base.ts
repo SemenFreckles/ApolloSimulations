@@ -1,4 +1,5 @@
-import { Room, type Client } from "colyseus";
+import { Room, ServerError, type Client } from "colyseus";
+import { romeAllowed } from "@apollo/config/src/rome";
 import { content } from "@apollo/content";
 import {
   World, formatCoins, formatDate, priceOf, romanHour, supplyNote,
@@ -69,6 +70,15 @@ export abstract class RomaRoom extends Room {
   protected elapsed = 0;
   /** Whether the guide comes when called, or must be found and asked. */
   protected summon = false;
+
+  /**
+   * Rome is hidden from users unless FEATURE_ROME_SIM=true. While it is hidden, only someone
+   * holding the signed pass the main app gives its admins may join a room.
+   */
+  async onAuth(_client: Client, options: { pass?: unknown } | undefined) {
+    if (!(await romeAllowed(options?.pass))) throw new ServerError(403, "Rome is not open.");
+    return true;
+  }
 
   /** The events of this world: recorded history unless someone has changed it. */
   protected get timeline(): NewsItem[] {

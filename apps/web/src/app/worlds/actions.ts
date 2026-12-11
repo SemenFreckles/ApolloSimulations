@@ -1,0 +1,276 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { LIMITS, SIM_LIMITS } from "@apollo/config";
+import {
+  PublishError, normalizeFields, pinComment, prisma, publishDraft, publishProblem, removePromptForPolicy, restorePrompt,
+  setCommentsEnabled, softDeletePrompt,
+} from "@apollo/db";
+import { rateLimit } from "@apollo/infra";
+import type { FormState } from "@/app/actions";
+import { storeImage } from "@/lib/images";
+import { getViewer, requireAdmin, requireViewer, type Viewer } from "@/lib/session";
+
+const LIKE_MILESTONES = [1, 10, 50, 100, 500, 1000, 5000, 10000];
+const UNVERIFIED = "Confirm your email address first. Likes, comments and publishing need a verified account.";
+const verified = (v: Viewer) => !!v.emailVerified;
+const promptPath = (id: string) => `/worlds/p/${id}`;
+
+// ── Drafts ──────────────────────────────────────────────────────
+
+export async function createDraft() {
+  const viewer = await requireViewer();
+  if ((await prisma.simPromptDraft.count({ where: { ownerId: viewer.id } })) >= SIM_LIMITS.draftsPerUser) redirect("/worlds/drafts?full=1");
+  const draft = await prisma.simPromptDraft.create({ data: { ownerId: viewer.id } });
+  redirect(`/worlds/drafts/${draft.id}`);
+}
+
+export interface DraftInput {
+  title: string; logline: string; body: string; genre: string; tags: string; era: string; place: string; mode: string; rating: string;
+}
+
+/** Autosave. Drafts are private and freely editable, so this accepts anything and tidies it. */
+export async function saveDraft(draftId: string, input: DraftInput): Promise<{ ok?: true; error?: string }> {
+  const viewer = await requireViewer();
+  if (!(await rateLimit(`draftsave:${viewer.id}`, 120, 60))) return { error: "Saving too fast. Your next change will be saved." };
+  const done = await prisma.simPromptDraft.updateMany({ where: { id: draftId, ownerId: viewer.id }, data: normalizeFields(input) });
+  return done.count ? { ok: true } : { error: "This draft no longer exists." };
+}
+
+export async function setDraftCover(draftId: string, form: FormData): Promise<{ coverKey?: string | null; error?: string }> {
+  const viewer = await requireViewer();
+  const draft = await prisma.simPromptDraft.findUnique({ where: { id: draftId }, select: { ownerId: true } });
+  if (!draft || draft.ownerId !== viewer.id) return { error: "This draft no longer exists." };
+  if (form.get("remove")) {
+    await prisma.simPromptDraft.update({ where: { id: draftId }, data: { coverKey: null } });
+    return { coverKey: null };
+  }
+  if (!(await rateLimit(`cover:${viewer.id}`, 30, 3600))) return { error: "Too many uploads. Try again later." };
+  const stored = await storeImage(form.get("cover"), "prompt-covers").catch(() => ({ error: "The image could not be stored. Try again." }));
+  if (!stored) return { error: "Choose an image first." };
+  if (typeof stored !== "string") return stored;
+  await prisma.simPromptDraft.update({ where: { id: draftId }, data: { coverKey: stored } });
+  return { coverKey: stored };
+}
+
+export async function deleteDraft(draftId: string) {
+  const viewer = await requireViewer();
+  await prisma.simPromptDraft.deleteMany({ where: { id: draftId, ownerId: viewer.id } });
+  redirect("/worlds/drafts");
+}
+
+/** The one-way door. The form must carry the ticked confirmation. */
+export async function publishDraftAction(draftId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const viewer = await requireViewer();
+  if (form.get("confirm") !== "on") return { error: "Tick the box to confirm you understand this cannot be edited after publishing." };
+  if (!verified(viewer)) return { error: UNVERIFIED };
+  const draft = await prisma.simPromptDraft.findUnique({ where: { id: draftId } });
+  if (!draft || draft.ownerId !== viewer.id) return { error: "This draft no longer exists." };
+  const problem = publishProblem(normalizeFields(draft));
+  if (problem) return { error: problem };
+  if (!(await rateLimit(`publish:${viewer.id}`, SIM_LIMITS.publishesPerDay, 86400))) return { error: "You have published a lot today. Try again tomorrow." };
+  let id: string;
+  try {
+    id = (await publishDraft(prisma, draftId, viewer.id)).id;
+  } catch (e) {
+    if (e instanceof PublishError) return { error: e.message };
+    throw e;
+  }
+  revalidatePath("/worlds", "layout");
+  redirect(`${promptPath(id)}?published=1`);
+}
+
+// ── After publishing: the only things a creator can still do ───
+
+export async function deletePrompt(promptId: string) {
+  const viewer = await requireViewer();
+  if (await softDeletePrompt(prisma, promptId, viewer.id)) {
+    revalidatePath("/worlds", "layout");
+    redirect(`/@${viewer.profile.username}`);
+  }
+}
+
+export async function setPromptComments(promptId: string, enabled: boolean) {
+  const viewer = await requireViewer();
+  await setCommentsEnabled(prisma, promptId, viewer.id, enabled);
+  revalidatePath(promptPath(promptId));
+}
+
+export async function pinPromptComment(promptId: string, commentId: string | null) {
+  const viewer = await requireViewer();
+  await pinComment(prisma, promptId, viewer.id, commentId);
+  revalidatePath(promptPath(promptId));
+}
+
+// ── Likes and views ─────────────────────────────────────────────
+
+export async function togglePromptLike(promptId: string): Promise<{ liked?: boolean; error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Sign in to like this." };
+  if (!verified(viewer)) return { error: UNVERIFIED };
+  if (!(await rateLimit(`plike:${viewer.id}`, SIM_LIMITS.likesPerMinute, 60))) return { error: "Slow down a little." };
+  const prompt = await prisma.simPrompt.findUnique({ where: { id: promptId }, select: { creatorId: true, status: true } });
+  if (!prompt || prompt.status !== "LIVE") return { error: "This prompt is no longer available." };
+  const where = { userId_promptId: { userId: viewer.id, promptId } };
+  let liked: boolean;
+  if (await prisma.simPromptLike.findUnique({ where })) {
+    await prisma.$transaction([prisma.simPromptLike.delete({ where }), prisma.simPrompt.update({ where: { id: promptId }, data: { likeCount: { decrement: 1 } } })]);
+    liked = false;
+  } else {
+    const [, updated] = await prisma.$transaction([
+      prisma.simPromptLike.create({ data: { userId: viewer.id, promptId } }),
+      prisma.simPrompt.update({ where: { id: promptId }, data: { likeCount: { increment: 1 } } }),
+    ]);
+    liked = true;
+    if (LIKE_MILESTONES.includes(updated.likeCount) && prompt.creatorId !== viewer.id) {
+      const already = await prisma.notification.findFirst({ where: { userId: prompt.creatorId, promptId, type: "PROMPT_LIKE_MILESTONE", data: { equals: { count: updated.likeCount } } } });
+      if (!already) await prisma.notification.create({ data: { userId: prompt.creatorId, type: "PROMPT_LIKE_MILESTONE", promptId, data: { count: updated.likeCount } } });
+    }
+  }
+  revalidatePath(promptPath(promptId));
+  return { liked };
+}
+
+/** Counts a view once per account (or per device when signed out) in any 24 hours. The creator's own visits never count. */
+export async function recordPromptView(promptId: string) {
+  const viewer = await getViewer();
+  const prompt = await prisma.simPrompt.findUnique({ where: { id: promptId }, select: { status: true, creatorId: true } });
+  // A creator reading their own prompt is not an audience.
+  if (prompt?.status !== "LIVE" || prompt.creatorId === viewer?.id) return;
+  let key: string;
+  if (viewer) key = `u:${viewer.id}`;
+  else {
+    const jar = await cookies();
+    let device = jar.get("apollo_device")?.value;
+    if (!device || !/^[0-9a-f]{32}$/.test(device)) {
+      device = randomBytes(16).toString("hex");
+      jar.set("apollo_device", device, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
+    }
+    key = `d:${device}`;
+  }
+  // The Redis claim makes two tabs opening at once count once; the table is the record.
+  if (!(await rateLimit(`pview:${promptId}:${key}`, 1, 86400))) return;
+  const since = new Date(Date.now() - 86400_000);
+  if (await prisma.simPromptView.findFirst({ where: { promptId, viewerKey: key, createdAt: { gt: since } }, select: { id: true } })) return;
+  await prisma.$transaction([
+    prisma.simPromptView.create({ data: { promptId, viewerKey: key } }),
+    prisma.simPrompt.update({ where: { id: promptId }, data: { viewCount: { increment: 1 } } }),
+  ]);
+}
+
+// ── Comments ────────────────────────────────────────────────────
+
+function readComment(form: FormData): { body: string } | { error: string } {
+  const body = String(form.get("body") ?? "").trim();
+  if (!body) return { error: "Write something first." };
+  if (body.length > SIM_LIMITS.comment) return { error: "Comments can be up to 2,000 characters." };
+  return { body };
+}
+
+export async function addPromptComment(promptId: string, parentId: string | null, _prev: FormState, form: FormData): Promise<FormState> {
+  const viewer = await requireViewer();
+  if (!verified(viewer)) return { error: UNVERIFIED };
+  const read = readComment(form);
+  if ("error" in read) return read;
+  if (!(await rateLimit(`comment:${viewer.id}`, LIMITS.commentsPerMinute, 60))) return { error: "You're commenting very fast. Give it a minute." };
+  const prompt = await prisma.simPrompt.findUnique({ where: { id: promptId }, select: { creatorId: true, status: true, commentsEnabled: true } });
+  if (!prompt || prompt.status !== "LIVE") return { error: "This prompt is no longer available." };
+  if (!prompt.commentsEnabled) return { error: "The creator has turned comments off." };
+
+  let threadRoot: string | null = null;
+  let replyTo: string | null = null;
+  if (parentId) {
+    const parent = await prisma.simPromptComment.findUnique({ where: { id: parentId } });
+    if (!parent || parent.promptId !== promptId || parent.hidden) return { error: "That comment no longer exists." };
+    threadRoot = parent.parentId ?? parent.id; // threads are one level deep
+    replyTo = parent.authorId;
+  }
+  await prisma.$transaction([
+    prisma.simPromptComment.create({ data: { promptId, authorId: viewer.id, parentId: threadRoot, body: read.body } }),
+    prisma.simPrompt.update({ where: { id: promptId }, data: { commentCount: { increment: 1 } } }),
+  ]);
+  const notes = [];
+  if (replyTo && replyTo !== viewer.id) notes.push({ userId: replyTo, type: "PROMPT_REPLY", actorId: viewer.id, promptId });
+  if (prompt.creatorId !== viewer.id && prompt.creatorId !== replyTo) notes.push({ userId: prompt.creatorId, type: "PROMPT_COMMENT", actorId: viewer.id, promptId });
+  if (notes.length) await prisma.notification.createMany({ data: notes });
+  revalidatePath(promptPath(promptId));
+  return { ok: true };
+}
+
+/** Authors may fix their own comment for five minutes after posting it. */
+export async function editPromptComment(commentId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const viewer = await requireViewer();
+  const read = readComment(form);
+  if ("error" in read) return read;
+  const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId } });
+  if (!comment || comment.authorId !== viewer.id) return { error: "That comment no longer exists." };
+  if (Date.now() - comment.createdAt.getTime() > SIM_LIMITS.commentEditMinutes * 60_000) return { error: "Comments can be edited for five minutes after posting." };
+  await prisma.simPromptComment.update({ where: { id: commentId }, data: { body: read.body, editedAt: new Date() } });
+  revalidatePath(promptPath(comment.promptId));
+  return { ok: true };
+}
+
+export async function deletePromptComment(commentId: string) {
+  const viewer = await requireViewer();
+  const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId }, include: { _count: { select: { replies: true } } } });
+  if (!comment) return;
+  if (comment.authorId !== viewer.id && viewer.role !== "ADMIN") return;
+  await prisma.$transaction([
+    prisma.simPromptComment.delete({ where: { id: commentId } }),
+    prisma.simPrompt.update({ where: { id: comment.promptId }, data: { commentCount: { decrement: 1 + comment._count.replies } } }),
+    prisma.simPrompt.updateMany({ where: { id: comment.promptId, pinnedCommentId: commentId }, data: { pinnedCommentId: null } }),
+  ]);
+  revalidatePath(promptPath(comment.promptId));
+}
+
+/** The prompt's creator (or a moderator) hides a comment from everyone else, or shows it again. */
+export async function hidePromptComment(commentId: string, hidden: boolean) {
+  const viewer = await requireViewer();
+  const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId }, include: { prompt: { select: { creatorId: true } } } });
+  if (!comment || (comment.prompt.creatorId !== viewer.id && viewer.role !== "ADMIN")) return;
+  await prisma.simPromptComment.update({ where: { id: commentId }, data: { hidden } });
+  if (hidden) await prisma.simPrompt.updateMany({ where: { id: comment.promptId, pinnedCommentId: commentId }, data: { pinnedCommentId: null } });
+  revalidatePath(promptPath(comment.promptId));
+}
+
+export async function togglePromptCommentLike(commentId: string): Promise<{ liked?: boolean; error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Sign in to like this." };
+  if (!verified(viewer)) return { error: UNVERIFIED };
+  if (!(await rateLimit(`plike:${viewer.id}`, SIM_LIMITS.likesPerMinute, 60))) return { error: "Slow down a little." };
+  const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId }, select: { promptId: true, hidden: true } });
+  if (!comment || comment.hidden) return { error: "That comment no longer exists." };
+  const where = { userId_commentId: { userId: viewer.id, commentId } };
+  const had = await prisma.simPromptCommentLike.findUnique({ where });
+  await prisma.$transaction([
+    had ? prisma.simPromptCommentLike.delete({ where }) : prisma.simPromptCommentLike.create({ data: { userId: viewer.id, commentId } }),
+    prisma.simPromptComment.update({ where: { id: commentId }, data: { likeCount: { [had ? "decrement" : "increment"]: 1 } } }),
+  ]);
+  revalidatePath(promptPath(comment.promptId));
+  return { liked: !had };
+}
+
+// ── Moderators: remove or restore, never alter ──────────────────
+
+export async function adminRemovePrompt(promptId: string, form: FormData) {
+  await requireAdmin();
+  const removed = await removePromptForPolicy(prisma, promptId, String(form.get("reason") ?? "").trim() || "Removed by a moderator");
+  if (removed) await prisma.notification.create({ data: { userId: removed.creatorId, type: "PROMPT_REMOVED", promptId } });
+  revalidatePath("/worlds", "layout");
+}
+
+export async function adminRestorePrompt(promptId: string) {
+  await requireAdmin();
+  await restorePrompt(prisma, promptId);
+  revalidatePath("/worlds", "layout");
+}
+
+/** An admin switches the hidden Rome prototype on or off for their own account only. */
+export async function setRomeAccess(on: boolean) {
+  const admin = await requireAdmin();
+  await prisma.user.update({ where: { id: admin.id }, data: { romeAccess: on } });
+  revalidatePath("/", "layout");
+}

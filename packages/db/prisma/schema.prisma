@@ -54,6 +54,34 @@ enum ReportTarget {
   GAME
   COMMENT
   PROFILE
+  PROMPT
+  PROMPT_COMMENT
+}
+
+enum SimGenre {
+  HISTORICAL
+  SCIFI
+  FANTASY
+  PARTY
+  HORROR
+  SPORTS
+  SLICE_OF_LIFE
+  MYSTERY
+  OTHER
+}
+
+enum SimMode {
+  PUBLIC
+  PRIVATE
+  BOTH
+}
+
+enum SimPromptStatus {
+  LIVE
+  /// Soft-deleted by its creator.
+  DELETED
+  /// Taken down by a moderator.
+  REMOVED
 }
 
 enum ReportStatus {
@@ -71,6 +99,8 @@ model User {
   role          Role       @default(USER)
   status        UserStatus @default(ACTIVE)
   createdAt     DateTime   @default(now())
+  /// Admins only: lets this account into the hidden Rome prototype while FEATURE_ROME_SIM is off.
+  romeAccess    Boolean    @default(false)
 
   profile       Profile?
   accounts      Account[]
@@ -83,6 +113,11 @@ model User {
   actedOn       Notification[] @relation("actor")
   followers     Follow[]       @relation("following")
   following     Follow[]       @relation("follower")
+  simPrompts        SimPrompt[]
+  simDrafts         SimPromptDraft[]
+  simLikes          SimPromptLike[]
+  simComments       SimPromptComment[]
+  simCommentLikes   SimPromptCommentLike[]
 }
 
 // Auth.js adapter tables
@@ -279,6 +314,7 @@ model Notification {
   actorId   String?
   actor     User?     @relation("actor", fields: [actorId], references: [id], onDelete: Cascade)
   gameId    String?
+  promptId  String?
   data      Json      @default("{}")
   readAt    DateTime?
   createdAt DateTime  @default(now())
@@ -325,4 +361,133 @@ model WorldsRecord {
   updatedAt DateTime @updatedAt
 
   @@id([ns, key])
+}
+
+// ── PROMPT PREMIERES ────────────────────────────────────────────
+
+/// A published simulation prompt. Everything down to `publishedAt` is locked for ever by the
+/// database trigger `sim_prompt_lock` (see the sim_prompts migration): no UPDATE may change it,
+/// from the app, from admin tooling or from a SQL console. Only the fields below the line move.
+model SimPrompt {
+  id          String    @id @default(cuid())
+  creatorId   String
+  creator     User      @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  title       String
+  logline     String
+  body        String
+  genre       SimGenre
+  tags        String[]  @default([])
+  era         String    @default("")
+  place       String    @default("")
+  mode        SimMode
+  rating      Rating
+  coverKey    String?
+  /// The prompt this one was remixed from, credited permanently.
+  parentId    String?
+  parent      SimPrompt?  @relation("remix", fields: [parentId], references: [id], onDelete: Restrict)
+  /// SHA-256 over the locked fields, taken at the moment of publishing.
+  contentHash String
+  publishedAt DateTime  @default(now())
+
+  // ── not locked ──
+  status          SimPromptStatus @default(LIVE)
+  statusReason    String          @default("")
+  commentsEnabled Boolean         @default(true)
+  pinnedCommentId String?
+  featured        Boolean         @default(false)
+  /// Example content created by the seed script; removed with `npm run db:unseed:worlds`.
+  isSeed          Boolean         @default(false)
+  viewCount       Int             @default(0)
+  likeCount       Int             @default(0)
+  commentCount    Int             @default(0)
+  remixCount      Int             @default(0)
+
+  remixes  SimPrompt[]        @relation("remix")
+  likes    SimPromptLike[]
+  comments SimPromptComment[]
+  views    SimPromptView[]
+
+  @@index([status, publishedAt])
+  @@index([creatorId, publishedAt])
+  @@index([parentId])
+  @@index([genre, status])
+}
+
+/// Work in progress: freely editable and autosaved until it is published, then discarded.
+model SimPromptDraft {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title     String   @default("")
+  logline   String   @default("")
+  body      String   @default("")
+  genre     SimGenre @default(OTHER)
+  tags      String[] @default([])
+  era       String   @default("")
+  place     String   @default("")
+  mode      SimMode  @default(BOTH)
+  rating    Rating   @default(EVERYONE)
+  coverKey  String?
+  /// Set when the draft was started with "Remix".
+  remixOfId String?
+  /// Guided-builder sections, when that editor is in use.
+  sections  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, updatedAt])
+}
+
+model SimPromptLike {
+  userId    String
+  promptId  String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt    SimPrompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@id([userId, promptId])
+  @@index([promptId, createdAt])
+}
+
+model SimPromptComment {
+  id        String             @id @default(cuid())
+  promptId  String
+  prompt    SimPrompt          @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  /// Threads are one level deep: a reply's parent is always a top-level comment.
+  parentId  String?
+  parent    SimPromptComment?  @relation("simThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   SimPromptComment[] @relation("simThread")
+  body      String
+  /// Hidden by the prompt's creator or a moderator.
+  hidden    Boolean            @default(false)
+  likeCount Int                @default(0)
+  editedAt  DateTime?
+  createdAt DateTime           @default(now())
+  likes     SimPromptCommentLike[]
+
+  @@index([promptId, createdAt])
+}
+
+model SimPromptCommentLike {
+  userId    String
+  commentId String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment   SimPromptComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime         @default(now())
+
+  @@id([userId, commentId])
+}
+
+/// One row per counted view. A viewer (account, or device for signed-out visitors) counts once in 24 hours.
+model SimPromptView {
+  id        String    @id @default(cuid())
+  promptId  String
+  prompt    SimPrompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  viewerKey String
+  createdAt DateTime  @default(now())
+
+  @@index([promptId, viewerKey, createdAt])
+  @@index([promptId, createdAt])
 }

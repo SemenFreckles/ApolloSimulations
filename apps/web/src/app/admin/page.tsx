@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { romeEnabled } from "@apollo/config";
 import { prisma } from "@apollo/db";
+import { setRomeAccess } from "@/app/worlds/actions";
 import { adminResolveReport, adminSetGameStatus, adminSetUserStatus } from "@/app/actions";
 import { timeAgo } from "@/lib/format";
 import { requireAdmin } from "@/lib/session";
@@ -15,12 +17,20 @@ async function describeTarget(type: string, id: string) {
     const c = await prisma.comment.findUnique({ where: { id }, select: { body: true, authorId: true, gameId: true } });
     return c ? { label: `Comment: "${c.body.slice(0, 140)}"`, href: `/admin/games/${c.gameId}`, userId: c.authorId, commentId: id } : null;
   }
+  if (type === "PROMPT") {
+    const w = await prisma.simPrompt.findUnique({ where: { id }, select: { title: true, creatorId: true } });
+    return w ? { label: `World prompt: ${w.title}`, href: `/worlds/p/${id}`, userId: w.creatorId } : null;
+  }
+  if (type === "PROMPT_COMMENT") {
+    const c = await prisma.simPromptComment.findUnique({ where: { id }, select: { body: true, authorId: true, promptId: true } });
+    return c ? { label: `Comment on a world: "${c.body.slice(0, 140)}"`, href: `/worlds/p/${c.promptId}`, userId: c.authorId } : null;
+  }
   const p = await prisma.profile.findUnique({ where: { userId: id } });
   return p ? { label: `Profile: @${p.username}`, href: `/@${p.username}`, userId: id } : null;
 }
 
 export default async function AdminPage() {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const [reports, flagged, banned] = await Promise.all([
     prisma.report.findMany({ where: { status: "OPEN" }, orderBy: { createdAt: "asc" }, take: 50, include: { reporter: { select: { profile: { select: { username: true } } } } } }),
     prisma.game.findMany({ where: { flaggedForReview: true, status: "LIVE" }, orderBy: { createdAt: "asc" }, take: 50, include: { owner: { select: { profile: { select: { username: true } }, createdAt: true } } } }),
@@ -31,6 +41,19 @@ export default async function AdminPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-12">
       <h1 className="text-3xl font-semibold tracking-tight">Moderation</h1>
+
+      <section className="card flex flex-wrap items-center gap-4 p-5">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold">Rome prototype (internal)</h2>
+          <p className="mt-1 text-sm text-dim">
+            {romeEnabled() ? "FEATURE_ROME_SIM is on: Rome is open to everyone." : "Hidden from users. You can switch it on for your own account only, for testing."}
+          </p>
+        </div>
+        {!romeEnabled() && (
+          <form action={setRomeAccess.bind(null, !admin.romeAccess)}><button className="btn btn-sm">{admin.romeAccess ? "Turn off for me" : "Turn on for me"}</button></form>
+        )}
+        {(romeEnabled() || admin.romeAccess) && <a href="/worlds/rome" className="btn btn-primary btn-sm">Open Rome</a>}
+      </section>
 
       <section>
         <h2 className="section-title mb-4">Open reports ({reports.length})</h2>

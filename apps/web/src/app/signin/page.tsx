@@ -41,7 +41,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       {enabledProviders.dev && (
         <div className="card mt-10 p-5">
           <p className="badge text-sun">Development only</p>
-          <p className="mt-3 text-sm text-dim">Sign in as a seeded user (<code>nova</code>, <code>kepler</code>, <code>luna</code>, <code>mission_control</code>) or type a new username to create an account.</p>
+          <p className="mt-3 text-sm text-dim">Sign in as a seeded user (<code>nova</code>, <code>mission_control</code>, or a Worlds demo creator such as <code>marisol</code>) or type a new username to create an account.</p>
           <form
             className="mt-4 flex gap-2"
             action={async (form: FormData) => { "use server"; await signIn("dev", { username: String(form.get("username")), redirectTo: "/" }); }}

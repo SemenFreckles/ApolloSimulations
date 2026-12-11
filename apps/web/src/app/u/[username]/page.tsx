@@ -7,7 +7,9 @@ import { GameGrid } from "@/components/GameCard";
 import { ReportButton } from "@/components/ReportButton";
 import { SubmitButton } from "@/components/SubmitButton";
 import { compact, mediaUrl } from "@/lib/format";
+import { PromptGrid } from "@/components/PromptCard";
 import { listGames } from "@/lib/queries";
+import { listPrompts, matureOk } from "@/lib/worlds";
 import { getViewer } from "@/lib/session";
 
 type Params = { params: Promise<{ username: string }> };
@@ -30,6 +32,8 @@ export default async function ProfilePage({ params }: Params) {
   if (!profile || profile.user.status !== "ACTIVE") notFound();
   const viewer = await getViewer();
   const isSelf = viewer?.id === profile.userId;
+  const worlds = await listPrompts(await matureOk(viewer), { creatorId: profile.userId }, [{ publishedAt: "desc" }], 60);
+  const worldLikes = worlds.reduce((sum, w) => sum + w.likeCount, 0);
   const [games, following] = await Promise.all([
     listGames(viewer, { ownerId: profile.userId }, [{ pinnedAt: { sort: "desc", nulls: "last" } }, { publishedAt: "desc" }], 60),
     viewer && !isSelf ? prisma.follow.findUnique({ where: { followerId_followingId: { followerId: viewer.id, followingId: profile.userId } } }) : null,
@@ -51,6 +55,7 @@ export default async function ProfilePage({ params }: Params) {
             <span className="mx-2">·</span><span className="text-ink">{compact(profile.user._count.followers)}</span> followers
             <span className="mx-2">·</span><span className="text-ink">{compact(profile.user._count.following)}</span> following
             <span className="mx-2">·</span><span className="text-ink">{games.length}</span> {games.length === 1 ? "game" : "games"}
+            {worlds.length > 0 && <><span className="mx-2">·</span><span className="text-ink">{worlds.length}</span> {worlds.length === 1 ? "world" : "worlds"}<span className="mx-2">·</span><span className="text-ink">{compact(worldLikes)}</span> world {worldLikes === 1 ? "like" : "likes"}</>}
           </p>
         </div>
         <div className="flex gap-2">
@@ -78,9 +83,19 @@ export default async function ProfilePage({ params }: Params) {
           )}
         </div>
       )}
-      <div className="mt-10">
+      {(worlds.length > 0 || isSelf) && (
+        <section className="mt-10" id="worlds">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="section-title">Worlds</h2>
+            {isSelf && <a href="/worlds/drafts" className="btn btn-sm">Your drafts</a>}
+          </div>
+          <PromptGrid prompts={worlds} empty="You haven't published a world prompt yet." />
+        </section>
+      )}
+      <section className="mt-10">
+        {(worlds.length > 0 || isSelf) && <h2 className="section-title mb-4">Games</h2>}
         <GameGrid games={games} empty={isSelf ? "You haven't published a game yet." : "No games published yet."} />
-      </div>
+      </section>
     </div>
   );
 }

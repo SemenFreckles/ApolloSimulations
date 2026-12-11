@@ -8,7 +8,9 @@
     "generate": "prisma generate",
     "migrate": "dotenv -e ../../.env -- prisma migrate dev",
     "deploy": "dotenv -e ../../.env -- prisma migrate deploy",
-    "seed": "dotenv -e ../../.env -- tsx prisma/seed.ts"
+    "seed": "dotenv -e ../../.env -- tsx prisma/seed.ts",
+    "seed:worlds": "dotenv -e ../../.env -- tsx prisma/seed-worlds.ts",
+    "unseed:worlds": "dotenv -e ../../.env -- tsx prisma/seed-worlds.ts --remove"
   },
   "dependencies": {
     "@apollo/bundle": "*",

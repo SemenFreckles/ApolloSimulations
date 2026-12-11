@@ -22,11 +22,13 @@ export async function Nav() {
     <header className="sticky top-0 z-40 border-b border-line/70 bg-void/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <Logo />
+        <Link href="/worlds" className="hidden text-sm font-medium text-dim transition hover:text-ink sm:block">Worlds</Link>
         <form action="/search" className="mx-auto hidden w-full max-w-md sm:block">
           <input name="q" type="search" placeholder="Search games, tags, creators" aria-label="Search" className="input h-10 rounded-full py-0" />
         </form>
         <nav className="ml-auto flex items-center gap-2 sm:ml-0">
-          <Link href="/search" className="btn btn-ghost sm:hidden" aria-label="Search">Search</Link>
+          <Link href="/worlds" className="btn btn-ghost px-3 sm:hidden">Worlds</Link>
+          <Link href="/search" className="btn btn-ghost px-3 sm:hidden" aria-label="Search">Search</Link>
           {viewer ? (
             <>
               <Link href="/upload" className="btn btn-primary">Upload</Link>
@@ -42,8 +44,10 @@ export async function Nav() {
                   <p className="truncate px-3 py-2 text-dim">@{viewer.profile.username}</p>
                   <MenuLink href={`/@${viewer.profile.username}`}>Your profile</MenuLink>
                   <MenuLink href="/studio">Studio</MenuLink>
+                  <MenuLink href="/worlds/drafts">World drafts</MenuLink>
                   <MenuLink href="/settings">Settings</MenuLink>
                   {viewer.role === "ADMIN" && <MenuLink href="/admin">Moderation</MenuLink>}
+                  {viewer.role === "ADMIN" && viewer.romeAccess && <a href="/worlds/rome" className="block rounded-lg px-3 py-2 hover:bg-raised">Rome (internal)</a>}
                   <form action={signOutAction}>
                     <button className="w-full cursor-pointer rounded-lg px-3 py-2 text-left hover:bg-raised">Sign out</button>
                   </form>

@@ -157,9 +157,11 @@ export default function Game() {
     let joined: Room | null = null;
     left.current = false;
     const client = new Client(SERVER);
+    // While Rome is hidden, the server asks for the internal pass the web app was given.
+    const pass = /(?:^|; )rome_pass=([^;]+)/.exec(document.cookie)?.[1];
     const joining = s.world === "public"
-      ? client.joinOrCreate("roma_aeterna", { key: playerKey(), character: s.character, adult: s.adult, agreed: s.agreed, fresh: s.fresh, language: s.language, intensity: s.intensity })
-      : client.create("roma_mea", { ...s, date: { year: s.year, month: s.month, day: s.day }, key: playerKey() });
+      ? client.joinOrCreate("roma_aeterna", { pass, key: playerKey(), character: s.character, adult: s.adult, agreed: s.agreed, fresh: s.fresh, language: s.language, intensity: s.intensity })
+      : client.create("roma_mea", { ...s, pass, date: { year: s.year, month: s.month, day: s.day }, key: playerKey() });
     joining
       .then((r) => {
         if (cancelled) return void r.leave();

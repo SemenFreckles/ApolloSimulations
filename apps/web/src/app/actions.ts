@@ -101,7 +101,7 @@ export async function deleteComment(commentId: string) {
   revalidatePath("/u/[username]/[slug]", "page");
 }
 
-export async function submitReport(targetType: "GAME" | "COMMENT" | "PROFILE", targetId: string, _prev: FormState, form: FormData): Promise<FormState> {
+export async function submitReport(targetType: "GAME" | "COMMENT" | "PROFILE" | "PROMPT" | "PROMPT_COMMENT", targetId: string, _prev: FormState, form: FormData): Promise<FormState> {
   const viewer = await requireViewer();
   const reason = String(form.get("reason") ?? "");
   if (!(REPORT_REASONS as readonly string[]).includes(reason)) return { error: "Pick a reason." };
@@ -109,6 +109,8 @@ export async function submitReport(targetType: "GAME" | "COMMENT" | "PROFILE", t
   const exists =
     targetType === "GAME" ? await prisma.game.findUnique({ where: { id: targetId }, select: { id: true } })
     : targetType === "COMMENT" ? await prisma.comment.findUnique({ where: { id: targetId }, select: { id: true } })
+    : targetType === "PROMPT" ? await prisma.simPrompt.findUnique({ where: { id: targetId }, select: { id: true } })
+    : targetType === "PROMPT_COMMENT" ? await prisma.simPromptComment.findUnique({ where: { id: targetId }, select: { id: true } })
     : await prisma.user.findUnique({ where: { id: targetId }, select: { id: true } });
   if (!exists) return { error: "That no longer exists." };
   await prisma.report.create({ data: { reporterId: viewer.id, targetType, targetId, reason, details: String(form.get("details") ?? "").slice(0, 1000) } });

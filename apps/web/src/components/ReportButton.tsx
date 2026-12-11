@@ -14,10 +14,13 @@ const LABELS: Record<string, string> = {
 };
 
 export function ReportButton({ targetType, targetId, signedIn, label = "Report", className = "btn btn-ghost" }: {
-  targetType: "GAME" | "COMMENT" | "PROFILE"; targetId: string; signedIn: boolean; label?: string; className?: string;
+  targetType: "GAME" | "COMMENT" | "PROFILE" | "PROMPT" | "PROMPT_COMMENT"; targetId: string; signedIn: boolean; label?: string; className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [state, action] = useActionState<FormState, FormData>(submitReport.bind(null, targetType, targetId), {});
+  const noun = targetType === "PROMPT_COMMENT" ? "comment" : targetType.toLowerCase();
+  // "Broken" is about games that will not load; it means nothing for a piece of writing.
+  const reasons = REPORT_REASONS.filter((r) => r !== "broken" || targetType === "GAME");
   if (!signedIn) return <a href="/signin" className={className}>{label}</a>;
   return (
     <>
@@ -31,9 +34,9 @@ export function ReportButton({ targetType, targetId, signedIn, label = "Report",
           </div>
         ) : (
           <form action={action}>
-            <h2 className="text-lg font-semibold">Report this {targetType.toLowerCase()}</h2>
+            <h2 className="text-lg font-semibold">Report this {noun}</h2>
             <fieldset className="mt-4 space-y-2 text-sm">
-              {REPORT_REASONS.map((r) => (
+              {reasons.map((r) => (
                 <label key={r} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-raised">
                   <input type="radio" name="reason" value={r} required className="accent-(--color-sun)" /> {LABELS[r]}
                 </label>

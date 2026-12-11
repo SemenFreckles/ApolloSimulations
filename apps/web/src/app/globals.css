@@ -19,7 +19,7 @@ body { background: var(--color-void); color: var(--color-ink); font-family: var(
 :focus-visible { outline: 2px solid var(--color-sun); outline-offset: 2px; }
 
 @layer components {
-  .btn { @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-raised px-4 text-sm font-medium text-ink transition hover:border-dim/60 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn { @apply inline-flex h-10 whitespace-nowrap cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-raised px-4 text-sm font-medium text-ink transition hover:border-dim/60 disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-primary { @apply border-transparent bg-sun text-black hover:border-transparent hover:brightness-110; }
   .btn-ghost { @apply border-transparent bg-transparent hover:bg-raised; }
   .btn-danger { @apply border-danger/40 bg-transparent text-danger hover:border-danger; }
