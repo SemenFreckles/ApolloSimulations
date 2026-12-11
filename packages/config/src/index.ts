@@ -96,8 +96,9 @@ export const SIM_MODES = [
 
 export const SIM_LIMITS = {
   title: 100, logline: 200, body: 20_000, minBody: 200, tags: 8, tagLength: 24, era: 40, place: 60,
-  comment: 2000, commentEditMinutes: 5, draftsPerUser: 50, publishesPerDay: 10, likesPerMinute: 60,
+  comment: 2000, commentEditMinutes: 5, expandsPerDay: 10, expandInput: 6000, draftsPerUser: 50, publishesPerDay: 10, likesPerMinute: 60,
 } as const;
 
 /** The account that publishes APOLLO's own example prompts. The username is reserved. */
 export const OFFICIAL_USERNAME = "apollo";
+export * from "./sections";

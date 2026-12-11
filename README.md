@@ -181,7 +181,11 @@ Milestones 1 and 2 are built: drafts with autosave, publishing with a database-e
 and a content hash, prompt pages, likes, threaded comments, views, creator profiles, the Rome
 prototype hidden behind `FEATURE_ROME_SIM`; then the Worlds home with featured carousel and
 rows, search with filters, charts ([docs/ranking.md](docs/ranking.md)), follows, notifications
-and remix.
+and remix. Milestone 3 adds the guided builder, starter templates and "Help me expand this".
+
+"Help me expand this" calls the Claude API. To use it locally, sign in once with
+`ant auth login`, or set `ANTHROPIC_API_KEY` in `.env`, then restart `npm run dev`. Without
+credentials the button says it is unavailable and everything else works.
 
 ```bash
 npm run db:deploy          # applies the SimPrompt tables and the immutability trigger

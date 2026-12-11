@@ -27,3 +27,8 @@ export async function rateLimit(key: string, max: number, windowSec: number): Pr
   if (n === 1) await redis().expire(k, windowSec);
   return n <= max;
 }
+
+/** Gives back one use of a rate-limited action that did not happen after all (e.g. an outage). */
+export async function rateRefund(key: string, windowSec: number): Promise<void> {
+  await redis().decr(`rl:${key}:${Math.floor(Date.now() / 1000 / windowSec)}`);
+}

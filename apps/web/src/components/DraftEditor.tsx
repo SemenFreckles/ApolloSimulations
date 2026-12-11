@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import { SIM_GENRES, SIM_LIMITS, SIM_MODES } from "@apollo/config";
-import { deleteDraft, saveDraft, setDraftCover, type DraftInput } from "@/app/worlds/actions";
+import { SECTION_MAX, SIM_GENRES, SIM_LIMITS, SIM_MODES, SIM_SECTIONS, composeSections, leftoverNotes, splitSections, type SectionId } from "@apollo/config";
+import { deleteDraft, expandDraft, saveDraft, setDraftCover, type DraftInput } from "@/app/worlds/actions";
 import { Markdown } from "./Markdown";
 import { PromptCover } from "./PromptCover";
 
@@ -11,6 +11,45 @@ type Status = "saved" | "dirty" | "saving" | "error";
 function Count({ n, max, min }: { n: number; max: number; min?: number }) {
   const bad = n > max || (min !== undefined && n > 0 && n < min);
   return <span className={`text-xs tabular-nums ${bad ? "text-danger" : "text-dim"}`}>{n.toLocaleString("en")} / {max.toLocaleString("en")}</span>;
+}
+
+/**
+ * "Help me expand this": asks Claude for a fuller version of a passage and shows it as a
+ * suggestion. Nothing changes in the draft until the writer chooses to use it.
+ */
+function Expand({ label, getPassage, onUse, onAppend, prepare, draftId, target }: {
+  label: string; draftId: string; target: string; prepare: () => Promise<boolean>;
+  getPassage: () => string; onUse: (text: string, passage: string) => void; onAppend: (text: string) => void;
+}) {
+  const [state, setState] = useState<{ status: "idle" | "working" } | { status: "error"; message: string } | { status: "done"; text: string; passage: string }>({ status: "idle" });
+  async function run() {
+    const passage = getPassage().trim();
+    if (passage.length < 12) return setState({ status: "error", message: "Write a sentence or two first, so there is something to expand." });
+    setState({ status: "working" });
+    if (!(await prepare())) return setState({ status: "error", message: "Your draft could not be saved just now, so it was not sent. Try again." });
+    const res = await expandDraft(draftId, target, passage).catch(() => ({ error: "Could not reach the server. Try again." } as { text?: string; error?: string }));
+    setState(res.text ? { status: "done", text: res.text, passage } : { status: "error", message: res.error ?? "Something went wrong." });
+  }
+  return (
+    <div>
+      <button type="button" className="btn btn-sm" disabled={state.status === "working"} onClick={run}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="text-sun" aria-hidden><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2Zm7 12 .9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14Z" /></svg>
+        {state.status === "working" ? "Claude is writing..." : label}
+      </button>
+      {state.status === "error" && <p role="alert" className="mt-2 text-xs text-danger">{state.message}</p>}
+      {state.status === "done" && (
+        <div className="card mt-3 border-sun/40 p-4" role="region" aria-label="Suggested expansion">
+          <p className="label">Suggestion from Claude. Check it, then decide.</p>
+          <div className="max-h-80 overflow-y-auto"><Markdown source={state.text} className="!text-[14px]" /></div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => { onUse(state.text, state.passage); setState({ status: "idle" }); }}>Replace my text</button>
+            <button type="button" className="btn btn-sm" onClick={() => { onAppend(state.text); setState({ status: "idle" }); }}>Add below my text</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setState({ status: "idle" })}>Discard</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draftId: string; initial: DraftInput; initialCover: string | null; remixOf: { id: string; title: string } | null }) {
@@ -67,6 +106,21 @@ export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draft
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
+  const guided = f.sections !== null;
+  const body = f.sections ? composeSections(f.sections) : f.body;
+  const notes = leftoverNotes(body);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const setSection = (id: SectionId, value: string) => setF((prev) => (prev.sections ? { ...prev, sections: { ...prev.sections, [id]: value.slice(0, SECTION_MAX) } } : prev));
+  function switchStyle(to: "guided" | "freeform") {
+    setF((prev) => (to === "guided" ? { ...prev, sections: prev.sections ?? splitSections(prev.body) } : { ...prev, body: prev.sections ? composeSections(prev.sections) : prev.body, sections: null }));
+    setTab("write");
+  }
+  /** The selected text in the freeform box, or all of it when nothing is selected. */
+  const selection = () => {
+    const el = bodyRef.current;
+    return el && el.selectionEnd > el.selectionStart ? f.body.slice(el.selectionStart, el.selectionEnd) : f.body;
+  };
+
   const set = <K extends keyof DraftInput>(k: K) => (e: { target: { value: string } }) => setF((prev) => ({ ...prev, [k]: e.target.value }));
 
   function uploadCover(file: File | null, remove = false) {
@@ -83,7 +137,9 @@ export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draft
 
   const problem =
     !f.title.trim() ? "Add a title" : !f.logline.trim() ? "Add a logline"
-    : f.body.trim().length < SIM_LIMITS.minBody ? `Write at least ${SIM_LIMITS.minBody} characters of prompt` : "";
+    : body.trim().length < SIM_LIMITS.minBody ? `Write at least ${SIM_LIMITS.minBody} characters of prompt`
+    : body.length > SIM_LIMITS.body ? `Trim the prompt to ${SIM_LIMITS.body.toLocaleString("en")} characters`
+    : notes.length ? `Replace the ${notes.length} bracketed ${notes.length === 1 ? "note" : "notes"} from the template` : "";
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -117,21 +173,55 @@ export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draft
             <textarea id="d-logline" className="input resize-none" rows={2} maxLength={SIM_LIMITS.logline} value={f.logline} onChange={set("logline")} placeholder="One or two sentences that make someone want to live here." />
           </div>
           <div>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex gap-1" role="tablist">
                 {(["write", "preview"] as const).map((t) => (
                   <button key={t} type="button" role="tab" aria-selected={tab === t} className={`chip ${tab === t ? "chip-on" : ""}`} onClick={() => setTab(t)}>{t === "write" ? "Write" : "Preview"}</button>
                 ))}
               </div>
-              <Count n={f.body.length} max={SIM_LIMITS.body} min={SIM_LIMITS.minBody} />
+              <div className="flex items-center gap-3">
+                <button type="button" className="text-xs text-dim underline-offset-2 hover:text-ink hover:underline" onClick={() => switchStyle(guided ? "freeform" : "guided")}>
+                  {guided ? "Switch to freeform editor" : "Switch to guided builder"}
+                </button>
+                <Count n={body.length} max={SIM_LIMITS.body} min={SIM_LIMITS.minBody} />
+              </div>
             </div>
-            {tab === "write" ? (
-              <textarea
-                aria-label="The prompt" className="input mt-3 min-h-[60vh] resize-y font-mono text-[14px] leading-relaxed" maxLength={SIM_LIMITS.body} value={f.body} onChange={set("body")}
-                placeholder={"Describe the world as a blueprint someone could build from.\n\n## The moment\nWhat year is it? What is happening right now?\n\n## The place\n...\n\nMarkdown works: # headings, **bold**, - lists."}
-              />
+            {tab === "preview" ? (
+              <div className="card mt-3 min-h-[60vh] p-6">{body.trim() ? <Markdown source={body} /> : <p className="text-dim">Nothing to preview yet.</p>}</div>
+            ) : f.sections ? (
+              <div className="mt-4 space-y-6">
+                <p className="text-sm text-dim">Eight questions that add up to a world. Answer the ones that matter; empty sections are left out. Markdown works in every box.</p>
+                {SIM_SECTIONS.map((sec, i) => {
+                  const value = f.sections![sec.id];
+                  return (
+                    <section key={sec.id} className="card p-4 sm:p-5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <label htmlFor={`s-${sec.id}`} className="font-semibold"><span className="mr-2 text-dim tabular-nums">{i + 1}</span>{sec.title}</label>
+                        <Count n={value.length} max={SECTION_MAX} />
+                      </div>
+                      <p className="mt-1 text-sm text-ink/90">{sec.ask}</p>
+                      <textarea id={`s-${sec.id}`} className="input mt-3 min-h-32 resize-y text-[14px] leading-relaxed" rows={Math.min(14, Math.max(5, value.split("\n").length + 1))} maxLength={SECTION_MAX} value={value} onChange={(e) => setSection(sec.id, e.target.value)} placeholder={sec.hint} />
+                      <div className="mt-3">
+                        <Expand label="Help me expand this" draftId={draftId} target={sec.id} prepare={flush} getPassage={() => value}
+                          onUse={(text) => setSection(sec.id, text)} onAppend={(text) => setSection(sec.id, `${value.trim()}\n\n${text}`)} />
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
             ) : (
-              <div className="card mt-3 min-h-[60vh] p-6">{f.body.trim() ? <Markdown source={f.body} /> : <p className="text-dim">Nothing to preview yet.</p>}</div>
+              <>
+                <textarea
+                  ref={bodyRef} aria-label="The prompt" className="input mt-3 min-h-[60vh] resize-y font-mono text-[14px] leading-relaxed" maxLength={SIM_LIMITS.body} value={f.body} onChange={set("body")}
+                  placeholder={"Describe the world as a blueprint someone could build from.\n\n## The moment\nWhat year is it? What is happening right now?\n\n## The place\n...\n\nMarkdown works: # headings, **bold**, - lists."}
+                />
+                <div className="mt-3">
+                  <Expand label="Help me expand this" draftId={draftId} target="passage" prepare={flush} getPassage={selection}
+                    onUse={(text, passage) => setF((prev) => ({ ...prev, body: (prev.body.includes(passage) ? prev.body.replace(passage, () => text) : `${prev.body.trim()}\n\n${text}`).slice(0, SIM_LIMITS.body) }))}
+                    onAppend={(text) => setF((prev) => ({ ...prev, body: `${prev.body.trim()}\n\n${text}`.slice(0, SIM_LIMITS.body) }))} />
+                  <p className="mt-2 text-xs text-dim">Select a passage to expand just that part, or select nothing to expand the whole prompt (up to {SIM_LIMITS.expandInput.toLocaleString("en")} characters). {SIM_LIMITS.expandsPerDay} a day. You always choose whether to use the result.</p>
+                </div>
+              </>
             )}
           </div>
         </div>

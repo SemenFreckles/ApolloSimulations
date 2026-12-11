@@ -4,12 +4,13 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { LIMITS, SIM_LIMITS } from "@apollo/config";
+import { LIMITS, SIM_LIMITS, SIM_SECTIONS, SIM_TEMPLATES, composeSections, emptySections, leftoverNotes, readSections, type Sections } from "@apollo/config";
 import {
-  PublishError, normalizeFields, pinComment, prisma, publishDraft, publishProblem, removePromptForPolicy, restorePrompt,
+  Prisma, PublishError, normalizeFields, pinComment, prisma, publishDraft, publishProblem, removePromptForPolicy, restorePrompt,
   setCommentsEnabled, softDeletePrompt,
 } from "@apollo/db";
-import { rateLimit } from "@apollo/infra";
+import { rateLimit, rateRefund } from "@apollo/infra";
+import { expandPassage } from "@/lib/expand";
 import type { FormState } from "@/app/actions";
 import { storeImage } from "@/lib/images";
 import { getViewer, requireAdmin, requireViewer, type Viewer } from "@/lib/session";
@@ -22,10 +23,15 @@ const promptPath = (id: string) => `/worlds/p/${id}`;
 
 // ── Drafts ──────────────────────────────────────────────────────
 
-export async function createDraft() {
+/** Starts a draft from a starter template, as a guided draft (eight sections) or a freeform page. */
+export async function createDraft(templateId: string, style: "guided" | "freeform") {
   const viewer = await requireViewer();
   if ((await prisma.simPromptDraft.count({ where: { ownerId: viewer.id } })) >= SIM_LIMITS.draftsPerUser) redirect("/worlds/drafts?full=1");
-  const draft = await prisma.simPromptDraft.create({ data: { ownerId: viewer.id } });
+  const template = SIM_TEMPLATES.find((t) => t.id === templateId) ?? SIM_TEMPLATES[SIM_TEMPLATES.length - 1]!;
+  const sections: Sections = { ...emptySections(), ...template.sections };
+  const draft = await prisma.simPromptDraft.create({
+    data: { ownerId: viewer.id, genre: template.genre, mode: template.mode, body: composeSections(sections), sections: style === "guided" ? sections : undefined },
+  });
   redirect(`/worlds/drafts/${draft.id}`);
 }
 
@@ -43,14 +49,49 @@ export async function remixPrompt(promptId: string) {
 
 export interface DraftInput {
   title: string; logline: string; body: string; genre: string; tags: string; era: string; place: string; mode: string; rating: string;
+  /** Present for a guided draft; its body is then always composed from these. */
+  sections: Sections | null;
 }
 
 /** Autosave. Drafts are private and freely editable, so this accepts anything and tidies it. */
 export async function saveDraft(draftId: string, input: DraftInput): Promise<{ ok?: true; error?: string }> {
   const viewer = await requireViewer();
   if (!(await rateLimit(`draftsave:${viewer.id}`, 120, 60))) return { error: "Saving too fast. Your next change will be saved." };
-  const done = await prisma.simPromptDraft.updateMany({ where: { id: draftId, ownerId: viewer.id }, data: normalizeFields(input) });
+  const sections = readSections(input.sections);
+  const body = sections ? composeSections(sections) : String(input.body ?? "");
+  if (body.length > SIM_LIMITS.body) return { error: `Your prompt is ${body.length.toLocaleString("en")} characters; the limit is ${SIM_LIMITS.body.toLocaleString("en")}. Trim it and it will save.` };
+  const done = await prisma.simPromptDraft.updateMany({
+    where: { id: draftId, ownerId: viewer.id },
+    data: { ...normalizeFields({ ...input, body }), sections: sections ?? Prisma.DbNull },
+  });
   return done.count ? { ok: true } : { error: "This draft no longer exists." };
+}
+
+/**
+ * "Help me expand this". Works on the saved draft only, returns a suggestion and changes
+ * nothing; each account gets a fixed number a day.
+ */
+export async function expandDraft(draftId: string, target: string, passage: string): Promise<{ text?: string; error?: string }> {
+  const viewer = await requireViewer();
+  const draft = await prisma.simPromptDraft.findUnique({ where: { id: draftId } });
+  if (!draft || draft.ownerId !== viewer.id) return { error: "This draft no longer exists." };
+  const text = String(passage ?? "").trim();
+  if (text.length < 12) return { error: "Write a sentence or two first, so there is something to expand." };
+  if (text.length > SIM_LIMITS.expandInput) return { error: `That is a lot to expand at once. Select up to ${SIM_LIMITS.expandInput.toLocaleString("en")} characters.` };
+  const section = SIM_SECTIONS.find((s) => s.id === target);
+  const sections = readSections(draft.sections);
+  // Everything except the passage itself, so Claude stays consistent and doesn't repeat it.
+  const rest = section && sections ? composeSections({ ...sections, [section.id]: "" }) : draft.body.replace(text, "[the passage]");
+  if (!(await rateLimit(`expand:${viewer.id}`, SIM_LIMITS.expandsPerDay, 86400))) return { error: `You have used today's ${SIM_LIMITS.expandsPerDay} expansions. They reset at midnight UTC.` };
+  const result = await expandPassage({
+    label: section?.title ?? "a passage of the prompt", purpose: section?.ask, passage: text,
+    world: { title: draft.title, logline: draft.logline, genre: draft.genre, era: draft.era, place: draft.place, rest },
+  });
+  if ("error" in result) {
+    if (result.unavailable) await rateRefund(`expand:${viewer.id}`, 86400);
+    return { error: result.error };
+  }
+  return { text: result.text };
 }
 
 export async function setDraftCover(draftId: string, form: FormData): Promise<{ coverKey?: string | null; error?: string }> {
@@ -84,6 +125,8 @@ export async function publishDraftAction(draftId: string, _prev: FormState, form
   if (!draft || draft.ownerId !== viewer.id) return { error: "This draft no longer exists." };
   const problem = publishProblem(normalizeFields(draft));
   if (problem) return { error: problem };
+  const notes = leftoverNotes(draft.body);
+  if (notes.length) return { error: `There ${notes.length === 1 ? "is still a bracketed note" : `are still ${notes.length} bracketed notes`} from the template, starting with ${notes[0]!.slice(0, 80)}. Replace or remove ${notes.length === 1 ? "it" : "them"} before publishing.` };
   if (!(await rateLimit(`publish:${viewer.id}`, SIM_LIMITS.publishesPerDay, 86400))) return { error: "You have published a lot today. Try again tomorrow." };
   let id: string;
   try {

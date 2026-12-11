@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { leftoverNotes } from "@apollo/config";
 import { normalizeFields, prisma, publishProblem } from "@apollo/db";
 import { Avatar } from "@/components/Avatar";
 import { PromptBody, PromptFacts, PromptHeader } from "@/components/PromptView";
@@ -14,7 +15,7 @@ export default async function PublishPage({ params }: { params: Promise<{ id: st
   if (!draft || draft.ownerId !== viewer.id) notFound();
   // Shown exactly as it will be stored: the same tidying publish applies.
   const p = { ...normalizeFields(draft), coverKey: draft.coverKey };
-  const blocked = publishProblem(p) ?? (viewer.emailVerified ? null : "Confirm your email address before publishing.");
+  const blocked = publishProblem(p) ?? (leftoverNotes(p.body).length ? "There are still bracketed notes from the template in this prompt. Go back and replace them before publishing." : null) ?? (viewer.emailVerified ? null : "Confirm your email address before publishing.");
   const remixOf = draft.remixOfId ? await prisma.simPrompt.findFirst({ where: { id: draft.remixOfId, status: "LIVE" }, select: { id: true, title: true } }) : null;
   return (
     <div className="mx-auto max-w-3xl">

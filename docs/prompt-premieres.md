@@ -10,8 +10,8 @@ simulations. The Rome 2 BC prototype is still in the codebase, hidden behind a f
 |---|---|---|
 | M1 | Rome hidden behind a flag; drafts; publishing with immutability; prompt pages; likes; comments; profiles | **built** |
 | M2 | Worlds home with rows, search, charts ([ranking.md](ranking.md)), follows and notifications, remix | **built** |
-| M3 | Guided builder, "Help me expand this", starter templates | next |
-| M4 | Monthly Premiere, Versus and Most Wanted, anti-gaming, pre-publish classifier, moderation queue and audit log | |
+| M3 | Guided builder, "Help me expand this", starter templates | **built** |
+| M4 | Monthly Premiere, Versus and Most Wanted, anti-gaming, pre-publish classifier, moderation queue and audit log | next |
 
 ## Where things live
 
@@ -105,6 +105,28 @@ What can still change: `status` (`LIVE`, `DELETED` by the creator, `REMOVED` by 
   `parentId` (a locked column) credits the original permanently; the original lists its
   remixes. A remix that is deleted or removed stops counting. If the original is later taken
   down, the remix stays and says its source is no longer available.
+
+## Writing tools (M3)
+
+- **Guided builder:** eight sections (The Moment, The Place, Daily Life, Sensory Details,
+  Characters, Rules of the World, Public vs Private Experience, Safety & Comfort), each with a
+  question and a hint. A guided draft stores its sections in `SimPromptDraft.sections`; its
+  body is always `composeSections(sections)`: plain markdown with one `##` heading per filled
+  section. What gets published is that markdown, so guided and freeform prompts are the same
+  kind of thing once public. Definitions: `packages/config/src/sections.ts`.
+- **Switching:** a draft can move between guided and freeform at any time. Guided to freeform
+  keeps the composed markdown. Freeform to guided files text under headings that name a
+  section into that section and keeps everything else with the section before it.
+- **Starter templates** (`/worlds/new`): Historical Era, Futuristic City, Party / Event,
+  Fantasy Realm and Blank (guided or freeform). Templates fill the sections with
+  `[bracketed notes]` to answer. A draft cannot be published while any such note remains.
+- **Help me expand this:** in a draft only. Guided: one button per section. Freeform: expands
+  the selected text, or the whole prompt when nothing is selected. Claude receives the passage
+  plus the rest of the saved draft as context and returns a suggestion; the writer chooses
+  Replace, Add below or Discard, and nothing changes until they do. Limits: 10 a day per
+  account (UTC day), up to 6,000 characters in and out. A refusal counts; an outage or missing
+  credentials does not. Code: `apps/web/src/lib/expand.ts` (model `claude-opus-5-5`,
+  overridable with `WORLDS_EXPAND_MODEL`).
 
 ## Example content
 
