@@ -27,3 +27,4 @@ export * from "./moderation";
 export * from "./premiere";
 export * from "./versus";
 export * from "./beta";
+export * from "./account";

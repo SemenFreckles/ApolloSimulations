@@ -1,5 +1,6 @@
 "use server";
 
+import { track } from "@/lib/analytics";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { BRAND } from "@apollo/config";
@@ -20,6 +21,7 @@ export async function joinWaitlistAction(_prev: FormState, form: FormData): Prom
   if (!email) return { error: "Enter a valid email address." };
   // The reply is the same whether or not the address was already on the list.
   await joinWaitlist(prisma, email, String(form.get("note") ?? ""));
+  await track("waitlist_joined");
   return { ok: true };
 }
 

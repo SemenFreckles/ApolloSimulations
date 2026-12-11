@@ -18,7 +18,9 @@ export const getViewer = cache(async () => {
   const toAccept: LegalDocId[] = LEGAL_MUST_ACCEPT.filter((d) => !user.acceptances.some((a) => a.doc === d && a.version === LEGAL_DOCS[d].version));
   /** While signup is by invite only, an account that has not used an invite code yet. Admins are let in. */
   const needsInvite = !flagDefault("PUBLIC_SIGNUP") && !user.accessAt && user.role !== "ADMIN";
-  return { ...user, profile: user.profile, toAccept, needsInvite, needsOnboarding: toAccept.length > 0 || !user.birthDate || needsInvite };
+  /** The person asked to delete this account. Until they cancel, it can do nothing but cancel or sign out. */
+  const pendingDeletion = user.status === "DELETING";
+  return { ...user, profile: user.profile, toAccept, needsInvite, pendingDeletion, needsOnboarding: pendingDeletion || toAccept.length > 0 || !user.birthDate || needsInvite };
 });
 
 export type Viewer = NonNullable<Awaited<ReturnType<typeof getViewer>>>;

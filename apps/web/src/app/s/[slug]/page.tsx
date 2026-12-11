@@ -18,7 +18,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { SubmitButton } from "@/components/SubmitButton";
 import { compact, timeAgo } from "@/lib/format";
 import { getViewer } from "@/lib/session";
-import { MATURE_AGE } from "@apollo/config";
+import { BRAND, MATURE_AGE } from "@apollo/config";
 import { isAdult, listPrompts, matureOk, premiereShown } from "@/lib/prompts";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ sort?: string; published?: string; held?: string }> };
@@ -28,7 +28,7 @@ const load = cache((slug: string) =>
     where: { slug },
     include: {
       creator: { select: { status: true, isDemo: true, profile: true, _count: { select: { followers: true } } } },
-      parent: { select: { id: true, slug: true, title: true, status: true, creator: { select: { profile: { select: { username: true, displayName: true } } } } } },
+      parent: { select: { id: true, slug: true, title: true, status: true, creator: { select: { status: true, profile: { select: { username: true, displayName: true } } } } } },
     },
   }));
 
@@ -43,7 +43,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).slug);
   // Nothing about a Mature or unavailable prompt is given to crawlers or link previews.
   if (!p || p.status !== "LIVE" || p.creator.status !== "ACTIVE" || p.rating === "MATURE") return { title: "Prompt" };
-  return { title: p.title, description: p.logline };
+  const image = { url: `/og/s/${p.slug}`, width: 1200, height: 630, alt: p.title };
+  return {
+    title: p.title, description: p.logline, alternates: { canonical: `/s/${p.slug}` },
+    openGraph: { title: p.title, description: p.logline, url: `/s/${p.slug}`, type: "article", siteName: BRAND.name, images: [image] },
+    twitter: { card: "summary_large_image", title: p.title, description: p.logline, images: [image.url] },
+  };
 }
 
 export default async function PromptPage({ params, searchParams }: Props) {
@@ -92,10 +97,11 @@ export default async function PromptPage({ params, searchParams }: Props) {
     viewer ? prisma.simPromptLike.findUnique({ where: { userId_promptId: { userId: viewer.id, promptId: id } } }) : null,
     viewer && !isCreator ? prisma.follow.findUnique({ where: { followerId_followingId: { followerId: viewer.id, followingId: p.creatorId } } }) : null,
     prisma.simPromptComment.findMany({
-      where: { promptId: id, parentId: null },
+      // Comments by accounts that are banned or being deleted are not shown.
+      where: { promptId: id, parentId: null, author: { status: "ACTIVE" } },
       orderBy: sort === "new" ? [{ createdAt: "desc" }] : [{ likeCount: "desc" }, { createdAt: "desc" }],
       take: 200,
-      include: { author, replies: { orderBy: { createdAt: "asc" }, include: { author } } },
+      include: { author, replies: { where: { author: { status: "ACTIVE" } }, orderBy: { createdAt: "asc" }, include: { author } } },
     }),
     listPrompts(mature, { parentId: id }, [{ likeCount: "desc" }, { publishedAt: "desc" }], 8),
     listPrompts(mature, { creatorId: p.creatorId, id: { not: id } }, [{ publishedAt: "desc" }], 4),
@@ -114,7 +120,8 @@ export default async function PromptPage({ params, searchParams }: Props) {
   const comments = rows.filter(shown).map((c) => toData(c, c.replies.filter(shown).map((r) => toData(r))));
   // The pinned comment leads, whatever the sort.
   comments.sort((a, b) => Number(b.id === p.pinnedCommentId) - Number(a.id === p.pinnedCommentId));
-  const parentLive = p.parent?.status === "LIVE";
+  // A parent whose creator is banned or deleting their account is hidden like any other of their prompts.
+  const parentLive = p.parent?.status === "LIVE" && p.parent.creator.status === "ACTIVE";
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -165,13 +172,14 @@ export default async function PromptPage({ params, searchParams }: Props) {
           {parentLive ? <><Link href={`/s/${p.parent.slug}`} className="text-sun hover:underline">{p.parent.title}</Link> by @{p.parent.creator.profile?.username}</> : <span>a prompt that is no longer available</span>}
         </p>
       )}
+      {!p.parent && p.deletedParentId && <p className="mt-4 text-sm text-dim">Remixed from a prompt that was deleted.</p>}
       <div className="mt-5"><PromptFacts p={p} linked /></div>
 
       {live && (
         <div className="mt-6 flex flex-wrap items-center gap-2">
           <PromptLike promptId={id} liked={!!liked} count={p.likeCount} signedIn={!!viewer} />
           {viewer ? <form action={remixPrompt.bind(null, id)}><SubmitButton className="btn" pendingText="Opening...">Remix</SubmitButton></form> : <Link href="/signin" className="btn">Remix</Link>}
-          <ShareButton title={p.title} />
+          <ShareButton title={p.title} path={here} />
           {!isCreator && <ReportButton targetType="PROMPT" targetId={id} signedIn={!!viewer} />}
         </div>
       )}

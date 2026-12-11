@@ -1,4 +1,5 @@
 import { BRAND } from "@apollo/config";
+import { ShareButton } from "@/components/ShareButton";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -27,7 +28,13 @@ async function load(username: string) {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const profile = await load((await params).username);
   if (!profile || profile.user.status !== "ACTIVE") return {};
-  return { title: `${profile.displayName} (@${profile.username})`, description: profile.bio || `${profile.displayName} on ${BRAND.name}.` };
+  const title = `${profile.displayName} (@${profile.username})`, description = profile.bio || `${profile.displayName} on ${BRAND.name}.`;
+  const image = { url: `/og/u/${profile.username}`, width: 1200, height: 630, alt: title };
+  return {
+    title, description, alternates: { canonical: `/@${profile.username}` },
+    openGraph: { title, description, url: `/@${profile.username}`, type: "profile", siteName: BRAND.name, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
 }
 
 export default async function ProfilePage({ params }: Params) {
@@ -69,6 +76,7 @@ export default async function ProfilePage({ params }: Params) {
           )}
         </div>
         <div className="flex gap-2">
+          <ShareButton title={`${profile.displayName} on ${BRAND.name}`} path={`/@${profile.username}`} kind="profile" />
           {isSelf ? (
             <a href="/settings" className="btn">Edit profile</a>
           ) : viewer ? (

@@ -4,6 +4,8 @@ import { GeistSans } from "geist/font/sans";
 import { BRAND, BRAND_TAGLINE, LEGAL_DOCS, env } from "@apollo/config";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { PageViews } from "@/components/PageViews";
+import { DeletionStep } from "@/components/DeletionStep";
 import { WelcomeStep } from "@/components/WelcomeStep";
 import { getViewer } from "@/lib/session";
 import "./globals.css";
@@ -15,7 +17,8 @@ export const metadata: Metadata = {
   title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
   description: BRAND_TAGLINE,
   applicationName: BRAND.name,
-  openGraph: { siteName: BRAND.name, type: "website" },
+  openGraph: { siteName: BRAND.name, type: "website", images: [{ url: "/og", width: 1200, height: 630, alt: BRAND.name }] },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#07070c", width: "device-width", initialScale: 1 };
 
@@ -31,8 +34,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={GeistSans.variable}>
       <body className="flex min-h-dvh flex-col">
         <Nav />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">{gate && viewer ? <WelcomeStep viewer={viewer} /> : children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">{gate && viewer ? (viewer.pendingDeletion ? <DeletionStep viewer={viewer} /> : <WelcomeStep viewer={viewer} />) : children}</main>
         <Footer />
+        <PageViews />
       </body>
     </html>
   );

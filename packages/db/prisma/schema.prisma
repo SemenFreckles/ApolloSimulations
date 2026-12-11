@@ -15,6 +15,8 @@ enum Role {
 enum UserStatus {
   ACTIVE
   BANNED
+  /// The person asked to delete the account. Everything of theirs is hidden; it is erased at `deleteAfter`.
+  DELETING
 }
 
 enum Visibility {
@@ -112,6 +114,9 @@ model User {
   inviteCodeId  String?
   inviteCode    InviteCode? @relation(fields: [inviteCodeId], references: [id], onDelete: SetNull)
   interests     EnterInterest[]
+  /// Set while status is DELETING: when the person asked, and when the account is erased unless they cancel.
+  deletionRequestedAt DateTime?
+  deleteAfter         DateTime?
 
   profile       Profile?
   accounts      Account[]
@@ -132,6 +137,8 @@ model User {
   contestEntries    ContestEntry[]
   contestVotes      ContestVote[]
   versusMatches     VersusMatch[]
+
+  @@index([status, deleteAfter])
 }
 
 // Auth.js adapter tables
@@ -398,7 +405,10 @@ model SimPrompt {
   coverKey    String?
   /// The prompt this one was remixed from, credited permanently.
   parentId    String?
-  parent      SimPrompt?  @relation("remix", fields: [parentId], references: [id], onDelete: Restrict)
+  parent      SimPrompt?  @relation("remix", fields: [parentId], references: [id], onDelete: SetNull)
+  /// Set by the database, and only by it, when the prompt this was remixed from is erased:
+  /// the id it used to point at. The remix stays and says "remixed from a prompt that was deleted".
+  deletedParentId String?
   /// The readable part of the URL (/s/<slug>), fixed at publishing.
   slug        String    @unique
   /// SHA-256 over the locked fields, taken at the moment of publishing.

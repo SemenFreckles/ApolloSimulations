@@ -5,7 +5,7 @@ const config: NextConfig = {
   serverExternalPackages: ["@prisma/client", "bullmq", "ioredis"],
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   // /principles renders the repository's own document.
-  outputFileTracingIncludes: { "/principles": ["../../docs/principles.md"] },
+  outputFileTracingIncludes: { "/principles": ["../../docs/principles.md"], "/og/**": ["./src/assets/fonts/*.ttf"] },
   // The section used to live under /worlds. Old links keep working.
   async redirects() {
     return [

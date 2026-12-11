@@ -3,7 +3,7 @@
 `[x]` is done and verified in this repository. `[ ]` is not done yet. Items marked **(you)**
 cannot be done from code. Milestone numbers refer to the launch-prep plan (M1 to M4).
 
-Last updated: end of launch-prep **M2**.
+Last updated: end of launch-prep **M3**.
 
 ## 1. Branding and naming (M1)
 
@@ -13,7 +13,7 @@ Last updated: end of launch-prep **M2**.
 - [x] Stable routes: `/s`, `/s/{slug}`, `/@{handle}`; old `/worlds/...` links redirect
 - [x] `docs/brand.md` explains the pending trademark check and how to switch
 - [ ] Emails read from the constant (sign-in email does; notification emails arrive in M4)
-- [ ] Link-preview images read from the constant (M3)
+- [x] Link-preview images read from the constant
 
 ## 2. Feature flags (M1)
 
@@ -77,21 +77,24 @@ Last updated: end of launch-prep **M2**.
 
 ## 8. Sharing and virality (M3)
 
-- [ ] Dynamic link-preview images for prompts and profiles
-- [ ] Share button: copy link, native share, X, Reddit, WhatsApp
+- [x] Dynamic link-preview images for prompts and profiles (`/og/s/{slug}`, `/og/u/{handle}`, 1200×630; Mature, hidden and deleted content gets the generic image)
+- [x] Share button on prompts and profiles: copy link, native share, X, Reddit, WhatsApp
 - [x] Clean URLs: `/s/{slug}` and `/@{handle}`
 - [ ] Link previews tested on X, Discord, iMessage, WhatsApp, Reddit **(you, with a deployed URL)**
 
 ## 9. Account and data rights (M3)
 
-- [ ] Self-serve account deletion, 14-day grace, hidden immediately
-- [ ] Published prompts can be deleted, never edited: tests proving both
-- [ ] Data export (JSON of the user's prompts and comments)
+- [x] Self-serve account deletion, 14-day grace, hidden immediately, cancel by signing in (Settings → Your data)
+- [x] Erasure after 14 days: hourly in the worker, or `npm run accounts:purge`; remixes by others stay and say "Remixed from a prompt that was deleted."
+- [x] Published prompts can be deleted, never edited: tests proving both (`packages/db/src/account.test.ts`, `simprompt.test.ts`)
+- [x] Data export (JSON: account, profile, prompts, drafts, comments, likes, follows)
+- [ ] A single prompt deleted by its creator is hidden at once but only erased with the account: decide with the lawyer whether to erase sooner **(you)**
 
 ## 10. Launch hardening (M3 analytics, M4 the rest)
 
 - [ ] Error monitoring (Sentry), web and server
-- [ ] Privacy-respecting analytics (PostHog): funnel and core events
+- [x] Privacy-respecting analytics (PostHog): visit → signup → draft → publish, plus likes, comments, remixes, shares, notify-me. No cookies, no personal data, honours Do Not Track. Verified against a local stand-in
+- [ ] Analytics verified against the real PostHog project (needs the key)
 - [ ] Bot protection (Turnstile) on signup, waitlist, publish, comment, vote
 - [ ] Rate limits on every write endpoint
 - [ ] Claude API cost controls: daily cap, per-user limits, alerts at 50/80/100%, graceful fallback

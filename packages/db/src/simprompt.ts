@@ -21,7 +21,7 @@ export interface PromptFields {
   rating: Rating;
 }
 
-export const LOCKED_COLUMNS = ["id", "creatorId", "slug", "title", "logline", "body", "genre", "tags", "era", "place", "mode", "rating", "coverKey", "parentId", "contentHash", "publishedAt"] as const;
+export const LOCKED_COLUMNS = ["id", "creatorId", "slug", "title", "logline", "body", "genre", "tags", "era", "place", "mode", "rating", "coverKey", "parentId", "contentHash", "publishedAt", "deletedParentId"] as const;
 
 const oneLine = (s: unknown, max: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 

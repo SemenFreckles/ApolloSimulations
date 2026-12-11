@@ -1,5 +1,6 @@
 "use server";
 
+import { track } from "@/lib/analytics";
 import { requireFeature } from "@/lib/flags";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -55,6 +56,7 @@ export async function toggleFollow(userId: string) {
     if (!(await prisma.user.findUnique({ where: { id: userId }, select: { id: true } }))) return;
     await prisma.follow.create({ data: { followerId: viewer.id, followingId: userId } });
     await prisma.notification.create({ data: { userId, type: "NEW_FOLLOWER", actorId: viewer.id } });
+    await track("follow", { userId: viewer.id });
   }
   revalidatePath("/u/[username]", "layout");
 }

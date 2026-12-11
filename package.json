@@ -19,6 +19,7 @@
     "db:seed:worlds": "npm run seed:worlds -w @apollo/db",
     "db:unseed:worlds": "npm run unseed:worlds -w @apollo/db",
     "db:unseed": "npm run unseed:worlds -w @apollo/db",
+    "accounts:purge": "dotenv -e .env -- tsx scripts/purge-accounts.ts",
     "storage:init": "dotenv -e .env -- tsx scripts/storage-init.ts",
     "s3:local": "tsx scripts/local-s3.ts",
     "samples:zip": "tsx scripts/zip-samples.ts",

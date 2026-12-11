@@ -52,6 +52,37 @@ account and its prompts:
 npm run db:unseed
 ```
 
+## Sharing, your data, analytics
+
+**Sharing.** Every prompt (`/s/{slug}`) and profile (`/@{handle}`) has a Share menu (copy link,
+the device's share sheet, X, Reddit, WhatsApp) and its own link-preview image, drawn on
+request at `/og/s/{slug}` and `/og/u/{handle}`. Mature, held, removed and deleted content, and
+anything by an account that is banned or being deleted, gets the generic image at `/og`.
+
+**Deleting an account.** Settings → Your data → Delete my account. The profile, prompts and
+comments are hidden at once. For 14 days the owner can sign in and cancel, which restores
+everything. After that the account is erased: hourly by the worker, or by hand:
+
+```bash
+npm run accounts:purge
+```
+
+Erasing deletes the account's prompts (published prompts can be deleted, never edited).
+Remixes other people published stay up and read "Remixed from a prompt that was deleted."
+The database enforces this: the only change the lock allows to a published prompt's parent
+is clearing it when the parent row no longer exists.
+
+**Data export.** Settings → Your data → Download my data gives one JSON file: account
+details, profile, prompts, drafts, comments, likes and follows.
+
+**Analytics.** Events are sent from the server to PostHog (`apps/web/src/lib/analytics.ts`):
+`page_view`, `waitlist_joined`, `signup_completed`, `draft_created`, `prompt_published`,
+`prompt_liked`, `comment_posted`, `prompt_remixed`, `prompt_shared`, `notify_me_clicked`,
+`follow`, and the account-deletion and export events. No cookies, nothing stored in the
+browser, no email, name, username, IP address or content; signed-out visitors get an id that
+changes daily; Do Not Track and Global Privacy Control visitors are not counted. With
+`POSTHOG_KEY` empty nothing is sent.
+
 ## Legal pages (drafts)
 
 `/terms`, `/privacy`, `/community-guidelines`, `/copyright` and `/creator-promise` are **drafts
@@ -169,6 +200,7 @@ npm test
 | `EMAIL_SERVER`, `EMAIL_FROM` | SMTP for magic-link sign-in (enabled when `EMAIL_SERVER` is set) |
 | `AUTH_GOOGLE_ID/SECRET`, `AUTH_DISCORD_ID/SECRET` | OAuth providers (each enabled only when both values are set) |
 | `ALLOW_DEV_LOGIN` | Username-only sign-in for local development. Ignored when `NODE_ENV=production` |
+| `POSTHOG_KEY`, `POSTHOG_HOST` | Product analytics. Nothing is sent while the key is empty. `ANALYTICS_DEBUG=true` prints events in the server log |
 | `WORKER_CONCURRENCY` | Builds processed in parallel (default 2) |
 
 ## Security model

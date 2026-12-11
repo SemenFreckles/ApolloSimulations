@@ -31,7 +31,7 @@ export default function Privacy() {
       <ul>
         <li><strong>Technical data:</strong> IP address, browser and device type, pages requested and the time, used for security, rate limiting and fixing errors.</li>
         <li><strong>View counting:</strong> a random identifier stored in a cookie so one person&apos;s visits to a prompt are counted once a day.</li>
-        <li><strong>Product analytics:</strong> events such as signing up, publishing, liking, commenting, sharing and clicking &quot;notify me&quot;, so we can see what is used and how many people return. <P>[Analytics provider and its cookie behaviour to be confirmed before launch]</P></li>
+        <li><strong>Product analytics:</strong> events such as signing up, publishing, liking, commenting, sharing and clicking &quot;notify me&quot;, so we can see what is used and how many people return. These are recorded by our own servers and sent to our analytics provider with an internal account number only: never your email address, name, username, date of birth or IP address, and never the text of anything you write. Visits made while signed out are counted with an identifier that changes every day and cannot be traced back to you. Analytics sets no cookies and stores nothing in your browser, and if your browser sends &quot;Do Not Track&quot; or Global Privacy Control you are not counted at all. <P>[Analytics provider to be named before launch]</P></li>
       </ul>
       <h3>Text sent to our AI provider</h3>
       <p>When you publish a prompt it is checked automatically, and when you use &quot;Help me expand this&quot; the passage and your draft are sent to our AI provider (Anthropic) to produce a suggestion or a moderation decision. We do not send your email address or account details with it.</p>
@@ -53,12 +53,13 @@ export default function Privacy() {
       <p>Only companies that process data for us, under contract and only to provide their service to us: hosting and database, file storage, email delivery, error monitoring, product analytics, bot protection, and our AI provider. <P>[Named list of processors to be completed before launch]</P> We may also disclose information when the law requires it, or to protect people&apos;s safety or our rights.</p>
 
       <h2>6. Cookies</h2>
-      <p>We use cookies that the Service needs to work: to keep you signed in, to remember that you confirmed your age, to protect forms, and to count views fairly. <P>[If the chosen analytics or bot-protection tools set non-essential cookies, a consent notice will be shown where the law requires one. To be confirmed before launch.]</P></p>
+      <p>We use cookies that the Service needs to work: to keep you signed in, to remember that you confirmed your age, to protect forms, and to count views fairly. Our analytics uses no cookies. <P>[If the chosen bot-protection tool sets non-essential cookies, a consent notice will be shown where the law requires one. To be confirmed before launch.]</P></p>
 
       <h2>7. How long we keep it</h2>
       <ul>
         <li>Account data and content: until you delete it or your account.</li>
-        <li>Deleted accounts: hidden immediately and erased after a 14-day grace period in case you change your mind.</li>
+        <li>Deleted accounts: hidden immediately and erased after a 14-day grace period in case you change your mind. Erasing removes your account details, profile, published prompts, drafts, comments, likes and follows. Remixes other people published stay, marked as remixed from a deleted prompt, with no link to you.</li>
+        <li>A single prompt you delete: removed from the site at once. Our stored copy is erased when your account is. <P>[Whether to erase these sooner is a question for legal review]</P></li>
         <li>Published prompts already developed into a simulation: handled as set out in the <Link href="/terms">Terms</Link>, section 4.5.</li>
         <li>Security and moderation records (including the audit log of moderation actions and copyright notices): kept as long as needed to protect the Service and meet legal duties.</li>
         <li>Backups: overwritten on a rolling schedule. <P>[Retention period to be set with the hosting set-up]</P></li>
@@ -66,9 +67,9 @@ export default function Privacy() {
 
       <h2>8. Your choices and rights</h2>
       <ul>
-        <li><strong>See and export:</strong> download your prompts and comments from Settings.</li>
+        <li><strong>See and export:</strong> Settings, then &quot;Download my data&quot;, gives you one file with your account details, profile, prompts, drafts, comments, likes and follows.</li>
         <li><strong>Correct:</strong> edit your profile in Settings. Published prompts cannot be edited, only deleted.</li>
-        <li><strong>Delete your account:</strong> Settings, then &quot;Delete account&quot;. Your profile and content are hidden at once and erased after 14 days.</li>
+        <li><strong>Delete your account:</strong> Settings, then &quot;Delete my account&quot;. Your profile and content are hidden at once and erased after 14 days.</li>
         <li><strong>Emails:</strong> choose which notification emails you receive in Settings, or use the unsubscribe link in any of them.</li>
         <li>Depending on where you live (for example the EEA, UK or California) you may have further rights, including to object to or restrict certain processing and to complain to a regulator. Write to <P>{LEGAL_ENTITY.privacyEmail}</P>.</li>
       </ul>

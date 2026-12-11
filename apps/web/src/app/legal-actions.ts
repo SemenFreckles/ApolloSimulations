@@ -1,5 +1,6 @@
 "use server";
 
+import { track } from "@/lib/analytics";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -19,6 +20,7 @@ import type { FormState } from "./actions";
 export async function completeWelcome(_prev: FormState, form: FormData): Promise<FormState> {
   const viewer = await getViewer();
   if (!viewer) redirect("/signin");
+  if (viewer.pendingDeletion) redirect("/welcome");
   if (viewer.toAccept.length && form.get("agree") !== "on") return { error: "Tick the box to agree before continuing." };
   const inviteCode = String(form.get("invite") ?? "").trim();
   if (viewer.needsInvite && !inviteCode) return { error: "Enter your invite code." };
@@ -52,6 +54,8 @@ export async function completeWelcome(_prev: FormState, form: FormData): Promise
     data: LEGAL_MUST_ACCEPT.map((doc) => ({ userId: viewer.id, doc, version: LEGAL_DOCS[doc].version })),
     skipDuplicates: true,
   });
+  // The first time through is the signup; later visits are only re-accepting changed terms.
+  if (!viewer.birthDate) await track("signup_completed", { userId: viewer.id, props: { invited: viewer.needsInvite } });
   revalidatePath("/", "layout");
   redirect("/");
 }

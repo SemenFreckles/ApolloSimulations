@@ -20,10 +20,12 @@ import type { FormState } from "@/app/actions";
 import { storeImage } from "@/lib/images";
 import { getViewer, requireAdmin, requireViewer, type Viewer } from "@/lib/session";
 import { isAdult, matureOk } from "@/lib/prompts";
+import { track } from "@/lib/analytics";
 
 const LIKE_MILESTONES = [1, 10, 50, 100, 500, 1000, 5000, 10000];
 const UNVERIFIED = "Confirm your email address first. Likes, comments and publishing need a verified account.";
-const verified = (v: Viewer) => !!v.emailVerified;
+// Also false for an account that has not finished the welcome step or is being deleted.
+const verified = (v: Viewer) => !!v.emailVerified && !v.needsOnboarding;
 /** /s/<id> forwards to the prompt's readable address. */
 const promptPath = (id: string) => `/s/${id}`;
 
@@ -38,6 +40,7 @@ export async function createDraft(templateId: string, style: "guided" | "freefor
   const draft = await prisma.simPromptDraft.create({
     data: { ownerId: viewer.id, genre: template.genre, mode: template.mode, body: composeSections(sections), sections: style === "guided" ? sections : undefined },
   });
+  await track("draft_created", { userId: viewer.id, props: { style, template: template.id } });
   redirect(`/s/drafts/${draft.id}`);
 }
 
@@ -50,6 +53,7 @@ export async function remixPrompt(promptId: string) {
   if ((await prisma.simPromptDraft.count({ where: { ownerId: viewer.id } })) >= SIM_LIMITS.draftsPerUser) redirect("/s/drafts?full=1");
   const { title, logline, body, genre, tags, era, place, mode, rating } = source;
   const draft = await prisma.simPromptDraft.create({ data: { ownerId: viewer.id, remixOfId: source.id, title, logline, body, genre, tags, era, place, mode, rating } });
+  await track("prompt_remixed", { userId: viewer.id, props: { genre } });
   redirect(`/s/drafts/${draft.id}`);
 }
 
@@ -165,6 +169,7 @@ export async function publishDraftAction(draftId: string, _prev: FormState, form
     await logAction(prisma, { action: "publish_held", targetType: "PROMPT", targetId: id, reason: `franchise: ${franchise.name}` });
   }
   if (verdict.outcome === "unchecked") await logAction(prisma, { action: hold ? "publish_held" : "publish_unchecked", targetType: "PROMPT", targetId: id, reason: verdict.why });
+  await track(hold ? "prompt_held" : "prompt_published", { userId: viewer.id, props: { genre: fields.genre, mode: fields.mode, rating: fields.rating, remix: !!draft.remixOfId } });
   revalidatePath("/s", "layout");
   redirect(`/s/${slug}?${hold ? "held" : "published"}=1`);
 }
@@ -204,6 +209,7 @@ export async function toggleEnterInterest(promptId: string): Promise<{ wanted?: 
   if (!prompt || prompt.status !== "LIVE") return { error: "This prompt is no longer available." };
   if (prompt.creatorId === viewer.id) return { error: "This is your own prompt." };
   const res = await toggleInterest(prisma, viewer.id, promptId);
+  if (res.wanted) await track("notify_me_clicked", { userId: viewer.id });
   revalidatePath(`/s/${prompt.slug}`);
   return { wanted: res.wanted };
 }
@@ -229,6 +235,7 @@ export async function togglePromptLike(promptId: string): Promise<{ liked?: bool
       prisma.simPrompt.update({ where: { id: promptId }, data: { likeCount: { increment: 1 } } }),
     ]);
     liked = true;
+    await track("prompt_liked", { userId: viewer.id });
     await checkLikePattern(prisma, promptId);
     if (LIKE_MILESTONES.includes(updated.likeCount) && prompt.creatorId !== viewer.id) {
       const already = await prisma.notification.findFirst({ where: { userId: prompt.creatorId, promptId, type: "PROMPT_LIKE_MILESTONE", data: { equals: { count: updated.likeCount } } } });
@@ -301,6 +308,7 @@ export async function addPromptComment(promptId: string, parentId: string | null
   if (replyTo && replyTo !== viewer.id) notes.push({ userId: replyTo, type: "PROMPT_REPLY", actorId: viewer.id, promptId });
   if (prompt.creatorId !== viewer.id && prompt.creatorId !== replyTo) notes.push({ userId: prompt.creatorId, type: "PROMPT_COMMENT", actorId: viewer.id, promptId });
   if (notes.length) await prisma.notification.createMany({ data: notes });
+  await track("comment_posted", { userId: viewer.id, props: { reply: !!parentId } });
   revalidatePath("/s/[slug]", "page");
   return { ok: true };
 }
