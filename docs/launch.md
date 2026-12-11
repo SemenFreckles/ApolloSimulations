@@ -1,0 +1,134 @@
+# Launch checklist
+
+`[x]` is done and verified in this repository. `[ ]` is not done yet. Items marked **(you)**
+cannot be done from code. Milestone numbers refer to the launch-prep plan (M1 to M4).
+
+Last updated: end of launch-prep **M1**.
+
+## 1. Branding and naming (M1)
+
+- [x] Product name in one constant, `PRODUCT_NAME = "APOLLO Simulations"`, fallback `"APOLLO Worlds"` (`packages/config/src/brand.ts`)
+- [x] Every UI string, page title and legal page reads from it; a test fails on a hardcoded name
+- [x] User-facing "Worlds" sections renamed to "Simulations" through the config
+- [x] Stable routes: `/s`, `/s/{slug}`, `/@{handle}`; old `/worlds/...` links redirect
+- [x] `docs/brand.md` explains the pending trademark check and how to switch
+- [ ] Emails read from the constant (sign-in email does; notification emails arrive in M4)
+- [ ] Link-preview images read from the constant (M3)
+
+## 2. Feature flags (M1)
+
+- [x] `FEATURE_ROME_SIM=false` verified: pages redirect, server refuses joins
+- [x] `FEATURE_GAME_UPLOADS=false`: upload, studio, game pages, play host, game search, game APIs and nav links hidden; code kept
+- [x] `FEATURE_PREMIERE=false`: Premiere pages, actions, winner marks, hero slot, Hall of Fame hidden; code kept
+- [x] `FEATURE_VERSUS=false`: Versus pages, actions and the Versus Ranking chart hidden; code kept
+- [x] `FEATURE_PUBLIC_SIGNUP=false` defined
+- [ ] Signup actually requires an invite while `FEATURE_PUBLIC_SIGNUP` is off (M2)
+- [x] Admin per-account overrides for flags (`/admin/flags`)
+- [x] Admin page listing every flag's current state (`/admin/flags`)
+
+## 3. MVP scope
+
+- [x] Accounts, drafts, publish with immutability, prompt pages
+- [x] Likes, comments, follows, notifications, profiles
+- [x] Search, charts (Trending, Top Week, Top Month, All-Time, per genre)
+- [x] Remix, guided builder, templates, "Help me expand this"
+- [x] Everything else flagged off
+
+## 4. Ownership and creator terms (M1)
+
+- [x] Draft Terms: creators keep ownership; licence to display, distribute and develop into simulations
+- [x] Creator Credit Promise: short version on the publish screen, full page at `/creator-promise`
+- [x] Clearly marked placeholder for future revenue-share terms (no numbers invented)
+- [x] "A published world is a promise" in `docs/principles.md`, linked from the Creator Promise page
+
+## 5. Legal pages (M1, drafts)
+
+- [x] `/terms`, `/privacy`, `/community-guidelines`, `/copyright`, `/creator-promise` drafted
+- [x] Each has the header comment and an admin-only banner: "DRAFT — must be reviewed by a lawyer before public launch."
+- [x] Minimum age 13 (date of birth at signup; under-13 accounts are not kept)
+- [x] Mature content needs an 18+ date of birth plus self-attestation
+- [x] DMCA page with takedown form; placeholder for the registered agent
+- [x] Repeat-infringer policy
+- [x] Copyrighted-worlds policy in the Community Guidelines and on the publish screen
+- [x] Pre-publish check holds likely franchise-based prompts for review
+- [x] Privacy Policy lists data collected, analytics, cookies, account deletion
+- [x] Signup requires agreeing to Terms and Privacy (checkbox, stored with timestamp and version)
+- [x] Changed legal documents ask for agreement again at the next visit
+- [ ] Company name, contact addresses and DMCA agent filled in (`LEGAL_ENTITY` in `packages/config/src/legal.ts`) **(you)**
+
+## 6. Private beta (M2)
+
+- [ ] Invite codes: batches, usage limits, labels
+- [ ] Public landing page: what it is, 6 showcase prompts, waitlist signup
+- [ ] Admin waitlist with one-click "send invite"
+- [ ] Seed demo accounts clearly labelled, removable in one command
+- [ ] Official account's prompts kept when demo content is removed
+
+## 7. "Notify me when enterable" (M2)
+
+- [ ] Button on every prompt page
+- [ ] Public count: "X people want to enter this world."
+- [ ] "Most Wanted" chart ranked by this count
+- [ ] Admin export of demand per prompt
+
+## 8. Sharing and virality (M3)
+
+- [ ] Dynamic link-preview images for prompts and profiles
+- [ ] Share button: copy link, native share, X, Reddit, WhatsApp
+- [x] Clean URLs: `/s/{slug}` and `/@{handle}`
+- [ ] Link previews tested on X, Discord, iMessage, WhatsApp, Reddit **(you, with a deployed URL)**
+
+## 9. Account and data rights (M3)
+
+- [ ] Self-serve account deletion, 14-day grace, hidden immediately
+- [ ] Published prompts can be deleted, never edited: tests proving both
+- [ ] Data export (JSON of the user's prompts and comments)
+
+## 10. Launch hardening (M3 analytics, M4 the rest)
+
+- [ ] Error monitoring (Sentry), web and server
+- [ ] Privacy-respecting analytics (PostHog): funnel and core events
+- [ ] Bot protection (Turnstile) on signup, waitlist, publish, comment, vote
+- [ ] Rate limits on every write endpoint
+- [ ] Claude API cost controls: daily cap, per-user limits, alerts at 50/80/100%, graceful fallback
+- [ ] Daily database backups with a tested restore in `docs/ops.md`
+- [ ] Transactional email (Resend) with SPF/DKIM/DMARC, notification preferences, unsubscribe
+- [ ] Security: dependency audit, secure headers, CSRF, secrets only in env vars, admin role + 2FA
+- [ ] Performance: prompt pages load fast on mobile; images optimised
+
+## 11. Quality (M4)
+
+- [ ] Accessibility pass (WCAG AA)
+- [ ] Mobile QA (iOS Safari, Android Chrome)
+- [ ] End-to-end test: invite signup → draft → publish → like → comment → remix → share → notify-me → delete account
+- [ ] "Send feedback" button on every page, admin inbox
+
+## 12. Admin dashboard (M4)
+
+- [x] Feature flags
+- [ ] Invite codes
+- [ ] Waitlist
+- [x] Reports and moderation queue
+- [x] Copyright flags
+- [x] DMCA requests
+- [ ] Feedback inbox
+- [ ] Claude API spend
+- [ ] Key metrics (signups, publishes, likes, D1/D7 retention)
+- [ ] All of the above in one dashboard
+
+## 13. Manual items (you)
+
+- [ ] Trademark check on the product name and final name chosen
+- [ ] Domain and social handles secured
+- [ ] Legal pages reviewed by a lawyer
+- [ ] DMCA agent registered and info added
+- [ ] Seed demo accounts removed
+- [ ] Private beta run with at least 20–50 creators
+- [ ] Backups restore tested
+
+## Keys still to supply (asked for at the very end, by agreement)
+
+- [ ] Sentry DSN
+- [ ] PostHog project key
+- [ ] Cloudflare Turnstile site key and secret
+- [ ] Resend API key and a verified sending domain

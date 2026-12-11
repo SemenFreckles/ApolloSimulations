@@ -4,6 +4,16 @@ const config: NextConfig = {
   transpilePackages: ["@apollo/config", "@apollo/db", "@apollo/infra", "@apollo/bundle"],
   serverExternalPackages: ["@prisma/client", "bullmq", "ioredis"],
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // /principles renders the repository's own document.
+  outputFileTracingIncludes: { "/principles": ["../../docs/principles.md"] },
+  // The section used to live under /worlds. Old links keep working.
+  async redirects() {
+    return [
+      { source: "/worlds", destination: "/s", permanent: true },
+      { source: "/worlds/p/:id", destination: "/s/:id", permanent: true },
+      { source: "/worlds/:path*", destination: "/s/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

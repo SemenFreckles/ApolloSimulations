@@ -1,3 +1,4 @@
+import { featureOff } from "@/lib/flags";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { LIMITS } from "@apollo/config";
@@ -9,6 +10,8 @@ const Body = z.object({ parts: z.array(z.object({ PartNumber: z.number().int().m
 
 /** Called once every part is in the bucket: stitches the upload together and queues processing. */
 export async function POST(req: Request, { params }: { params: Promise<{ versionId: string }> }) {
+  const off = await featureOff("GAME_UPLOADS");
+  if (off) return off;
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ error: "Sign in to upload a game." }, { status: 401 });
   const { versionId } = await params;

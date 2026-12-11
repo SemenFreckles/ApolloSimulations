@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@apollo/db";
+import { featureOn } from "@/lib/flags";
 import { Avatar } from "@/components/Avatar";
 import { timeAgo } from "@/lib/format";
 import { requireViewer } from "@/lib/session";
@@ -8,8 +9,13 @@ export const metadata = { title: "Notifications" };
 
 export default async function NotificationsPage() {
   const viewer = await requireViewer();
+  // Notices that belong to a hidden feature are hidden with it.
+  const hidden: string[] = [
+    ...(featureOn("GAME_UPLOADS", viewer) ? [] : (["COMMENT", "REPLY", "NEW_GAME", "LIKE_MILESTONE", "GAME_UNPUBLISHED"] as const)),
+    ...(featureOn("PREMIERE", viewer) ? [] : (["PREMIERE_WON", "PREMIERE_RESULT"] as const)),
+  ];
   const items = await prisma.notification.findMany({
-    where: { userId: viewer.id },
+    where: { userId: viewer.id, type: { notIn: hidden } },
     orderBy: { createdAt: "desc" },
     take: 60,
     include: { actor: { select: { profile: true } } },
@@ -19,7 +25,7 @@ export default async function NotificationsPage() {
     (await prisma.game.findMany({ where: { id: { in: gameIds } }, select: { id: true, title: true, slug: true, owner: { select: { profile: { select: { username: true } } } } } })).map((g) => [g.id, g]),
   );
   const promptIds = [...new Set(items.map((n) => n.promptId).filter((id): id is string => !!id))];
-  const prompts = new Map((await prisma.simPrompt.findMany({ where: { id: { in: promptIds } }, select: { id: true, title: true } })).map((p) => [p.id, p]));
+  const prompts = new Map((await prisma.simPrompt.findMany({ where: { id: { in: promptIds } }, select: { id: true, title: true, slug: true } })).map((p) => [p.id, p]));
   // Opening the page marks everything as read.
   await prisma.notification.updateMany({ where: { userId: viewer.id, readAt: null }, data: { readAt: new Date() } });
 
@@ -55,7 +61,7 @@ export default async function NotificationsPage() {
               : n.type === "LIKE_MILESTONE" ? `${game?.title ?? "Your game"} reached ${count} ${count === 1 ? "like" : "likes"}`
               : n.type === "GAME_UNPUBLISHED" ? `${game?.title ?? "One of your games"} was unpublished by a moderator`
               : "Something happened";
-            const href = n.type === "NEW_FOLLOWER" && actor ? `/@${actor.username}` : n.type.startsWith("PREMIERE_") && prem?.month ? `/worlds/premiere?month=${prem.month}` : world ? `/worlds/p/${world.id}` : gameHref ?? "#";
+            const href = n.type === "NEW_FOLLOWER" && actor ? `/@${actor.username}` : n.type.startsWith("PREMIERE_") && prem?.month ? `/s/premiere?month=${prem.month}` : world ? `/s/${world.slug}` : gameHref ?? "#";
             return (
               <li key={n.id}>
                 <Link href={href} className={`flex items-center gap-3.5 p-4 transition hover:bg-raised ${n.readAt ? "" : "bg-sun/5"}`}>

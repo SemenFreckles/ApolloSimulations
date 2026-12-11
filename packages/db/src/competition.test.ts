@@ -192,7 +192,7 @@ describe.skipIf(!reachable)("Premiere and Versus against the database", () => {
   });
 
   it("Most Wanted lists a prompt only after 10 matches, best rating first", async () => {
-    const onChart = async () => (await chart(db, "most-wanted", { mature: false, take: 100 })).filter((r) => [p.a, p.c].includes(r.id));
+    const onChart = async () => (await chart(db, "versus-ranking", { mature: false, take: 100 })).filter((r) => [p.a, p.c].includes(r.id));
     expect(await onChart()).toEqual([]);
     // Nine more judges prefer a over c: a reaches 10 matches, c only 9.
     const judges = u.slice(3);

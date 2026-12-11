@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { Prisma, PrismaClient, Rating, SimGenre, SimMode, SimPrompt } from "@prisma/client";
 import { SIM_GENRES, SIM_LIMITS, slugify } from "@apollo/config";
 
@@ -21,7 +21,7 @@ export interface PromptFields {
   rating: Rating;
 }
 
-export const LOCKED_COLUMNS = ["id", "creatorId", "title", "logline", "body", "genre", "tags", "era", "place", "mode", "rating", "coverKey", "parentId", "contentHash", "publishedAt"] as const;
+export const LOCKED_COLUMNS = ["id", "creatorId", "slug", "title", "logline", "body", "genre", "tags", "era", "place", "mode", "rating", "coverKey", "parentId", "contentHash", "publishedAt"] as const;
 
 const oneLine = (s: unknown, max: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -82,6 +82,16 @@ interface PublishInput extends PromptFields {
   status?: "LIVE" | "HELD";
   /** Went live without the automatic check; listed for moderators to look at. */
   flagged?: boolean;
+  statusReason?: string;
+}
+
+/**
+ * The readable part of a prompt's URL: the title in lower case with hyphens, then a short
+ * random suffix so two prompts with one title never collide and no slug is ever a route name.
+ */
+export function promptSlug(title: string): string {
+  const base = title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "") || "prompt";
+  return `${base}-${randomBytes(4).toString("hex").slice(0, 6)}`;
 }
 
 /** Creates the permanent record. The only INSERT into SimPrompt anywhere. */
@@ -100,9 +110,9 @@ export async function publishPrompt(db: PrismaClient | Prisma.TransactionClient,
   }
   const prompt = await db.simPrompt.create({
     data: {
-      ...fields, creatorId: input.creatorId, parentId, coverKey: input.coverKey ?? null,
+      ...fields, creatorId: input.creatorId, parentId, coverKey: input.coverKey ?? null, slug: promptSlug(fields.title),
       contentHash: promptHash({ ...fields, creatorId: input.creatorId, parentId }),
-      isSeed: input.isSeed ?? false, featured: input.featured ?? false, status: input.status ?? "LIVE", flagged: input.flagged ?? false,
+      isSeed: input.isSeed ?? false, featured: input.featured ?? false, status: input.status ?? "LIVE", flagged: input.flagged ?? false, statusReason: input.statusReason ?? "",
       ...(input.publishedAt ? { publishedAt: input.publishedAt } : {}),
     },
   });
@@ -132,7 +142,7 @@ export async function approveHeldPrompt(db: PrismaClient, promptId: string): Pro
 }
 
 /** Turns a draft into a published prompt, tells followers (unless it is held), and discards the draft. */
-export async function publishDraft(db: PrismaClient, draftId: string, ownerId: string, opts: { status?: "LIVE" | "HELD"; flagged?: boolean } = {}): Promise<SimPrompt> {
+export async function publishDraft(db: PrismaClient, draftId: string, ownerId: string, opts: { status?: "LIVE" | "HELD"; flagged?: boolean; statusReason?: string } = {}): Promise<SimPrompt> {
   const prompt = await db.$transaction(async (tx) => {
     const draft = await tx.simPromptDraft.findUnique({ where: { id: draftId } });
     if (!draft || draft.ownerId !== ownerId) throw new PublishError("That draft no longer exists.");

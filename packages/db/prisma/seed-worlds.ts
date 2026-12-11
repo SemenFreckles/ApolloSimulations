@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { OFFICIAL_USERNAME } from "@apollo/config";
+import { BRAND, OFFICIAL_USERNAME } from "@apollo/config";
 import { ELO, contestWindow, eloUpdate, finalizeContest, monthKey, monthLabel, pairKey, prisma, publishPrompt, recordMatch } from "../src";
 
 /**
@@ -257,7 +257,7 @@ async function user(email: string, username: string, displayName: string, bio = 
 
 async function seed() {
   // The official account and the Rome World Bible, republished verbatim as the first featured prompt.
-  const official = await user("apollo@apollo.local", OFFICIAL_USERNAME, "APOLLO", "The official APOLLO account.");
+  const official = await user("apollo@apollo.local", OFFICIAL_USERNAME, BRAND.short, `The official ${BRAND.short} account.`);
   const bible = readFileSync(path.resolve(__dirname, "../../../docs/world-bible.md"), "utf8").replace(/^#\s.*\n+/, "");
   const romeTitle = "Rome, 2 BC: The World Bible";
   let rome = await prisma.simPrompt.findFirst({ where: { creatorId: official, title: romeTitle } });

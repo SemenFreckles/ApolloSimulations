@@ -1,10 +1,10 @@
 /**
- * The Rome prototype is hidden unless FEATURE_ROME_SIM=true. While it is off, an admin who has
- * switched on their own access is given a short-lived signed pass by the main app; the Rome
+ * The Rome prototype is hidden unless FEATURE_ROME_SIM=true. While it is off, an account that an admin
+ * has switched Rome on for is given a short-lived signed pass by the main app; the Rome
  * web app and its server each verify the pass themselves. Uses Web Crypto so the same code
  * runs in Node and in Next.js middleware. No imports: three apps load this file.
  */
-export const romeEnabled = (): boolean => process.env.FEATURE_ROME_SIM === "true";
+export const romeEnabled = (): boolean => process.env.FEATURE_ROME_SIM === "true"; // = flagDefault("ROME_SIM"); kept import-free for middleware
 
 export const ROME_PASS_COOKIE = "rome_pass";
 const TTL_MS = 12 * 60 * 60 * 1000;

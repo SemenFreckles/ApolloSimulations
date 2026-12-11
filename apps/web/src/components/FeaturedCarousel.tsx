@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-export interface Slide { id: string; title: string; logline: string; by: string; likes: string; label?: string; cover: React.ReactNode }
+export interface Slide { id: string; slug: string; title: string; logline: string; by: string; likes: string; label?: string; cover: React.ReactNode }
 
-/** The hero of the Worlds home. Swipe, use the dots, or let it advance; it pauses on hover and focus and respects reduced motion. */
+/** The hero of the home page. Swipe, use the dots, or let it advance; it pauses on hover and focus and respects reduced motion. */
 export function FeaturedCarousel({ slides }: { slides: Slide[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
@@ -31,7 +31,7 @@ export function FeaturedCarousel({ slides }: { slides: Slide[] }) {
     <section aria-roledescription="carousel" aria-label="Featured worlds" className="mt-8" onMouseEnter={() => (paused.current = true)} onMouseLeave={() => (paused.current = false)} onFocus={() => (paused.current = true)} onBlur={() => (paused.current = false)}>
       <div ref={track} className="flex snap-x snap-mandatory overflow-x-auto rounded-3xl border border-line bg-panel [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {slides.map((s, i) => (
-          <Link key={s.id} href={`/worlds/p/${s.id}`} aria-label={`${s.title}, featured ${i + 1} of ${slides.length}`} className="group grid w-full shrink-0 snap-start md:grid-cols-[1.25fr_1fr]">
+          <Link key={s.id} href={`/s/${s.slug}`} aria-label={`${s.title}, featured ${i + 1} of ${slides.length}`} className="group grid w-full shrink-0 snap-start md:grid-cols-[1.25fr_1fr]">
             {s.cover}
             <div className="flex flex-col justify-center p-6 sm:p-8">
               <span className="badge w-fit text-sun">{s.label ?? "Featured"}</span>

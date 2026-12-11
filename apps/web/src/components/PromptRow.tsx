@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { PromptCardData } from "@/lib/worlds";
+import type { PromptCardData } from "@/lib/prompts";
 import { PromptCard } from "./PromptCard";
 
 /** A titled, sideways-scrolling shelf of prompts. Renders nothing when empty. */

@@ -3,8 +3,8 @@ import { ROME_PASS_COOKIE, romeEnabled, verifyRomePass } from "@apollo/config/sr
 
 /**
  * The Rome prototype is hidden from users. Unless FEATURE_ROME_SIM=true, every route of this
- * app sends the visitor to the Worlds hub on the main site. The one exception is an admin
- * arriving with the signed pass the main site issues (see /worlds/rome there).
+ * app sends the visitor to the hub on the main site. The one exception is an admin
+ * arriving with the signed pass the main site issues (see /s/rome there).
  */
 export async function middleware(req: NextRequest) {
   if (romeEnabled()) return NextResponse.next();
@@ -18,7 +18,7 @@ export async function middleware(req: NextRequest) {
     return res;
   }
   if (await verifyRomePass(req.cookies.get(ROME_PASS_COOKIE)?.value)) return NextResponse.next();
-  const hub = `${(process.env.APP_URL ?? process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/worlds`;
+  const hub = `${(process.env.APP_URL ?? process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "")}/s`;
   return NextResponse.redirect(hub);
 }
 

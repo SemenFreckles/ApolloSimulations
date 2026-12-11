@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState, useTransition } from "react";
 import type { FormState } from "@/app/actions";
-import { enterPremiere, votePremiere } from "@/app/worlds/actions";
+import { enterPremiere, votePremiere } from "@/app/s/actions";
 import { SubmitButton } from "./SubmitButton";
 
 export function EnterPremiereForm({ contestId, eligible }: { contestId: string; eligible: { id: string; title: string }[] }) {

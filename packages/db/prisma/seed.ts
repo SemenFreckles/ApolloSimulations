@@ -7,7 +7,7 @@ import { zipFolder } from "../../../scripts/zip";
 const samples = path.resolve(__dirname, "../../../sample-games");
 
 const users = [
-  { email: "admin@apollo.local", username: "mission_control", displayName: "Mission Control", bio: "APOLLO staff account.", role: "ADMIN" as const },
+  { email: "admin@apollo.local", username: "mission_control", displayName: "Mission Control", bio: "Staff account.", role: "ADMIN" as const },
   { email: "nova@apollo.local", username: "nova", displayName: "Nova Reyes", bio: "Tiny arcade games, made between classes.", role: "USER" as const },
   { email: "kepler@apollo.local", username: "kepler", displayName: "Kepler Lab", bio: "Physics toys and one-button experiments.", role: "USER" as const },
   { email: "luna@apollo.local", username: "luna", displayName: "Luna Park", bio: "I just play things.", role: "USER" as const },

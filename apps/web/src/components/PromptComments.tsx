@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import type { FormState } from "@/app/actions";
-import { addPromptComment, deletePromptComment, editPromptComment, hidePromptComment, pinPromptComment, togglePromptCommentLike } from "@/app/worlds/actions";
+import { addPromptComment, deletePromptComment, editPromptComment, hidePromptComment, pinPromptComment, togglePromptCommentLike } from "@/app/s/actions";
 import { Avatar } from "./Avatar";
 import { Heart } from "./PromptLike";
 import { ReportButton } from "./ReportButton";

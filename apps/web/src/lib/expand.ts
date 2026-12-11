@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { SIM_LIMITS } from "@apollo/config";
+import { BRAND, SIM_LIMITS } from "@apollo/config";
 
 /**
  * "Help me expand this": Claude develops a passage of a private draft. It only ever returns
@@ -19,7 +19,7 @@ export interface ExpandRequest {
 
 export type ExpandResult = { text: string } | { error: string; unavailable?: boolean };
 
-export const EXPAND_SYSTEM = `You help people write simulation prompts for APOLLO WORLDS: detailed written blueprints for a place and a moment that someone would want to live in. A good prompt is concrete enough to build from. It names the year and the street, says what things cost and what the air smells like, gives people names and something to want, and states the rules the world keeps.
+export const EXPAND_SYSTEM = `You help people write simulation prompts for ${BRAND.name}: detailed written blueprints for a place and a moment that someone would want to live in. A good prompt is concrete enough to build from. It names the year and the street, says what things cost and what the air smells like, gives people names and something to want, and states the rules the world keeps.
 
 The writer has asked you to expand one passage of their private draft. Develop what they wrote into a fuller, more specific version of the same thing.
 

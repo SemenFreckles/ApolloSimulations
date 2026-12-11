@@ -35,3 +35,13 @@ body { background: var(--color-void); color: var(--color-ink); font-family: var(
 
 @keyframes load-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
 .loading-bar { animation: load-slide 1.2s ease-in-out infinite; }
+
+/* Long-form policy text. */
+.legal h2 { @apply mt-10 text-xl font-semibold text-ink; }
+.legal h3 { @apply mt-6 font-semibold text-ink; }
+.legal p { @apply mt-3 text-dim; }
+.legal ul { @apply mt-3 list-disc space-y-2 pl-6 text-dim marker:text-dim; }
+.legal ol { @apply mt-3 list-decimal space-y-2 pl-6 text-dim; }
+.legal strong { @apply font-semibold text-ink; }
+.legal a { @apply text-sun underline-offset-2 hover:underline; }
+.legal .placeholder { @apply rounded border border-dashed border-sun/50 px-1 text-sun; }

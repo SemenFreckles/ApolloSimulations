@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { SECTION_MAX, SIM_GENRES, SIM_LIMITS, SIM_MODES, SIM_SECTIONS, composeSections, leftoverNotes, splitSections, type SectionId } from "@apollo/config";
-import { deleteDraft, expandDraft, saveDraft, setDraftCover, type DraftInput } from "@/app/worlds/actions";
+import { deleteDraft, expandDraft, saveDraft, setDraftCover, type DraftInput } from "@/app/s/actions";
 import { Markdown } from "./Markdown";
 import { PromptCover } from "./PromptCover";
 
@@ -52,7 +52,7 @@ function Expand({ label, getPassage, onUse, onAppend, prepare, draftId, target }
   );
 }
 
-export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draftId: string; initial: DraftInput; initialCover: string | null; remixOf: { id: string; title: string } | null }) {
+export function DraftEditor({ draftId, initial, initialCover, remixOf, adult }: { draftId: string; initial: DraftInput; initialCover: string | null; remixOf: { id: string; title: string } | null; adult: boolean }) {
   const router = useRouter();
   const [f, setF] = useState(initial);
   const [cover, setCover] = useState(initialCover);
@@ -152,7 +152,7 @@ export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draft
           <button type="button" className="btn btn-ghost btn-sm text-danger" disabled={busy} onClick={() => { if (confirm("Delete this draft? This cannot be undone.")) start(() => deleteDraft(draftId)); }}>Delete draft</button>
           <button
             type="button" className="btn btn-primary" disabled={!!problem || busy} title={problem}
-            onClick={() => start(async () => { if (await flush()) router.push(`/worlds/drafts/${draftId}/publish`); })}
+            onClick={() => start(async () => { if (await flush()) router.push(`/s/drafts/${draftId}/publish`); })}
           >
             Preview &amp; publish
           </button>
@@ -160,7 +160,7 @@ export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draft
         {(message || problem) && <p className={`w-full text-xs ${message ? "text-danger" : "text-dim"}`}>{message || `${problem} to publish.`}</p>}
       </div>
 
-      {remixOf && <p className="card mb-6 p-4 text-sm text-dim">Remix of <a href={`/worlds/p/${remixOf.id}`} className="text-sun hover:underline">{remixOf.title}</a>. It starts as a copy: change it to make it yours. When you publish, your prompt will credit and link the original permanently.</p>}
+      {remixOf && <p className="card mb-6 p-4 text-sm text-dim">Remix of <a href={`/s/${remixOf.id}`} className="text-sun hover:underline">{remixOf.title}</a>. It starts as a copy: change it to make it yours. When you publish, your prompt will credit and link the original permanently.</p>}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">
@@ -268,7 +268,7 @@ export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draft
             <select id="d-rating" className="input" value={f.rating} onChange={set("rating")}>
               <option value="EVERYONE">Everyone</option>
               <option value="TEEN">Teen</option>
-              <option value="MATURE">Mature (18+, hidden from signed-out visitors)</option>
+              <option value="MATURE" disabled={!adult}>Mature (18+ only{adult ? ", hidden from signed-out visitors" : ""})</option>
             </select>
           </div>
         </aside>

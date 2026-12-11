@@ -1,24 +1,38 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { GeistSans } from "geist/font/sans";
-import { env } from "@apollo/config";
+import { BRAND, BRAND_TAGLINE, LEGAL_DOCS, env } from "@apollo/config";
+import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
+import { WelcomeStep } from "@/components/WelcomeStep";
+import { getViewer } from "@/lib/session";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env().APP_URL),
-  title: { default: "APOLLO - play and publish games instantly", template: "%s · APOLLO" },
-  description: "Publish a game in under a minute. Play anything instantly in your browser.",
+  title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
+  description: BRAND_TAGLINE,
+  applicationName: BRAND.name,
+  openGraph: { siteName: BRAND.name, type: "website" },
 };
 export const viewport: Viewport = { themeColor: "#07070c", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/** Pages an account may read before it has agreed to the terms and given a date of birth. */
+const OPEN_BEFORE_WELCOME = ["/welcome", "/signin", ...Object.values(LEGAL_DOCS).map((d) => d.path)];
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const viewer = await getViewer();
+  // An account that has not finished the welcome step sees it in place of the page it asked
+  // for. Shown here rather than redirected to, so a redirect can never loop.
+  const gate = !!viewer?.needsOnboarding && !OPEN_BEFORE_WELCOME.includes((await headers()).get("x-pathname") ?? "/");
   return (
     <html lang="en" className={GeistSans.variable}>
-      <body className="min-h-dvh">
+      <body className="flex min-h-dvh flex-col">
         <Nav />
-        <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-6 sm:px-6">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6">{gate && viewer ? <WelcomeStep viewer={viewer} /> : children}</main>
+        <Footer />
       </body>
     </html>
   );

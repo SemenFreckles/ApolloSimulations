@@ -1,4 +1,43 @@
-# APOLLO
+# APOLLO Simulations
+
+> **Launch state.** The MVP that launches is **APOLLO Simulations**, the simulation-prompt
+> platform at `/s`. Everything else in this repository (game uploads, the Rome 2 BC prototype,
+> the Monthly Premiere, Versus) is still here and still tested, but hidden behind feature flags
+> that default to off. See [docs/launch.md](docs/launch.md) for the launch checklist,
+> [docs/brand.md](docs/brand.md) for the product name (pending a trademark check) and
+> [docs/principles.md](docs/principles.md) for the promises the product makes.
+
+## Feature flags
+
+Each flag is an environment variable that is on only when set to exactly `true`. While a flag
+is off its pages return 404, its links are not rendered, and its server actions and APIs refuse.
+No code was deleted.
+
+| Variable | Default | Hides |
+|---|---|---|
+| `FEATURE_ROME_SIM` | `false` | The walkable Rome, 2 BC prototype and its server |
+| `FEATURE_GAME_UPLOADS` | `false` | Upload, Studio, game pages, the play host, game search, game moderation |
+| `FEATURE_PREMIERE` | `false` | The Monthly Premiere, winner marks, the Hall of Fame |
+| `FEATURE_VERSUS` | `false` | Versus matches and the Versus Ranking chart |
+| `FEATURE_PUBLIC_SIGNUP` | `false` | Open signup (while off, new accounts will need an invite code: launch milestone 2) |
+
+An admin can switch any of the first four on or off for a single account at `/admin/flags`,
+which also lists every flag's current state. The definitions are in
+`packages/config/src/flags.ts`; the site checks them through `apps/web/src/lib/flags.ts`.
+
+## Legal pages (drafts)
+
+`/terms`, `/privacy`, `/community-guidelines`, `/copyright` and `/creator-promise` are **drafts
+that must be reviewed by a lawyer before public launch**. They are not legal advice. Admins see
+a banner saying so on each page. Placeholders the owner must fill in (company name, contact
+addresses, DMCA agent) are in `packages/config/src/legal.ts`. New accounts give a date of birth
+(minimum age 13; Mature content needs 18+) and agree to the Terms and Privacy Policy; each
+agreement is stored with the document version and time, and bumping a version in that file
+asks everyone to agree again at their next visit.
+
+---
+
+# The game platform (hidden behind `FEATURE_GAME_UPLOADS`)
 
 Publish a playable web game in under a minute; play anything instantly in the browser.
 
@@ -171,20 +210,20 @@ npm test
 
 ---
 
-# APOLLO WORLDS — Prompt Premieres
+# Simulation prompts (the MVP)
 
-Worlds (`/worlds` in the main app) is where people write, publish and compete with
+The prompt platform (`/s` in the main app) is where people write, publish and compete with
 **simulation prompts**: blueprints for worlds people want to live in. Published prompts are
 permanent and cannot be edited by anyone. Full notes: [docs/prompt-premieres.md](docs/prompt-premieres.md).
 
 Milestones 1 and 2 are built: drafts with autosave, publishing with a database-enforced lock
 and a content hash, prompt pages, likes, threaded comments, views, creator profiles, the Rome
-prototype hidden behind `FEATURE_ROME_SIM`; then the Worlds home with featured carousel and
+prototype hidden behind `FEATURE_ROME_SIM`; then the home page with featured carousel and
 rows, search with filters, charts ([docs/ranking.md](docs/ranking.md)), follows, notifications
 and remix. Milestone 3 adds the guided builder, starter templates and "Help me expand this".
-Milestone 4 adds the Monthly Premiere with its Hall of Fame, Versus and the Most Wanted chart,
-anti-gaming checks, the automatic pre-publish check, and the moderation queue with an audit
-log at `/admin/worlds`.
+Milestone 4 adds the Monthly Premiere with its Hall of Fame, Versus and the Versus Ranking chart (both now behind
+their flags), anti-gaming checks, the automatic pre-publish check, and the moderation queue with an audit
+log at `/admin/prompts`.
 
 "Help me expand this" and the pre-publish check call the Claude API. To use them locally, sign
 in once with `ant auth login`, or set `ANTHROPIC_API_KEY` in `.env`, then restart
@@ -198,7 +237,7 @@ To see a Premiere's voting week or results early: `WORLDS_TIME_TRAVEL_DAYS=15 np
 ```bash
 npm run db:deploy          # applies the SimPrompt tables and the immutability trigger
 npm run db:seed:worlds     # official Rome prompt, 20 examples, example Premieres and Versus matches
-npm run dev                # http://localhost:3000/worlds
+npm run dev                # http://localhost:3000/s
 npm test                   # includes the immutability tests (they need the database running)
 npm run db:unseed:worlds   # removes the examples and demo accounts before launch
 ```
@@ -207,11 +246,11 @@ Cover uploads need object storage running (`docker compose up`, or `npm run s3:l
 With the dev login, sign in as `marisol`, `okafor`, `wren`, `hoshi` (creators) or `ada` (a reader).
 
 **Rome is hidden.** With `FEATURE_ROME_SIM=false` (the default) every Rome page redirects to
-`/worlds` and the Rome server refuses connections. To open it for internal testing, sign in as
-an admin, go to Moderation, choose "Turn on for me", then "Open Rome" (with `npm run worlds:dev`
+`/s` and the Rome server refuses connections. To open it for internal testing, sign in as
+an admin, go to Moderation, then Feature flags, switch "Rome, 2 BC prototype" on for your own account, then "Open Rome" (with `npm run worlds:dev`
 running). Set `FEATURE_ROME_SIM=true` to open it to everyone.
 
-# APOLLO WORLDS — Rome, 2 BC (prototype, hidden)
+# Rome, 2 BC (prototype, hidden behind `FEATURE_ROME_SIM`)
 
 A living, historically grounded Rome you can walk through and talk to. It lives in this repo
 beside the platform: `packages/sim-core` (simulation), `packages/content` (history as data),

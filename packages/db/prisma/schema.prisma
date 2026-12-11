@@ -101,8 +101,10 @@ model User {
   role          Role       @default(USER)
   status        UserStatus @default(ACTIVE)
   createdAt     DateTime   @default(now())
-  /// Admins only: lets this account into the hidden Rome prototype while FEATURE_ROME_SIM is off.
-  romeAccess    Boolean    @default(false)
+  /// Asked once, at first sign-in. Used for the minimum age and for Mature content.
+  birthDate     DateTime?  @db.Date
+  flags         UserFlag[]
+  acceptances   LegalAcceptance[]
 
   profile       Profile?
   accounts      Account[]
@@ -390,6 +392,8 @@ model SimPrompt {
   /// The prompt this one was remixed from, credited permanently.
   parentId    String?
   parent      SimPrompt?  @relation("remix", fields: [parentId], references: [id], onDelete: Restrict)
+  /// The readable part of the URL (/s/<slug>), fixed at publishing.
+  slug        String    @unique
   /// SHA-256 over the locked fields, taken at the moment of publishing.
   contentHash String
   publishedAt DateTime  @default(now())
@@ -611,4 +615,49 @@ model ModerationAction {
 
   @@index([createdAt])
   @@index([targetType, targetId])
+}
+
+/// One account's override of a feature flag (see packages/config/src/flags.ts). Wins over the environment.
+model UserFlag {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flag      String
+  enabled   Boolean
+  setById   String?
+  createdAt DateTime @default(now())
+
+  @@id([userId, flag])
+  @@index([flag])
+}
+
+/// Proof that an account agreed to one version of a legal document, and when.
+model LegalAcceptance {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doc        String
+  version    String
+  acceptedAt DateTime @default(now())
+
+  @@unique([userId, doc, version])
+}
+
+/// A copyright takedown notice sent through the form on /copyright.
+model DmcaRequest {
+  id            String       @id @default(cuid())
+  name          String
+  email         String
+  organization  String       @default("")
+  /// The copyrighted work the sender says was copied.
+  work          String
+  /// Where on the site the material is, as the sender gave it.
+  urls          String
+  /// The sender's typed name, standing as their signature.
+  signature     String
+  status        ReportStatus @default(OPEN)
+  /// What a moderator did, for the record.
+  resolution    String       @default("")
+  createdAt     DateTime     @default(now())
+
+  @@index([status, createdAt])
 }

@@ -1,3 +1,4 @@
+import { featureOff } from "@/lib/flags";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { LIMITS, slugify } from "@apollo/config";
@@ -13,6 +14,8 @@ const Body = z.object({ filename: z.string().min(1).max(200), size: z.number().i
  * sends the file straight to object storage in parts. The file never touches this server.
  */
 export async function POST(req: Request) {
+  const off = await featureOff("GAME_UPLOADS");
+  if (off) return off;
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ error: "Sign in to upload a game." }, { status: 401 });
   if (!viewer.emailVerified) return NextResponse.json({ error: "Verify your email address before uploading." }, { status: 403 });

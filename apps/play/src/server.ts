@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { env } from "@apollo/config";
+import { env, flagDefault } from "@apollo/config";
 import { prisma } from "@apollo/db";
 import { getObject, getObjectBuffer } from "@apollo/infra";
 import { type BundleManifest, manifestKey } from "@apollo/bundle";
@@ -21,7 +21,15 @@ function cached<T>(ttlMs: number, max: number, load: (key: string) => Promise<T>
   };
 }
 
+/**
+ * Game uploads are hidden for launch (FEATURE_GAME_UPLOADS). With the flag off, bundles are
+ * served only while some account holds a per-user override, so an admin can still test.
+ */
+const gamesServed = cached<boolean>(30_000, 1, async () =>
+  flagDefault("GAME_UPLOADS") || (await prisma.userFlag.count({ where: { flag: "GAME_UPLOADS", enabled: true } })) > 0);
+
 const resolveBundle = cached<ResolvedBundle | null>(5_000, 5_000, async (key) => {
+  if (!(await gamesServed("all"))) return null;
   const [kind, id] = key.split(":") as ["g" | "v", string];
   if (kind === "g") {
     const game = await prisma.game.findUnique({ where: { id }, include: { currentVersion: true, owner: { select: { status: true } } } });

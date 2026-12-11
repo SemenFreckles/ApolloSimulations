@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import type { FormState } from "@/app/actions";
-import { adminSaveContest } from "@/app/worlds/actions";
+import { adminSaveContest } from "@/app/s/actions";
 import { SubmitButton } from "./SubmitButton";
 
 export function ContestForm({ month, label, theme, description, locked }: { month: string; label: string; theme: string; description: string; locked: string | null }) {

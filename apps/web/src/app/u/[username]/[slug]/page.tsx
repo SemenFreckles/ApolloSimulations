@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { matureOk } from "@/lib/prompts";
 import { notFound, redirect } from "next/navigation";
-import { gameOrigin } from "@apollo/config";
+import { BRAND, gameOrigin } from "@apollo/config";
 import { prisma } from "@apollo/db";
 import { deleteComment, toggleFollow, toggleLike } from "@/app/actions";
 import { AgeGate } from "@/components/AgeGate";
@@ -41,11 +41,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!data || data.game.status !== "LIVE" || data.game.visibility !== "PUBLIC" || data.profile.user.status !== "ACTIVE") return { robots: { index: false } };
   const { game, profile } = data;
   const image = mediaUrl(game.coverKey ?? game.currentVersion?.thumbnailKey);
-  const description = game.description.slice(0, 200) || `Play ${game.title} by ${profile.displayName} instantly on APOLLO.`;
+  const description = game.description.slice(0, 200) || `Play ${game.title} by ${profile.displayName} instantly on ${BRAND.name}.`;
   return {
     title: `${game.title} by ${profile.displayName}`,
     description,
-    openGraph: { title: game.title, description, type: "website", url: `/@${profile.username}/${game.slug}`, siteName: "APOLLO", images: image ? [{ url: image }] : [] },
+    openGraph: { title: game.title, description, type: "website", url: `/@${profile.username}/${game.slug}`, siteName: BRAND.name, images: image ? [{ url: image }] : [] },
     twitter: { card: "summary_large_image", title: game.title, description, images: image ? [image] : [] },
   };
 }
@@ -81,7 +81,7 @@ export default async function GamePage({ params, searchParams }: Params) {
 
   const playable = game.status === "LIVE" && !!version;
   const needsSignIn = game.rating === "MATURE" && !viewer;
-  const needsAgeGate = game.rating === "MATURE" && !!viewer && (await cookies()).get("apollo_age_ok")?.value !== "1";
+  const needsAgeGate = game.rating === "MATURE" && !!viewer && !(await matureOk(viewer));
   const avg = avgPlayTime(game.totalPlaySeconds, game.playCount);
   const latest = game.versions[0];
 

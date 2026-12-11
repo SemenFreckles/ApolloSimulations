@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { compact } from "@/lib/format";
-import type { PromptCardData } from "@/lib/worlds";
+import { premiereShown, type PromptCardData } from "@/lib/prompts";
 import { PromptCover } from "./PromptCover";
 
-export function PromptCard({ prompt }: { prompt: PromptCardData }) {
+export async function PromptCard({ prompt }: { prompt: PromptCardData }) {
+  const winner = !!prompt.premiereWon && (await premiereShown());
   const creator = prompt.creator.profile;
   return (
     <article className="group relative">
@@ -11,7 +12,7 @@ export function PromptCard({ prompt }: { prompt: PromptCardData }) {
         <PromptCover {...prompt} rounded="" className="aspect-[16/10] transition duration-300 group-hover:scale-[1.03]" />
       </div>
       <h3 className="mt-3 line-clamp-1 font-medium">
-        <Link href={`/worlds/p/${prompt.id}`} className="after:absolute after:inset-0">{prompt.title}</Link>
+        <Link href={`/s/${prompt.slug}`} className="after:absolute after:inset-0">{prompt.title}</Link>
       </h3>
       <p className="mt-0.5 line-clamp-2 text-sm text-dim">{prompt.logline}</p>
       <p className="mt-1.5 flex items-center gap-2 text-xs text-dim">
@@ -19,7 +20,7 @@ export function PromptCard({ prompt }: { prompt: PromptCardData }) {
         <span aria-hidden>·</span>
         <span>{compact(prompt.likeCount)} {prompt.likeCount === 1 ? "like" : "likes"}</span>
         {prompt.rating === "MATURE" && <span className="badge text-danger">Mature</span>}
-        {prompt.premiereWon && <span className="badge text-sun" title="Monthly Premiere winner">★ Premiere Winner</span>}
+        {winner && <span className="badge text-sun" title="Monthly Premiere winner">★ Premiere Winner</span>}
         {prompt.parentId && <span className="badge">Remix</span>}
       </p>
     </article>

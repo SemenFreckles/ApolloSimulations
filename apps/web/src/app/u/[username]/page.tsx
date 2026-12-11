@@ -1,3 +1,4 @@
+import { BRAND } from "@apollo/config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -10,7 +11,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { compact, mediaUrl } from "@/lib/format";
 import { PromptGrid } from "@/components/PromptCard";
 import { listGames } from "@/lib/queries";
-import { listPrompts, matureOk } from "@/lib/worlds";
+import { featureOn } from "@/lib/flags";
+import { listPrompts, matureOk, premiereShown } from "@/lib/prompts";
 import { getViewer } from "@/lib/session";
 
 type Params = { params: Promise<{ username: string }> };
@@ -25,7 +27,7 @@ async function load(username: string) {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const profile = await load((await params).username);
   if (!profile || profile.user.status !== "ACTIVE") return {};
-  return { title: `${profile.displayName} (@${profile.username})`, description: profile.bio || `Games by ${profile.displayName} on APOLLO.` };
+  return { title: `${profile.displayName} (@${profile.username})`, description: profile.bio || `${profile.displayName} on ${BRAND.name}.` };
 }
 
 export default async function ProfilePage({ params }: Params) {
@@ -34,10 +36,11 @@ export default async function ProfilePage({ params }: Params) {
   const viewer = await getViewer();
   const isSelf = viewer?.id === profile.userId;
   const worlds = await listPrompts(await matureOk(viewer), { creatorId: profile.userId }, [{ publishedAt: "desc" }], 60);
-  const wins = worlds.filter((w) => w.premiereWon).sort((a, b) => b.premiereWon!.localeCompare(a.premiereWon!));
+  const games_on = featureOn("GAME_UPLOADS", viewer);
+  const wins = !(await premiereShown()) ? [] : worlds.filter((w) => w.premiereWon).sort((a, b) => b.premiereWon!.localeCompare(a.premiereWon!));
   const worldLikes = worlds.reduce((sum, w) => sum + w.likeCount, 0);
   const [games, following] = await Promise.all([
-    listGames(viewer, { ownerId: profile.userId }, [{ pinnedAt: { sort: "desc", nulls: "last" } }, { publishedAt: "desc" }], 60),
+    games_on ? listGames(viewer, { ownerId: profile.userId }, [{ pinnedAt: { sort: "desc", nulls: "last" } }, { publishedAt: "desc" }], 60) : [],
     viewer && !isSelf ? prisma.follow.findUnique({ where: { followerId_followingId: { followerId: viewer.id, followingId: profile.userId } } }) : null,
   ]);
   const banner = mediaUrl(profile.bannerKey);
@@ -56,12 +59,12 @@ export default async function ProfilePage({ params }: Params) {
             @{profile.username}
             <span className="mx-2">·</span><span className="text-ink">{compact(profile.user._count.followers)}</span> followers
             <span className="mx-2">·</span><span className="text-ink">{compact(profile.user._count.following)}</span> following
-            <span className="mx-2">·</span><span className="text-ink">{games.length}</span> {games.length === 1 ? "game" : "games"}
-            {worlds.length > 0 && <><span className="mx-2">·</span><span className="text-ink">{worlds.length}</span> {worlds.length === 1 ? "world" : "worlds"}<span className="mx-2">·</span><span className="text-ink">{compact(worldLikes)}</span> world {worldLikes === 1 ? "like" : "likes"}</>}
+            {games_on && <><span className="mx-2">·</span><span className="text-ink">{games.length}</span> {games.length === 1 ? "game" : "games"}</>}
+            {worlds.length > 0 && <><span className="mx-2">·</span><span className="text-ink">{worlds.length}</span> {worlds.length === 1 ? "prompt" : "prompts"}<span className="mx-2">·</span><span className="text-ink">{compact(worldLikes)}</span> {worldLikes === 1 ? "like" : "likes"}</>}
           </p>
           {wins.length > 0 && (
             <p className="mt-2 flex flex-wrap gap-2">
-              {wins.map((w) => <Link key={w.id} href={`/worlds/p/${w.id}`} className="badge text-sun hover:border-sun/60" title={w.title}>★ Premiere Winner · {monthLabel(w.premiereWon!)}</Link>)}
+              {wins.map((w) => <Link key={w.id} href={`/s/${w.slug}`} className="badge text-sun hover:border-sun/60" title={w.title}>★ Premiere Winner · {monthLabel(w.premiereWon!)}</Link>)}
             </p>
           )}
         </div>
@@ -90,19 +93,19 @@ export default async function ProfilePage({ params }: Params) {
           )}
         </div>
       )}
-      {(worlds.length > 0 || isSelf) && (
-        <section className="mt-10" id="worlds">
+      {(worlds.length > 0 || isSelf || !games_on) && (
+        <section className="mt-10" id="prompts">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="section-title">Worlds</h2>
-            {isSelf && <a href="/worlds/drafts" className="btn btn-sm">Your drafts</a>}
+            <h2 className="section-title">{BRAND.section}</h2>
+            {isSelf && <a href="/s/drafts" className="btn btn-sm">Your drafts</a>}
           </div>
-          <PromptGrid prompts={worlds} empty="You haven't published a world prompt yet." />
+          <PromptGrid prompts={worlds} empty={isSelf ? "You haven't published a prompt yet." : "Nothing published yet."} />
         </section>
       )}
-      <section className="mt-10">
+      {games_on && <section className="mt-10">
         {(worlds.length > 0 || isSelf) && <h2 className="section-title mb-4">Games</h2>}
         <GameGrid games={games} empty={isSelf ? "You haven't published a game yet." : "No games published yet."} />
-      </section>
+      </section>}
     </div>
   );
 }

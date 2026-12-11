@@ -2,7 +2,7 @@
 
 How every chart on Worlds is computed. The code is `packages/db/src/simrank.ts`; the
 constants there (`TRENDING`) and this document must change together. A plain-language version
-for users is served at `/worlds/charts/how`.
+for users is served at `/s/charts/how`.
 
 ## What is eligible
 
@@ -62,7 +62,7 @@ rows on the Worlds home are per-genre Trending.
 - **New** is `publishedAt` descending.
 - **From creators you follow** is `publishedAt` descending over followed accounts.
 
-## Most Wanted (Versus)
+## Versus Ranking (hidden with `FEATURE_VERSUS`)
 
 Code: `packages/db/src/versus.ts`. Versus shows a signed-in, email-verified account two
 prompts and asks which world they would rather live in.
@@ -70,7 +70,7 @@ prompts and asks which world they would rather live in.
 - **Rating:** Elo. Every prompt starts at 1500. After a match,
   `expected = 1 / (1 + 10^((loser - winner) / 400))` and both ratings move by
   `24 × (1 - expected)`: up for the winner, down for the loser.
-- **Listing:** a prompt appears on Most Wanted after 10 matches, ordered by rating, then by
+- **Listing:** a prompt appears on Versus Ranking after 10 matches, ordered by rating, then by
   matches played, then by earlier publication.
 - **Dealing pairs:** `pickPair` chooses the pair; the server remembers it (Redis, one hour)
   and accepts a judgement only for that pair, so nobody can pick their own match-ups. Prompts
@@ -82,7 +82,7 @@ prompts and asks which world they would rather live in.
 ## Monthly Premiere
 
 Code: `packages/db/src/premiere.ts`. One `Contest` per UTC calendar month, with a theme set by
-an admin at `/admin/worlds`.
+an admin at `/admin/prompts`.
 
 | Phase | When | What is allowed |
 |---|---|---|

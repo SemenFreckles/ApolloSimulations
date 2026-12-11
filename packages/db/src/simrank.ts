@@ -11,7 +11,8 @@ export const CHARTS = [
   { id: "top-month", label: "Top This Month", blurb: "Most likes in the last 30 days." },
   { id: "top-all-time", label: "Top of All Time", blurb: "Most likes ever." },
   { id: "most-discussed", label: "Most Discussed", blurb: "Most different people commenting in the last 7 days." },
-  { id: "most-wanted", label: "Most Wanted", blurb: "The worlds people pick most often in head-to-head Versus matches." },
+  // Shown only while the Versus feature is on (the app filters on `flag`).
+  { id: "versus-ranking", label: "Versus Ranking", blurb: "The worlds people pick most often in head-to-head Versus matches.", flag: "VERSUS" },
 ] as const;
 export type ChartId = (typeof CHARTS)[number]["id"];
 
@@ -29,7 +30,7 @@ export async function chart(db: PrismaClient, id: ChartId, opts: { mature: boole
   const take = Math.min(Math.max(opts.take ?? 50, 1), 100);
   const mature = opts.mature ? Prisma.empty : Prisma.sql`AND p."rating" <> 'MATURE'`;
   const genre = opts.genre ? Prisma.sql`AND p."genre" = ${opts.genre}::"SimGenre"` : Prisma.empty;
-  if (id === "most-wanted") {
+  if (id === "versus-ranking") {
     // Elo rating from Versus, for prompts that have played enough matches to mean something.
     const rows = await db.$queryRaw<{ id: string; score: number }[]>(Prisma.sql`
       SELECT p."id" AS id, e."rating"::float8 AS score

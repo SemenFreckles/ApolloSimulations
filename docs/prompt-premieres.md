@@ -1,6 +1,11 @@
-# APOLLO WORLDS — Prompt Premieres
+# Prompt Premieres: the simulation-prompt platform
 
-Worlds is where people write, publish and compete with **simulation prompts**: detailed
+> Since the MVP launch prep, this section is the product (**APOLLO Simulations**, see
+> [brand.md](brand.md)). It lives at `/s`, prompt pages at `/s/{slug}`, and old `/worlds/...`
+> links redirect. The Monthly Premiere and Versus described below are hidden behind
+> `FEATURE_PREMIERE` and `FEATURE_VERSUS`; the Versus chart is now called "Versus Ranking".
+
+This is where people write, publish and compete with **simulation prompts**: detailed
 blueprints for a place and a moment someone would want to live in. APOLLO does not build the
 simulations. The Rome 2 BC prototype is still in the codebase, hidden behind a flag.
 
@@ -11,7 +16,7 @@ simulations. The Rome 2 BC prototype is still in the codebase, hidden behind a f
 | M1 | Rome hidden behind a flag; drafts; publishing with immutability; prompt pages; likes; comments; profiles | **built** |
 | M2 | Worlds home with rows, search, charts ([ranking.md](ranking.md)), follows and notifications, remix | **built** |
 | M3 | Guided builder, "Help me expand this", starter templates | **built** |
-| M4 | Monthly Premiere, Versus and Most Wanted, anti-gaming, pre-publish classifier, moderation queue and audit log | **built** |
+| M4 | Monthly Premiere, Versus and its ranking chart, anti-gaming, pre-publish classifier, moderation queue and audit log | **built** |
 
 ## Where things live
 
@@ -23,12 +28,12 @@ simulations. The Rome 2 BC prototype is still in the codebase, hidden behind a f
 | `packages/db/src/simprompt.test.ts` | Proof that locked fields cannot be changed by any path |
 | `packages/db/prisma/seed-worlds.ts` | Example content and its removal |
 | `packages/config/src/rome.ts` | `FEATURE_ROME_SIM` and the signed admin pass |
-| `apps/web/src/app/worlds/` | Hub, editor, publish preview, prompt page, server actions |
+| `apps/web/src/app/s/` | Hub, editor, publish preview, prompt page, server actions |
 
 | `packages/db/src/simrank.ts` | Chart queries and the Trending formula (documented in `docs/ranking.md`) |
 
-Routes: `/worlds`, `/worlds/search`, `/worlds/charts/[chart]`, `/worlds/charts/how`, `/worlds/new`, `/worlds/drafts`, `/worlds/drafts/[id]`,
-`/worlds/drafts/[id]/publish`, `/worlds/p/[id]`, `/worlds/rome` (admins), and a Worlds
+Routes: `/s`, `/s/search`, `/s/charts/[chart]`, `/s/charts/how`, `/s/new`, `/s/drafts`, `/s/drafts/[id]`,
+`/s/drafts/[id]/publish`, `/s/[slug]`, `/s/rome` (admins), and a Worlds
 section on `/@username`.
 
 ## Immutability
@@ -67,12 +72,12 @@ What can still change: `status` (`LIVE`, `DELETED` by the creator, `REMOVED` by 
 
 `FEATURE_ROME_SIM` (default `false`) is read on the server by `romeEnabled()`.
 
-- `apps/worlds-web` middleware redirects every route to `${APP_URL}/worlds`.
+- `apps/worlds-web` middleware redirects every route to `${APP_URL}/s`.
 - `apps/worlds-server` rooms reject every join (`onAuth` in `RomaRoom`), so the simulation
   cannot be reached by talking to the server directly.
 - Nothing in Rome was deleted or restructured.
-- **Per-admin override:** on `/admin` an admin can switch Rome on for their own account
-  (`User.romeAccess`). `/worlds/rome` then forwards them with a pass signed with `AUTH_SECRET`
+- **Per-admin override:** at `/admin/flags` an admin can switch Rome on for their own account
+  (a `UserFlag` row, set at `/admin/flags`). `/s/rome` then forwards them with a pass signed with `AUTH_SECRET`
   (HMAC-SHA-256, 12 hours). The Rome web app and the Rome server each verify it. All three
   processes must share `AUTH_SECRET` and the flag, which they do when started from the same `.env`.
 
@@ -94,7 +99,7 @@ What can still change: `status` (`LIVE`, `DELETED` by the creator, `REMOVED` by 
   for creators you follow, Trending, Top This Week, New, Most Discussed and each genre.
 - **Charts:** Trending, Top This Week, Top This Month, Top of All Time and Most Discussed, each
   filterable by genre. Formulas are in [ranking.md](ranking.md) and, in plain words, at
-  `/worlds/charts/how`.
+  `/s/charts/how`.
 - **Search:** matches title, logline, tags, era, place and creator; filters for genre, rating,
   who it is meant for and publication date; sort by likes, newest or comments.
 - **Follows and notifications:** following a creator puts their prompts first on your home and
@@ -117,7 +122,7 @@ What can still change: `status` (`LIVE`, `DELETED` by the creator, `REMOVED` by 
 - **Switching:** a draft can move between guided and freeform at any time. Guided to freeform
   keeps the composed markdown. Freeform to guided files text under headings that name a
   section into that section and keeps everything else with the section before it.
-- **Starter templates** (`/worlds/new`): Historical Era, Futuristic City, Party / Event,
+- **Starter templates** (`/s/new`): Historical Era, Futuristic City, Party / Event,
   Fantasy Realm and Blank (guided or freeform). Templates fill the sections with
   `[bracketed notes]` to answer. A draft cannot be published while any such note remains.
 - **Help me expand this:** in a draft only. Guided: one button per section. Freeform: expands
@@ -130,8 +135,8 @@ What can still change: `status` (`LIVE`, `DELETED` by the creator, `REMOVED` by 
 
 ## Competition (M4)
 
-The Monthly Premiere (`/worlds/premiere`, Hall of Fame at `/worlds/premiere/hall-of-fame`) and
-Versus (`/worlds/versus`, feeding the Most Wanted chart) are specified, with their anti-gaming
+The Monthly Premiere (`/s/premiere`, Hall of Fame at `/s/premiere/hall-of-fame`) and
+Versus (`/s/versus`, feeding the Versus Ranking chart) are specified, with their anti-gaming
 rules, in [ranking.md](ranking.md). Code: `packages/db/src/premiere.ts`, `versus.ts`,
 `moderation.ts`; tests in `competition.test.ts`.
 
@@ -161,7 +166,7 @@ fitting rating.
   live with `flagged = true` so work is not blocked; a declined check is held everywhere.
 
 **After publishing.** Report buttons on prompts, comments and profiles feed `/admin`. The
-Worlds queue at `/admin/worlds` lists held prompts, prompts published without the check,
+Worlds queue at `/admin/prompts` lists held prompts, prompts published without the check,
 suspicious-activity flags, the Premiere theme forms, and the audit log. Moderators can approve,
 remove (with a reason), restore, feature, and ban. **Removal hides content; nothing can edit
 it**: the database trigger applies to moderators and scripts as well.
@@ -182,5 +187,5 @@ this month, and 180 Versus judgements. Example prompts have `isSeed = true`; dem
 use the `@seed.apollo.local` email domain; example Premieres have ids starting `seed-contest-`.
 
 `npm run db:unseed:worlds` removes all of it, recounts likes and comments on what remains and
-rebuilds the Most Wanted ratings from the judgements that are left.
+rebuilds the Versus ratings from the judgements that are left.
 The `@apollo` account and the Rome prompt are kept: they are launch content, not samples.

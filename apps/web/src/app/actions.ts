@@ -1,5 +1,6 @@
 "use server";
 
+import { requireFeature } from "@/lib/flags";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -24,6 +25,7 @@ export async function signOutAction() {
 // ── Social ──────────────────────────────────────────────────────
 
 export async function toggleLike(gameId: string) {
+  await requireFeature("GAME_UPLOADS");
   const viewer = await requireViewer();
   const game = await prisma.game.findUnique({ where: { id: gameId }, select: { id: true, ownerId: true, status: true } });
   if (!game || game.status !== "LIVE") return;
@@ -58,6 +60,7 @@ export async function toggleFollow(userId: string) {
 }
 
 export async function addComment(gameId: string, parentId: string | null, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireFeature("GAME_UPLOADS");
   const viewer = await requireViewer();
   const body = String(form.get("body") ?? "").trim();
   if (!body) return { error: "Write something first." };
@@ -90,6 +93,7 @@ export async function addComment(gameId: string, parentId: string | null, _prev:
 
 /** Authors can delete their own comments; the game's creator and admins can delete any. */
 export async function deleteComment(commentId: string) {
+  await requireFeature("GAME_UPLOADS");
   const viewer = await requireViewer();
   const comment = await prisma.comment.findUnique({ where: { id: commentId }, include: { game: { select: { ownerId: true } }, _count: { select: { replies: true } } } });
   if (!comment) return;
@@ -136,6 +140,7 @@ const Details = z.object({
 });
 
 export async function saveGameDetails(gameId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  await requireFeature("GAME_UPLOADS");
   const viewer = await requireViewer();
   const game = await prisma.game.findUnique({ where: { id: gameId } });
   if (!game || game.ownerId !== viewer.id) return { error: "Game not found." };
@@ -180,6 +185,7 @@ export async function saveGameDetails(gameId: string, _prev: FormState, form: Fo
 }
 
 export async function deleteGame(gameId: string) {
+  await requireFeature("GAME_UPLOADS");
   const viewer = await requireViewer();
   const game = await prisma.game.findUnique({ where: { id: gameId } });
   if (!game || (game.ownerId !== viewer.id && viewer.role !== "ADMIN")) return;
@@ -190,6 +196,7 @@ export async function deleteGame(gameId: string) {
 }
 
 export async function togglePin(gameId: string) {
+  await requireFeature("GAME_UPLOADS");
   const viewer = await requireViewer();
   const game = await prisma.game.findUnique({ where: { id: gameId } });
   if (!game || game.ownerId !== viewer.id) return;
@@ -228,6 +235,7 @@ export async function updateProfile(_prev: FormState, form: FormData): Promise<F
 // ── Admin ───────────────────────────────────────────────────────
 
 export async function adminSetGameStatus(gameId: string, action: "unpublish" | "restore" | "approve") {
+  await requireFeature("GAME_UPLOADS");
   await requireAdmin();
   const game = await prisma.game.findUnique({ where: { id: gameId } });
   if (!game) return;

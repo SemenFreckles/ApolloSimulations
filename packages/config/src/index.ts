@@ -69,10 +69,13 @@ export function slugify(input: string): string {
 
 export const USERNAME_RE = /^[a-z0-9_]{3,24}$/;
 /** Usernames that would collide with app routes or mislead people. */
-export const RESERVED_USERNAMES = new Set(["admin", "apollo", "api", "studio", "upload", "settings", "search", "signin", "media", "u", "orbit", "explore", "support", "help"]);
+export const RESERVED_USERNAMES = new Set(["admin", "apollo", "api", "studio", "upload", "settings", "search", "signin", "media", "u", "s", "orbit", "explore", "support", "help", "terms", "privacy", "copyright", "welcome", "worlds", "simulations", "official", "moderator", "staff"]);
 
 // ── Prompt Premieres ────────────────────────────────────────────
 export * from "./rome";
+export * from "./brand";
+export * from "./flags";
+export * from "./legal";
 
 export const SIM_GENRES = [
   { id: "HISTORICAL", label: "Historical", from: "#3b2a14", to: "#b7791f" },
@@ -99,6 +102,6 @@ export const SIM_LIMITS = {
   comment: 2000, commentEditMinutes: 5, expandsPerDay: 10, expandInput: 6000, draftsPerUser: 50, publishesPerDay: 10, likesPerMinute: 60,
 } as const;
 
-/** The account that publishes APOLLO's own example prompts. The username is reserved. */
+/** The account that publishes the platform's own prompts. The username is reserved. */
 export const OFFICIAL_USERNAME = "apollo";
 export * from "./sections";

@@ -103,6 +103,9 @@ describe.skipIf(!reachable)("a published prompt cannot be changed by any path", 
     for (const col of ["title", "logline", "body", "era", "place", "contentHash", "coverKey"]) {
       await expect(db.$executeRawUnsafe(`UPDATE "SimPrompt" SET "${col}" = 'edited by sql' WHERE "id" = $1`, promptId), col).rejects.toThrow(/immutable/);
     }
+    // The slug is the prompt's public address: it can never move either.
+    await expect(db.$executeRawUnsafe(`UPDATE "SimPrompt" SET "slug" = 'moved' WHERE "id" = $1`, promptId)).rejects.toThrow(/immutable/);
+    await expect(db.simPrompt.update({ where: { id: promptId }, data: { slug: "moved" } })).rejects.toThrow(/immutable/);
     await expect(db.$executeRawUnsafe(`UPDATE "SimPrompt" SET "genre" = 'HORROR' WHERE "id" = $1`, promptId)).rejects.toThrow(/immutable/);
     await expect(db.$executeRawUnsafe(`UPDATE "SimPrompt" SET "mode" = 'PRIVATE', "rating" = 'EVERYONE' WHERE "id" = $1`, promptId)).rejects.toThrow(/immutable/);
     await expect(db.$executeRawUnsafe(`UPDATE "SimPrompt" SET "tags" = ARRAY['x'] WHERE "id" = $1`, promptId)).rejects.toThrow(/immutable/);
@@ -114,7 +117,7 @@ describe.skipIf(!reachable)("a published prompt cannot be changed by any path", 
   });
 
   it("rejects an upsert that would rewrite it", async () => {
-    await expect(db.simPrompt.upsert({ where: { id: promptId }, update: { title: "Upserted" }, create: { ...normalizeFields(fields), creatorId: creator, contentHash: "x" } })).rejects.toThrow(/immutable/);
+    await expect(db.simPrompt.upsert({ where: { id: promptId }, update: { title: "Upserted" }, create: { ...normalizeFields(fields), creatorId: creator, contentHash: "x", slug: "upserted-" + stamp } })).rejects.toThrow(/immutable/);
     await unchanged();
   });
 

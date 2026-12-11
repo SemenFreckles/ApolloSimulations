@@ -1,9 +1,12 @@
+import { featureOff } from "@/lib/flags";
 import { NextResponse } from "next/server";
 import { prisma } from "@apollo/db";
 import { getViewer } from "@/lib/session";
 
 /** Live processing status for the uploader (polled by the upload screen and Studio). */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const off = await featureOff("GAME_UPLOADS");
+  if (off) return off;
   const viewer = await getViewer();
   const { id } = await params;
   const game = await prisma.game.findUnique({

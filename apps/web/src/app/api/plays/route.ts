@@ -1,3 +1,4 @@
+import { featureOff } from "@/lib/flags";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@apollo/db";
@@ -11,6 +12,8 @@ const Body = z.union([
 
 /** Starts a play session, or records how long an existing one has lasted (heartbeat / page close). */
 export async function POST(req: Request) {
+  const off = await featureOff("GAME_UPLOADS");
+  if (off) return off;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";

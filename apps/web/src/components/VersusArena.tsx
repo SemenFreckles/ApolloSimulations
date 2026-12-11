@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { judgeVersus, skipVersus } from "@/app/worlds/actions";
+import { judgeVersus, skipVersus } from "@/app/s/actions";
 
 export interface Contender { id: string; title: string; logline: string; setting: string; genre: string; cover: React.ReactNode }
 
@@ -37,7 +37,7 @@ export function VersusArena({ pair }: { pair: [Contender, Contender] }) {
       {error && <p role="alert" className="mt-4 text-center text-sm text-danger">{error}</p>}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm text-dim">
         <button type="button" className="cursor-pointer underline-offset-2 hover:text-ink hover:underline" disabled={pending} onClick={() => start(() => skipVersus())}>Skip this pair</button>
-        {pair.map((c) => <a key={c.id} href={`/worlds/p/${c.id}`} target="_blank" className="underline-offset-2 hover:text-ink hover:underline">Read “{c.title.length > 28 ? `${c.title.slice(0, 27)}…` : c.title}”</a>)}
+        {pair.map((c) => <a key={c.id} href={`/s/${c.id}`} target="_blank" className="underline-offset-2 hover:text-ink hover:underline">Read “{c.title.length > 28 ? `${c.title.slice(0, 27)}…` : c.title}”</a>)}
       </div>
     </div>
   );

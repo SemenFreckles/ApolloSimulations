@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
-import { recordPromptView, togglePromptLike } from "@/app/worlds/actions";
+import { recordPromptView, togglePromptLike } from "@/app/s/actions";
 import { compact } from "@/lib/format";
 
 export function Heart({ on, size = 18 }: { on: boolean; size?: number }) {
