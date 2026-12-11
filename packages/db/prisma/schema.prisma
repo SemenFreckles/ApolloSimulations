@@ -82,6 +82,8 @@ enum SimPromptStatus {
   DELETED
   /// Taken down by a moderator.
   REMOVED
+  /// Published but waiting for a moderator, because the automatic check could not run.
+  HELD
 }
 
 enum ReportStatus {
@@ -118,6 +120,9 @@ model User {
   simLikes          SimPromptLike[]
   simComments       SimPromptComment[]
   simCommentLikes   SimPromptCommentLike[]
+  contestEntries    ContestEntry[]
+  contestVotes      ContestVote[]
+  versusMatches     VersusMatch[]
 }
 
 // Auth.js adapter tables
@@ -401,7 +406,13 @@ model SimPrompt {
   likeCount       Int             @default(0)
   commentCount    Int             @default(0)
   remixCount      Int             @default(0)
+  /// Published without the automatic check having run; shown in the moderation queue.
+  flagged         Boolean         @default(false)
+  /// The month (YYYY-MM) of the Monthly Premiere this prompt won. Set once, never cleared.
+  premiereWon     String?
 
+  entry    ContestEntry?
+  elo      EloRating?
   remixes  SimPrompt[]        @relation("remix")
   likes    SimPromptLike[]
   comments SimPromptComment[]
@@ -490,4 +501,114 @@ model SimPromptView {
 
   @@index([promptId, viewerKey, createdAt])
   @@index([promptId, createdAt])
+}
+
+// ── Competition ─────────────────────────────────────────────────
+
+/// One Monthly Premiere. Phases follow the UTC calendar: entries until 7 days before the
+/// month ends, voting for the final 7 days, results when the month is over.
+model Contest {
+  id          String    @id @default(cuid())
+  /// "YYYY-MM"
+  month       String    @unique
+  theme       String
+  description String    @default("")
+  finalizedAt DateTime?
+  winnerId    String?
+  createdAt   DateTime  @default(now())
+  entries     ContestEntry[]
+  votes       ContestVote[]
+}
+
+model ContestEntry {
+  id        String    @id @default(cuid())
+  contestId String
+  contest   Contest   @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  promptId  String    @unique
+  prompt    SimPrompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  creatorId String
+  creator   User      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  /// Filled in when the contest is finalised.
+  finalVotes Int?
+  place      Int?
+  createdAt DateTime  @default(now())
+  votes     ContestVote[]
+
+  /// One entry per creator per contest.
+  @@unique([contestId, creatorId])
+}
+
+model ContestVote {
+  contestId String
+  contest   Contest      @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryId   String
+  entry     ContestEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  /// A hash of the device cookie, used only to spot many accounts voting from one device.
+  deviceKey String       @default("")
+  createdAt DateTime     @default(now())
+
+  /// One vote per account per contest.
+  @@id([contestId, userId])
+  @@index([entryId])
+}
+
+/// One head-to-head judgement. An account judges a given pair once.
+model VersusMatch {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The two prompt ids in sorted order, joined with ":".
+  pairKey   String
+  winnerId  String
+  loserId   String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, pairKey])
+  @@index([winnerId])
+  @@index([loserId])
+}
+
+model EloRating {
+  promptId String    @id
+  prompt   SimPrompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  rating   Float     @default(1500)
+  matches  Int       @default(0)
+  wins     Int       @default(0)
+
+  @@index([rating])
+}
+
+// ── Moderation ──────────────────────────────────────────────────
+
+/// Something the system noticed that a moderator should look at.
+model ModerationFlag {
+  id         String       @id @default(cuid())
+  kind       String
+  targetType String
+  targetId   String
+  summary    String
+  data       Json         @default("{}")
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+
+  @@index([status, createdAt])
+  @@index([kind, targetId])
+}
+
+/// The audit log: every moderation decision, by a person or by the automatic check.
+model ModerationAction {
+  id         String   @id @default(cuid())
+  /// Null when the system acted.
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String
+  reason     String   @default("")
+  data       Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
 }

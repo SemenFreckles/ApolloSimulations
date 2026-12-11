@@ -11,7 +11,7 @@ simulations. The Rome 2 BC prototype is still in the codebase, hidden behind a f
 | M1 | Rome hidden behind a flag; drafts; publishing with immutability; prompt pages; likes; comments; profiles | **built** |
 | M2 | Worlds home with rows, search, charts ([ranking.md](ranking.md)), follows and notifications, remix | **built** |
 | M3 | Guided builder, "Help me expand this", starter templates | **built** |
-| M4 | Monthly Premiere, Versus and Most Wanted, anti-gaming, pre-publish classifier, moderation queue and audit log | next |
+| M4 | Monthly Premiere, Versus and Most Wanted, anti-gaming, pre-publish classifier, moderation queue and audit log | **built** |
 
 ## Where things live
 
@@ -128,12 +128,59 @@ What can still change: `status` (`LIVE`, `DELETED` by the creator, `REMOVED` by 
   credentials does not. Code: `apps/web/src/lib/expand.ts` (model `claude-opus-5-5`,
   overridable with `WORLDS_EXPAND_MODEL`).
 
+## Competition (M4)
+
+The Monthly Premiere (`/worlds/premiere`, Hall of Fame at `/worlds/premiere/hall-of-fame`) and
+Versus (`/worlds/versus`, feeding the Most Wanted chart) are specified, with their anti-gaming
+rules, in [ranking.md](ranking.md). Code: `packages/db/src/premiere.ts`, `versus.ts`,
+`moderation.ts`; tests in `competition.test.ts`.
+
+To try the voting week and the results without waiting for the end of the month, start the
+app with `WORLDS_TIME_TRAVEL_DAYS=15 npm run dev` (any number of days; ignored in production).
+Results computed while time-travelling are stored for real, so reseed afterwards.
+
+## Moderation (M4)
+
+**Before publishing.** `publishDraftAction` runs `checkPrompt` (`apps/web/src/lib/moderate.ts`):
+a few fixed, high-precision rules first, then a Claude classifier (`claude-opus-5-5`,
+overridable with `WORLDS_MODERATION_MODEL`) that returns a decision, a category and the lowest
+fitting rating.
+
+- **Blocked** (the draft stays a draft and the writer is told which rule): sexual content
+  involving minors; prompts targeting real private individuals; sexual or demeaning content
+  about real people; instructions for real-world harm; hate content.
+- **Allowed:** historical darkness (slavery, war, executions, persecution) when it is part of
+  the world and not glorified, provided the rating fits. The classifier is told to judge the
+  stance of the prompt, not the presence of a subject.
+- **Under-rated:** if the content needs Teen or Mature and the writer chose lower, publishing
+  is refused with the rating to choose. Ratings are locked after publishing, so this happens
+  before.
+- **No verdict** (the classifier declined or could not be reached): in production the prompt
+  is published as `HELD`, visible only to its creator and moderators, until a moderator
+  approves or removes it. In local development an unreachable classifier publishes the prompt
+  live with `flagged = true` so work is not blocked; a declined check is held everywhere.
+
+**After publishing.** Report buttons on prompts, comments and profiles feed `/admin`. The
+Worlds queue at `/admin/worlds` lists held prompts, prompts published without the check,
+suspicious-activity flags, the Premiere theme forms, and the audit log. Moderators can approve,
+remove (with a reason), restore, feature, and ban. **Removal hides content; nothing can edit
+it**: the database trigger applies to moderators and scripts as well.
+
+**Audit log.** Every moderation action is a `ModerationAction` row: who, what, target, reason.
+That includes automatic ones (blocked, held and unchecked publishes, Premiere results) and
+creators hiding or deleting other people's comments. Rows are only ever inserted.
+
+Mature prompts are hidden from signed-out visitors and from accounts that have not confirmed
+they are 18 or over.
+
 ## Example content
 
 `npm run db:seed:worlds` adds the official `@apollo` account with the Rome World Bible
 (`docs/world-bible.md`, verbatim, featured), four demo creators, ten demo readers and 20
-example prompts with likes and comments. Example prompts have `isSeed = true`; demo accounts
-use the `@seed.apollo.local` email domain.
+example prompts with likes and comments, a finished Premiere for last month, an open one for
+this month, and 180 Versus judgements. Example prompts have `isSeed = true`; demo accounts
+use the `@seed.apollo.local` email domain; example Premieres have ids starting `seed-contest-`.
 
-`npm run db:unseed:worlds` removes all of it and recounts likes and comments on what remains.
+`npm run db:unseed:worlds` removes all of it, recounts likes and comments on what remains and
+rebuilds the Most Wanted ratings from the judgements that are left.
 The `@apollo` account and the Rome prompt are kept: they are launch content, not samples.

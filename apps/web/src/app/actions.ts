@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ASPECT_RATIOS, CONTROLS, GENRES, LIMITS, REPORT_REASONS, RESERVED_USERNAMES, USERNAME_RE, slugify } from "@apollo/config";
-import { prisma, publishIfReady } from "@apollo/db";
+import { logAction, prisma, publishIfReady } from "@apollo/db";
 import { deletePrefix, rateLimit } from "@apollo/infra";
 import { signOut } from "@/auth";
 import { storeImage } from "@/lib/images";
@@ -246,6 +246,7 @@ export async function adminSetUserStatus(userId: string, status: "ACTIVE" | "BAN
   const admin = await requireAdmin();
   if (userId === admin.id) return;
   await prisma.user.update({ where: { id: userId }, data: { status } });
+  await logAction(prisma, { actorId: admin.id, action: status === "BANNED" ? "user_banned" : "user_unbanned", targetType: "PROFILE", targetId: userId });
   revalidatePath("/", "layout");
 }
 

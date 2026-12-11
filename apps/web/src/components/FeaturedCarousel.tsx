@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-export interface Slide { id: string; title: string; logline: string; by: string; likes: string; cover: React.ReactNode }
+export interface Slide { id: string; title: string; logline: string; by: string; likes: string; label?: string; cover: React.ReactNode }
 
 /** The hero of the Worlds home. Swipe, use the dots, or let it advance; it pauses on hover and focus and respects reduced motion. */
 export function FeaturedCarousel({ slides }: { slides: Slide[] }) {
@@ -34,7 +34,7 @@ export function FeaturedCarousel({ slides }: { slides: Slide[] }) {
           <Link key={s.id} href={`/worlds/p/${s.id}`} aria-label={`${s.title}, featured ${i + 1} of ${slides.length}`} className="group grid w-full shrink-0 snap-start md:grid-cols-[1.25fr_1fr]">
             {s.cover}
             <div className="flex flex-col justify-center p-6 sm:p-8">
-              <span className="badge w-fit text-sun">Featured</span>
+              <span className="badge w-fit text-sun">{s.label ?? "Featured"}</span>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight text-balance group-hover:text-sun">{s.title}</h2>
               <p className="mt-2 line-clamp-4 text-dim">{s.logline}</p>
               <p className="mt-4 text-sm text-dim">by @{s.by} · {s.likes}</p>

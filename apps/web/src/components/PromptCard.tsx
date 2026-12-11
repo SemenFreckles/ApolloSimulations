@@ -19,6 +19,7 @@ export function PromptCard({ prompt }: { prompt: PromptCardData }) {
         <span aria-hidden>·</span>
         <span>{compact(prompt.likeCount)} {prompt.likeCount === 1 ? "like" : "likes"}</span>
         {prompt.rating === "MATURE" && <span className="badge text-danger">Mature</span>}
+        {prompt.premiereWon && <span className="badge text-sun" title="Monthly Premiere winner">★ Premiere Winner</span>}
         {prompt.parentId && <span className="badge">Remix</span>}
       </p>
     </article>

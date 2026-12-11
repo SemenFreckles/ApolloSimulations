@@ -27,13 +27,14 @@ export default async function ChartPage({ params, searchParams }: Props) {
   const unit = (n: number) =>
     current.id === "most-discussed" ? `${compact(n)} ${n === 1 ? "person" : "people"} talking`
     : current.id === "trending" ? null
+    : current.id === "most-wanted" ? `${Math.round(n)} rating`
     : `${compact(n)} ${n === 1 ? "like" : "likes"}${current.id === "top-week" ? " this week" : current.id === "top-month" ? " this month" : ""}`;
 
   return (
     <div className="mx-auto max-w-4xl">
       <p className="text-sm text-dim"><Link href="/worlds" className="hover:text-ink">Worlds</Link> / Charts</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">{current.label}{genre ? `: ${genre.label}` : ""}</h1>
-      <p className="mt-2 text-dim">{current.blurb} <Link href="/worlds/charts/how" className="text-sun hover:underline">How charts work</Link></p>
+      <p className="mt-2 text-dim">{current.blurb} <Link href="/worlds/charts/how" className="text-sun hover:underline">How charts work</Link>{current.id === "most-wanted" && <> · <Link href="/worlds/versus" className="text-sun hover:underline">Play Versus</Link></>}</p>
 
       <nav className="mt-6 flex gap-2 overflow-x-auto pb-2" aria-label="Charts">
         {CHARTS.map((c) => <Link key={c.id} href={`/worlds/charts/${c.id}${q}`} aria-current={c.id === current.id ? "page" : undefined} className={`chip shrink-0 ${c.id === current.id ? "chip-on" : ""}`}>{c.label}</Link>)}

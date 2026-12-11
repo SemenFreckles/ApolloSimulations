@@ -36,6 +36,7 @@ export default async function NotificationsPage() {
             const gameHref = game ? `/@${game.owner.profile?.username}/${game.slug}` : null;
             const who = actor?.displayName ?? "Someone";
             const count = (n.data as { count?: number } | null)?.count;
+            const prem = n.data as { month?: string; place?: number; votes?: number; entries?: number } | null;
             const world = n.promptId ? prompts.get(n.promptId) : undefined;
             const text =
               n.type === "NEW_PROMPT" ? `${who} published a new world: ${world?.title ?? "untitled"}`
@@ -43,6 +44,9 @@ export default async function NotificationsPage() {
               : n.type === "PROMPT_COMMENT" ? `${who} commented on ${world?.title ?? "your world"}`
               : n.type === "PROMPT_REPLY" ? `${who} replied to your comment on ${world?.title ?? "a world"}`
               : n.type === "PROMPT_LIKE_MILESTONE" ? `${world?.title ?? "Your world"} reached ${count} ${count === 1 ? "like" : "likes"}`
+              : n.type === "PROMPT_APPROVED" ? `${world?.title ?? "Your world"} passed review and is now public`
+              : n.type === "PREMIERE_WON" ? `${world?.title ?? "Your world"} won the Monthly Premiere with ${prem?.votes} ${prem?.votes === 1 ? "vote" : "votes"}`
+              : n.type === "PREMIERE_RESULT" ? `Monthly Premiere results: ${world?.title ?? "your entry"} placed #${prem?.place} of ${prem?.entries}`
               : n.type === "PROMPT_REMOVED" ? `${world?.title ?? "One of your worlds"} was removed by a moderator`
               :              n.type === "NEW_FOLLOWER" ? `${who} started following you`
               : n.type === "COMMENT" ? `${who} commented on ${game?.title ?? "your game"}`
@@ -51,7 +55,7 @@ export default async function NotificationsPage() {
               : n.type === "LIKE_MILESTONE" ? `${game?.title ?? "Your game"} reached ${count} ${count === 1 ? "like" : "likes"}`
               : n.type === "GAME_UNPUBLISHED" ? `${game?.title ?? "One of your games"} was unpublished by a moderator`
               : "Something happened";
-            const href = n.type === "NEW_FOLLOWER" && actor ? `/@${actor.username}` : world ? `/worlds/p/${world.id}` : gameHref ?? "#";
+            const href = n.type === "NEW_FOLLOWER" && actor ? `/@${actor.username}` : n.type.startsWith("PREMIERE_") && prem?.month ? `/worlds/premiere?month=${prem.month}` : world ? `/worlds/p/${world.id}` : gameHref ?? "#";
             return (
               <li key={n.id}>
                 <Link href={href} className={`flex items-center gap-3.5 p-4 transition hover:bg-raised ${n.readAt ? "" : "bg-sun/5"}`}>

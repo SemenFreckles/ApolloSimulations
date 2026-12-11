@@ -26,13 +26,15 @@ export async function Nav() {
         <form action="/search" className="mx-auto hidden w-full max-w-md sm:block">
           <input name="q" type="search" placeholder="Search games, tags, creators" aria-label="Search" className="input h-10 rounded-full py-0" />
         </form>
-        <nav className="ml-auto flex items-center gap-2 sm:ml-0">
+        <nav className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
           <Link href="/worlds" className="btn btn-ghost px-3 sm:hidden">Worlds</Link>
-          <Link href="/search" className="btn btn-ghost px-3 sm:hidden" aria-label="Search">Search</Link>
+          <Link href="/search" className="btn btn-ghost px-2.5 sm:hidden" aria-label="Search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          </Link>
           {viewer ? (
             <>
-              <Link href="/upload" className="btn btn-primary">Upload</Link>
-              <Link href="/notifications" className="btn btn-ghost relative px-3" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
+              <Link href="/upload" className="btn btn-primary hidden sm:inline-flex">Upload</Link>
+              <Link href="/notifications" className="btn btn-ghost relative px-2.5 sm:px-3" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
                 {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-sun" />}
               </Link>
@@ -43,6 +45,7 @@ export async function Nav() {
                 <div className="card absolute right-0 mt-2 w-52 overflow-hidden p-1.5 text-sm shadow-2xl shadow-black/60">
                   <p className="truncate px-3 py-2 text-dim">@{viewer.profile.username}</p>
                   <MenuLink href={`/@${viewer.profile.username}`}>Your profile</MenuLink>
+                  <span className="sm:hidden"><MenuLink href="/upload">Upload a game</MenuLink></span>
                   <MenuLink href="/studio">Studio</MenuLink>
                   <MenuLink href="/worlds/drafts">World drafts</MenuLink>
                   <MenuLink href="/settings">Settings</MenuLink>

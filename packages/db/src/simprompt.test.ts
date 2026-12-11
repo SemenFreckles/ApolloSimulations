@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
-import { LOCKED_COLUMNS, PublishError, normalizeFields, promptHash, publishDraft, publishPrompt, removePromptForPolicy, restorePrompt, setCommentsEnabled, softDeletePrompt, pinComment } from "./simprompt";
+import { LOCKED_COLUMNS, PublishError, approveHeldPrompt, normalizeFields, promptHash, publishDraft, publishPrompt, removePromptForPolicy, restorePrompt, setCommentsEnabled, softDeletePrompt, pinComment } from "./simprompt";
 
 /**
  * These tests need a real PostgreSQL with the migrations applied (the guard is a trigger).
@@ -158,6 +158,18 @@ describe.skipIf(!reachable)("a published prompt cannot be changed by any path", 
     await unchanged();
   });
 
+  it("a held prompt is announced and counted only when a moderator approves it, unaltered", async () => {
+    const draft = await db.simPromptDraft.create({ data: { ownerId: creator, ...fields, title: "Held world" } });
+    const held = await publishDraft(db, draft.id, creator, { status: "HELD" });
+    expect(held.status).toBe("HELD");
+    expect(await db.notification.count({ where: { promptId: held.id } })).toBe(0);
+    await expect(db.simPrompt.update({ where: { id: held.id }, data: { body: "changed while held" } })).rejects.toThrow(/immutable/);
+    const live = await approveHeldPrompt(db, held.id);
+    expect(live).toMatchObject({ status: "LIVE", contentHash: held.contentHash, body: held.body });
+    expect(await db.notification.count({ where: { userId: admin, type: "NEW_PROMPT", promptId: held.id } })).toBe(1);
+    expect(await approveHeldPrompt(db, held.id)).toBeNull();
+  });
+
   it("only the creator can delete, the delete is soft, and the content is still intact underneath", async () => {
     expect(await softDeletePrompt(db, promptId, admin)).toBe(false);
     expect(await softDeletePrompt(db, promptId, creator)).toBe(true);
@@ -179,7 +191,7 @@ describe("the application has no code that edits a published prompt", () => {
     }
   };
   roots.forEach(walk);
-  const ALLOWED = new Set(["status", "statusReason", "commentsEnabled", "pinnedCommentId", "featured", "viewCount", "likeCount", "commentCount", "remixCount"]);
+  const ALLOWED = new Set(["status", "statusReason", "commentsEnabled", "pinnedCommentId", "featured", "flagged", "premiereWon", "viewCount", "likeCount", "commentCount", "remixCount"]);
 
   it("every simPrompt update in the codebase writes only unlocked fields", () => {
     let seen = 0;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@apollo/db";
+import Link from "next/link";
+import { monthLabel, prisma } from "@apollo/db";
 import { toggleFollow } from "@/app/actions";
 import { Avatar } from "@/components/Avatar";
 import { GameGrid } from "@/components/GameCard";
@@ -33,6 +34,7 @@ export default async function ProfilePage({ params }: Params) {
   const viewer = await getViewer();
   const isSelf = viewer?.id === profile.userId;
   const worlds = await listPrompts(await matureOk(viewer), { creatorId: profile.userId }, [{ publishedAt: "desc" }], 60);
+  const wins = worlds.filter((w) => w.premiereWon).sort((a, b) => b.premiereWon!.localeCompare(a.premiereWon!));
   const worldLikes = worlds.reduce((sum, w) => sum + w.likeCount, 0);
   const [games, following] = await Promise.all([
     listGames(viewer, { ownerId: profile.userId }, [{ pinnedAt: { sort: "desc", nulls: "last" } }, { publishedAt: "desc" }], 60),
@@ -57,6 +59,11 @@ export default async function ProfilePage({ params }: Params) {
             <span className="mx-2">·</span><span className="text-ink">{games.length}</span> {games.length === 1 ? "game" : "games"}
             {worlds.length > 0 && <><span className="mx-2">·</span><span className="text-ink">{worlds.length}</span> {worlds.length === 1 ? "world" : "worlds"}<span className="mx-2">·</span><span className="text-ink">{compact(worldLikes)}</span> world {worldLikes === 1 ? "like" : "likes"}</>}
           </p>
+          {wins.length > 0 && (
+            <p className="mt-2 flex flex-wrap gap-2">
+              {wins.map((w) => <Link key={w.id} href={`/worlds/p/${w.id}`} className="badge text-sun hover:border-sun/60" title={w.title}>★ Premiere Winner · {monthLabel(w.premiereWon!)}</Link>)}
+            </p>
+          )}
         </div>
         <div className="flex gap-2">
           {isSelf ? (

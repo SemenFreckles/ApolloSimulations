@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { OFFICIAL_USERNAME } from "@apollo/config";
-import { prisma, publishPrompt } from "../src";
+import { ELO, contestWindow, eloUpdate, finalizeContest, monthKey, monthLabel, pairKey, prisma, publishPrompt, recordMatch } from "../src";
 
 /**
  * Example content for Prompt Premieres.
@@ -9,8 +9,12 @@ import { prisma, publishPrompt } from "../src";
  *   npm run db:seed:worlds     adds the official Rome prompt, demo accounts and 20 example prompts
  *   npm run db:unseed:worlds   removes every demo account and example prompt again
  *
- * Everything removable is marked: example prompts have isSeed = true and demo accounts use
- * the @seed.apollo.local email domain. The official @apollo account and its Rome prompt are
+ * It also adds a finished Monthly Premiere for last month, an open one for this month, and
+ * a few hundred Versus judgements from the demo readers, so the Hall of Fame and the Most
+ * Wanted chart are not empty.
+ *
+ * Everything removable is marked: example prompts have isSeed = true, demo accounts use
+ * the @seed.apollo.local email domain, and example Premieres have ids starting "seed-contest-". The official @apollo account and its Rome prompt are
  * real launch content and are kept by unseed.
  */
 export const SEED_DOMAIN = "seed.apollo.local";
@@ -304,11 +308,88 @@ async function seed() {
     await prisma.simPrompt.update({ where: { id: prompt.id }, data: { likeCount: likers.length, commentCount, viewCount: s.views, pinnedCommentId } });
   }
   console.log(`Seeded ${made} example prompts (${seeds.length - made} already present) from ${creators.length} demo creators, with ${audience.length} demo readers.`);
+  await seedCompetition(fans);
   console.log(`Sign in with the dev login as: ${creators.map((c) => c.username).join(", ")}, ${audience[0]}, or ${OFFICIAL_USERNAME}.`);
 }
 
+/** A small deterministic generator, so every seeding produces the same matches. */
+function rng(seed: number) {
+  return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+
+async function seedCompetition(fans: string[]) {
+  const now = new Date();
+  const thisMonth = monthKey(now);
+  const last = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  const lastMonth = monthKey(last);
+  const pool = await prisma.simPrompt.findMany({ where: { isSeed: true, status: "LIVE", entry: null }, orderBy: { likeCount: "desc" }, select: { id: true, creatorId: true, publishedAt: true, likeCount: true } });
+  const onePerCreator = (month: string, max: number) => {
+    const w = contestWindow(month);
+    const seen = new Set<string>();
+    return pool.filter((p) => p.publishedAt >= w.start && p.publishedAt < w.end && !seen.has(p.creatorId) && !!seen.add(p.creatorId)).slice(0, max);
+  };
+
+  // Last month's Premiere: entered, voted on and finished, so there is a winner and a Hall of Fame.
+  if (!(await prisma.contest.findUnique({ where: { month: lastMonth } }))) {
+    const entrants = onePerCreator(lastMonth, 4);
+    if (entrants.length >= 2) {
+      const contest = await prisma.contest.create({ data: { id: `seed-contest-${lastMonth}`, month: lastMonth, theme: "Somewhere you would stay for just one night", description: "A world built around a single evening: one place, one night, and a reason to be there.", createdAt: last } });
+      const entries = [];
+      for (const p of entrants) entries.push(await prisma.contestEntry.create({ data: { contestId: contest.id, promptId: p.id, creatorId: p.creatorId, createdAt: p.publishedAt } }));
+      // Ten readers, one vote each: 5, 3 and 2.
+      const share = [5, 3, 2, 0];
+      let voter = 0;
+      for (const [i, e] of entries.entries()) for (let v = 0; v < share[i]! && voter < fans.length; v++) await prisma.contestVote.create({ data: { contestId: contest.id, userId: fans[voter++]!, entryId: e.id } });
+      await finalizeContest(prisma, contest.id, now);
+      console.log(`Seeded a finished Monthly Premiere for ${monthLabel(lastMonth)} with ${entries.length} entries.`);
+    }
+  }
+  // This month's Premiere: open, with a few entries already in.
+  if (!(await prisma.contest.findUnique({ where: { month: thisMonth } }))) {
+    const contest = await prisma.contest.create({ data: { id: `seed-contest-${thisMonth}`, month: thisMonth, theme: "A world with a job for you", description: "Not a place to visit: a place that needs you. Give the newcomer work to do on their first morning." } });
+    const entrants = onePerCreator(thisMonth, 3);
+    for (const p of entrants) await prisma.contestEntry.create({ data: { contestId: contest.id, promptId: p.id, creatorId: p.creatorId } });
+    console.log(`Seeded this month's Monthly Premiere (${monthLabel(thisMonth)}) with ${entrants.length} entries.`);
+  }
+
+  // Versus: each demo reader judges a spread of pairs. Better-liked worlds win more often, not always.
+  if ((await prisma.versusMatch.count({ where: { userId: { in: fans } } })) === 0) {
+    const all = await prisma.simPrompt.findMany({ where: { status: "LIVE", rating: { not: "MATURE" } }, select: { id: true, likeCount: true }, orderBy: { publishedAt: "asc" } });
+    const next = rng(20260);
+    let played = 0;
+    for (const userId of fans) {
+      const done = new Set<string>();
+      for (let tries = 0; done.size < 18 && tries < 200; tries++) {
+        const a = all[Math.floor(next() * all.length)]!, b = all[Math.floor(next() * all.length)]!;
+        if (a.id === b.id || done.has(pairKey(a.id, b.id))) continue;
+        done.add(pairKey(a.id, b.id));
+        const aWins = next() < (a.likeCount + 3) / (a.likeCount + b.likeCount + 6);
+        await recordMatch(prisma, { userId, winnerId: aWins ? a.id : b.id, loserId: aWins ? b.id : a.id });
+        played++;
+      }
+    }
+    console.log(`Seeded ${played} Versus judgements for the Most Wanted chart.`);
+  }
+}
+
+/** Rebuilds every Most Wanted rating from the judgements that are left. */
+async function replayVersus() {
+  await prisma.eloRating.deleteMany({});
+  const table = new Map<string, { rating: number; matches: number; wins: number }>();
+  const row = (id: string) => table.get(id) ?? table.set(id, { rating: ELO.start, matches: 0, wins: 0 }).get(id)!;
+  for (const m of await prisma.versusMatch.findMany({ orderBy: { createdAt: "asc" } })) {
+    const w = row(m.winnerId), l = row(m.loserId);
+    const r = eloUpdate(w.rating, l.rating);
+    w.rating = r.winner; l.rating = r.loser; w.matches++; l.matches++; w.wins++;
+  }
+  const live = new Set((await prisma.simPrompt.findMany({ where: { id: { in: [...table.keys()] } }, select: { id: true } })).map((p) => p.id));
+  await prisma.eloRating.createMany({ data: [...table].filter(([id]) => live.has(id)).map(([promptId, v]) => ({ promptId, ...v })) });
+}
+
 async function unseed() {
+  const contests = await prisma.contest.deleteMany({ where: { id: { startsWith: "seed-contest-" } } });
   // Remixes point at their originals, so they go first.
+  const removedIds = (await prisma.simPrompt.findMany({ where: { isSeed: true }, select: { id: true } })).map((p) => p.id);
   const remixes = await prisma.simPrompt.deleteMany({ where: { isSeed: true, parentId: { not: null } } });
   const originals = await prisma.simPrompt.deleteMany({ where: { isSeed: true } });
   const demo = await prisma.user.findMany({ where: { email: { endsWith: `@${SEED_DOMAIN}` } }, select: { id: true, email: true, _count: { select: { simPrompts: true } } } });
@@ -316,11 +397,14 @@ async function unseed() {
   const gone = demo.filter((u) => u._count.simPrompts === 0).map((u) => u.id);
   await prisma.notification.deleteMany({ where: { OR: [{ userId: { in: gone } }, { actorId: { in: gone } }] } });
   await prisma.user.deleteMany({ where: { id: { in: gone } } });
+  // Judgements made by demo readers went with their accounts, as did any about example prompts.
+  await prisma.versusMatch.deleteMany({ where: { OR: [{ winnerId: { in: removedIds } }, { loserId: { in: removedIds } }] } });
+  await replayVersus();
   // Demo likes and comments on real prompts went with the accounts; put the counters right.
   for (const p of await prisma.simPrompt.findMany({ select: { id: true, _count: { select: { likes: true, comments: true } } } })) {
     await prisma.simPrompt.update({ where: { id: p.id }, data: { likeCount: p._count.likes, commentCount: p._count.comments } });
   }
-  console.log(`Removed ${remixes.count + originals.count} example prompts and ${gone.length} demo accounts. The official @${OFFICIAL_USERNAME} account and its prompts were kept.`);
+  console.log(`Removed ${remixes.count + originals.count} example prompts, ${contests.count} example Premieres and ${gone.length} demo accounts. The official @${OFFICIAL_USERNAME} account and its prompts were kept.`);
   for (const u of kept) console.warn(`Kept ${u.email}: it has published prompts that are not seed data.`);
 }
 

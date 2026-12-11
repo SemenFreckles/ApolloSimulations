@@ -78,6 +78,10 @@ interface PublishInput extends PromptFields {
   isSeed?: boolean;
   featured?: boolean;
   publishedAt?: Date;
+  /** HELD: published but waiting for a moderator before anyone else can see it. */
+  status?: "LIVE" | "HELD";
+  /** Went live without the automatic check; listed for moderators to look at. */
+  flagged?: boolean;
 }
 
 /** Creates the permanent record. The only INSERT into SimPrompt anywhere. */
@@ -98,30 +102,45 @@ export async function publishPrompt(db: PrismaClient | Prisma.TransactionClient,
     data: {
       ...fields, creatorId: input.creatorId, parentId, coverKey: input.coverKey ?? null,
       contentHash: promptHash({ ...fields, creatorId: input.creatorId, parentId }),
-      isSeed: input.isSeed ?? false, featured: input.featured ?? false,
+      isSeed: input.isSeed ?? false, featured: input.featured ?? false, status: input.status ?? "LIVE", flagged: input.flagged ?? false,
       ...(input.publishedAt ? { publishedAt: input.publishedAt } : {}),
     },
   });
-  if (parentId) await db.simPrompt.update({ where: { id: parentId }, data: { remixCount: { increment: 1 } } });
+  if (parentId && prompt.status === "LIVE") await db.simPrompt.update({ where: { id: parentId }, data: { remixCount: { increment: 1 } } });
   return prompt;
 }
 
-/** Turns a draft into a published prompt, tells followers, and discards the draft. */
-export async function publishDraft(db: PrismaClient, draftId: string, ownerId: string): Promise<SimPrompt> {
+/** Tells followers, and the creator of the original if this is a remix, that a prompt is now public. */
+export async function announcePrompt(db: PrismaClient, prompt: Pick<SimPrompt, "id" | "creatorId" | "parentId">): Promise<void> {
+  const followers = await db.follow.findMany({ where: { followingId: prompt.creatorId }, select: { followerId: true } });
+  const notes: Prisma.NotificationCreateManyInput[] = followers.map((f) => ({ userId: f.followerId, type: "NEW_PROMPT", actorId: prompt.creatorId, promptId: prompt.id }));
+  if (prompt.parentId) {
+    const parent = await db.simPrompt.findUnique({ where: { id: prompt.parentId }, select: { creatorId: true } });
+    if (parent && parent.creatorId !== prompt.creatorId) notes.push({ userId: parent.creatorId, type: "PROMPT_REMIXED", actorId: prompt.creatorId, promptId: prompt.id });
+  }
+  if (notes.length) await db.notification.createMany({ data: notes });
+}
+
+/** A moderator lets a held prompt go public. Its content is exactly what was submitted. */
+export async function approveHeldPrompt(db: PrismaClient, promptId: string): Promise<SimPrompt | null> {
+  const done = await db.simPrompt.updateMany({ where: { id: promptId, status: "HELD" }, data: { status: "LIVE", flagged: false } });
+  if (done.count !== 1) return null;
+  await countAsRemix(db, promptId, 1);
+  const prompt = await db.simPrompt.findUniqueOrThrow({ where: { id: promptId } });
+  await announcePrompt(db, prompt);
+  return prompt;
+}
+
+/** Turns a draft into a published prompt, tells followers (unless it is held), and discards the draft. */
+export async function publishDraft(db: PrismaClient, draftId: string, ownerId: string, opts: { status?: "LIVE" | "HELD"; flagged?: boolean } = {}): Promise<SimPrompt> {
   const prompt = await db.$transaction(async (tx) => {
     const draft = await tx.simPromptDraft.findUnique({ where: { id: draftId } });
     if (!draft || draft.ownerId !== ownerId) throw new PublishError("That draft no longer exists.");
-    const created = await publishPrompt(tx, { ...draft, creatorId: ownerId, parentId: draft.remixOfId });
+    const created = await publishPrompt(tx, { ...draft, creatorId: ownerId, parentId: draft.remixOfId, ...opts });
     await tx.simPromptDraft.delete({ where: { id: draftId } });
     return created;
   });
-  const followers = await db.follow.findMany({ where: { followingId: ownerId }, select: { followerId: true } });
-  const notes: Prisma.NotificationCreateManyInput[] = followers.map((f) => ({ userId: f.followerId, type: "NEW_PROMPT", actorId: ownerId, promptId: prompt.id }));
-  if (prompt.parentId) {
-    const parent = await db.simPrompt.findUnique({ where: { id: prompt.parentId }, select: { creatorId: true } });
-    if (parent && parent.creatorId !== ownerId) notes.push({ userId: parent.creatorId, type: "PROMPT_REMIXED", actorId: ownerId, promptId: prompt.id });
-  }
-  if (notes.length) await db.notification.createMany({ data: notes });
+  if (prompt.status === "LIVE") await announcePrompt(db, prompt);
   return prompt;
 }
 

@@ -1,15 +1,19 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LIMITS, SIM_LIMITS, SIM_SECTIONS, SIM_TEMPLATES, composeSections, emptySections, leftoverNotes, readSections, type Sections } from "@apollo/config";
 import {
-  Prisma, PublishError, normalizeFields, pinComment, prisma, publishDraft, publishProblem, removePromptForPolicy, restorePrompt,
-  setCommentsEnabled, softDeletePrompt,
+  PremiereError, Prisma, PublishError, VersusError, approveHeldPrompt, castVote, checkLikePattern, checkVotePattern, enterContest, logAction,
+  normalizeFields, pinComment, prisma, publishDraft, publishProblem, raiseFlag, recordMatch, removePromptForPolicy, restorePrompt,
+  setCommentsEnabled, softDeletePrompt, withdrawEntry, contestPhase, contestWindow,
 } from "@apollo/db";
-import { rateLimit, rateRefund } from "@apollo/infra";
+import { rateLimit, rateRefund, redis } from "@apollo/infra";
+import { worldsNow } from "@/lib/clock";
+import { BLOCK_CATEGORIES, checkPrompt } from "@/lib/moderate";
+import { versusKey } from "@/lib/versus";
 import { expandPassage } from "@/lib/expand";
 import type { FormState } from "@/app/actions";
 import { storeImage } from "@/lib/images";
@@ -128,15 +132,32 @@ export async function publishDraftAction(draftId: string, _prev: FormState, form
   const notes = leftoverNotes(draft.body);
   if (notes.length) return { error: `There ${notes.length === 1 ? "is still a bracketed note" : `are still ${notes.length} bracketed notes`} from the template, starting with ${notes[0]!.slice(0, 80)}. Replace or remove ${notes.length === 1 ? "it" : "them"} before publishing.` };
   if (!(await rateLimit(`publish:${viewer.id}`, SIM_LIMITS.publishesPerDay, 86400))) return { error: "You have published a lot today. Try again tomorrow." };
+
+  // The automatic check: fixed rules, then the classifier.
+  const fields = normalizeFields(draft);
+  const verdict = await checkPrompt(fields);
+  if (verdict.outcome === "block") {
+    await logAction(prisma, { action: "publish_blocked", targetType: "DRAFT", targetId: draftId, reason: verdict.category, data: { userId: viewer.id, title: fields.title, by: verdict.by, explanation: verdict.explanation } });
+    return { error: `This prompt can't be published. ${BLOCK_CATEGORIES[verdict.category]}${verdict.by === "classifier" && verdict.explanation ? ` (${verdict.explanation})` : ""} Your draft is still here: revise it and try again.` };
+  }
+  if (verdict.outcome === "rating") {
+    const label = verdict.needed === "MATURE" ? "Mature" : "Teen";
+    return { error: `This prompt needs a content rating of ${label} or higher. ${verdict.explanation} Go back, change the rating to ${label} (or revise the prompt), and publish again.` };
+  }
+  // No verdict: a moderator decides. Locally, without credentials, it goes live with a flag so development isn't blocked.
+  const hold = verdict.outcome === "unchecked" && (verdict.why === "declined" || process.env.NODE_ENV === "production");
+  const flagged = verdict.outcome === "unchecked" && !hold;
+
   let id: string;
   try {
-    id = (await publishDraft(prisma, draftId, viewer.id)).id;
+    id = (await publishDraft(prisma, draftId, viewer.id, { status: hold ? "HELD" : "LIVE", flagged })).id;
   } catch (e) {
     if (e instanceof PublishError) return { error: e.message };
     throw e;
   }
+  if (verdict.outcome === "unchecked") await logAction(prisma, { action: hold ? "publish_held" : "publish_unchecked", targetType: "PROMPT", targetId: id, reason: verdict.why });
   revalidatePath("/worlds", "layout");
-  redirect(`${promptPath(id)}?published=1`);
+  redirect(`${promptPath(id)}?${hold ? "held" : "published"}=1`);
 }
 
 // ── After publishing: the only things a creator can still do ───
@@ -167,7 +188,10 @@ export async function togglePromptLike(promptId: string): Promise<{ liked?: bool
   const viewer = await getViewer();
   if (!viewer) return { error: "Sign in to like this." };
   if (!verified(viewer)) return { error: UNVERIFIED };
-  if (!(await rateLimit(`plike:${viewer.id}`, SIM_LIMITS.likesPerMinute, 60))) return { error: "Slow down a little." };
+  if (!(await rateLimit(`plike:${viewer.id}`, SIM_LIMITS.likesPerMinute, 60))) {
+    await raiseFlag(prisma, { kind: "rapid_likes", targetType: "PROFILE", targetId: viewer.id, summary: `@${viewer.profile.username} hit the limit of ${SIM_LIMITS.likesPerMinute} likes in a minute.` });
+    return { error: "Slow down a little." };
+  }
   const prompt = await prisma.simPrompt.findUnique({ where: { id: promptId }, select: { creatorId: true, status: true } });
   if (!prompt || prompt.status !== "LIVE") return { error: "This prompt is no longer available." };
   const where = { userId_promptId: { userId: viewer.id, promptId } };
@@ -181,6 +205,7 @@ export async function togglePromptLike(promptId: string): Promise<{ liked?: bool
       prisma.simPrompt.update({ where: { id: promptId }, data: { likeCount: { increment: 1 } } }),
     ]);
     liked = true;
+    await checkLikePattern(prisma, promptId);
     if (LIKE_MILESTONES.includes(updated.likeCount) && prompt.creatorId !== viewer.id) {
       const already = await prisma.notification.findFirst({ where: { userId: prompt.creatorId, promptId, type: "PROMPT_LIKE_MILESTONE", data: { equals: { count: updated.likeCount } } } });
       if (!already) await prisma.notification.create({ data: { userId: prompt.creatorId, type: "PROMPT_LIKE_MILESTONE", promptId, data: { count: updated.likeCount } } });
@@ -274,6 +299,7 @@ export async function deletePromptComment(commentId: string) {
   const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId }, include: { _count: { select: { replies: true } } } });
   if (!comment) return;
   if (comment.authorId !== viewer.id && viewer.role !== "ADMIN") return;
+  if (comment.authorId !== viewer.id) await logAction(prisma, { actorId: viewer.id, action: "comment_deleted", targetType: "PROMPT_COMMENT", targetId: commentId, data: { body: comment.body, authorId: comment.authorId } });
   await prisma.$transaction([
     prisma.simPromptComment.delete({ where: { id: commentId } }),
     prisma.simPrompt.update({ where: { id: comment.promptId }, data: { commentCount: { decrement: 1 + comment._count.replies } } }),
@@ -288,6 +314,7 @@ export async function hidePromptComment(commentId: string, hidden: boolean) {
   const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId }, include: { prompt: { select: { creatorId: true } } } });
   if (!comment || (comment.prompt.creatorId !== viewer.id && viewer.role !== "ADMIN")) return;
   await prisma.simPromptComment.update({ where: { id: commentId }, data: { hidden } });
+  if (comment.prompt.creatorId !== viewer.id) await logAction(prisma, { actorId: viewer.id, action: hidden ? "comment_hidden" : "comment_unhidden", targetType: "PROMPT_COMMENT", targetId: commentId });
   if (hidden) await prisma.simPrompt.updateMany({ where: { id: comment.promptId, pinnedCommentId: commentId }, data: { pinnedCommentId: null } });
   revalidatePath(promptPath(comment.promptId));
 }
@@ -309,26 +336,146 @@ export async function togglePromptCommentLike(commentId: string): Promise<{ like
   return { liked: !had };
 }
 
-// ── Moderators: remove or restore, never alter ──────────────────
+// ── Moderators: remove or restore, never alter. Everything is written to the audit log. ──
 
 export async function adminRemovePrompt(promptId: string, form: FormData) {
-  await requireAdmin();
-  const removed = await removePromptForPolicy(prisma, promptId, String(form.get("reason") ?? "").trim() || "Removed by a moderator");
-  if (removed) await prisma.notification.create({ data: { userId: removed.creatorId, type: "PROMPT_REMOVED", promptId } });
-  revalidatePath("/worlds", "layout");
+  const admin = await requireAdmin();
+  const reason = String(form.get("reason") ?? "").trim() || "Removed by a moderator";
+  const removed = await removePromptForPolicy(prisma, promptId, reason);
+  if (removed) {
+    await prisma.notification.create({ data: { userId: removed.creatorId, type: "PROMPT_REMOVED", promptId } });
+    await logAction(prisma, { actorId: admin.id, action: "prompt_removed", targetType: "PROMPT", targetId: promptId, reason });
+  }
+  revalidatePath("/", "layout");
 }
 
 export async function adminRestorePrompt(promptId: string) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   await restorePrompt(prisma, promptId);
-  revalidatePath("/worlds", "layout");
+  await logAction(prisma, { actorId: admin.id, action: "prompt_restored", targetType: "PROMPT", targetId: promptId });
+  revalidatePath("/", "layout");
+}
+
+/** Lets a held prompt go public, exactly as it was submitted. */
+export async function adminApprovePrompt(promptId: string) {
+  const admin = await requireAdmin();
+  const prompt = await approveHeldPrompt(prisma, promptId);
+  if (prompt) {
+    await prisma.notification.create({ data: { userId: prompt.creatorId, type: "PROMPT_APPROVED", promptId } });
+    await logAction(prisma, { actorId: admin.id, action: "prompt_approved", targetType: "PROMPT", targetId: promptId });
+  }
+  revalidatePath("/", "layout");
+}
+
+/** A moderator has read a prompt that went live without the automatic check, and it is fine. */
+export async function adminMarkReviewed(promptId: string) {
+  const admin = await requireAdmin();
+  await prisma.simPrompt.updateMany({ where: { id: promptId }, data: { flagged: false } });
+  await logAction(prisma, { actorId: admin.id, action: "prompt_reviewed", targetType: "PROMPT", targetId: promptId });
+  revalidatePath("/admin/worlds");
+}
+
+export async function adminResolveFlag(flagId: string, status: "RESOLVED" | "DISMISSED") {
+  const admin = await requireAdmin();
+  const flag = await prisma.moderationFlag.update({ where: { id: flagId }, data: { status } });
+  await logAction(prisma, { actorId: admin.id, action: status === "RESOLVED" ? "flag_resolved" : "flag_dismissed", targetType: flag.targetType, targetId: flag.targetId, reason: flag.kind });
+  revalidatePath("/admin/worlds");
 }
 
 /** Puts a prompt in, or takes it out of, the hero carousel on the Worlds home. */
 export async function adminSetFeatured(promptId: string, featured: boolean) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   await prisma.simPrompt.updateMany({ where: { id: promptId, status: "LIVE" }, data: { featured } });
+  await logAction(prisma, { actorId: admin.id, action: featured ? "prompt_featured" : "prompt_unfeatured", targetType: "PROMPT", targetId: promptId });
   revalidatePath("/worlds", "layout");
+}
+
+/** Sets the theme of a Monthly Premiere. The theme is fixed once anyone has entered. */
+export async function adminSaveContest(_prev: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const month = String(form.get("month") ?? "");
+  const theme = String(form.get("theme") ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const description = String(form.get("description") ?? "").trim().slice(0, 600);
+  if (!theme) return { error: "Give the Premiere a theme." };
+  try { contestWindow(month); } catch { return { error: "Choose a month." }; }
+  if (contestPhase(month, worldsNow()) === "closed" || contestPhase(month, worldsNow()) === "voting") return { error: "That month's entries have already closed." };
+  const existing = await prisma.contest.findUnique({ where: { month }, include: { _count: { select: { entries: true } } } });
+  if (existing && existing._count.entries > 0) return { error: "People have already entered this Premiere, so its theme can no longer change." };
+  const contest = await prisma.contest.upsert({ where: { month }, create: { month, theme, description }, update: { theme, description } });
+  await logAction(prisma, { actorId: admin.id, action: existing ? "premiere_theme_changed" : "premiere_created", targetType: "CONTEST", targetId: contest.id, reason: `${month}: ${theme}` });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+// ── Monthly Premiere ────────────────────────────────────────────
+
+async function deviceKey(): Promise<string> {
+  const jar = await cookies();
+  let device = jar.get("apollo_device")?.value;
+  if (!device || !/^[0-9a-f]{32}$/.test(device)) {
+    device = randomBytes(16).toString("hex");
+    jar.set("apollo_device", device, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
+  }
+  return createHash("sha256").update(device).digest("hex").slice(0, 24);
+}
+
+export async function enterPremiere(contestId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const viewer = await requireViewer();
+  if (!verified(viewer)) return { error: UNVERIFIED };
+  try {
+    await enterContest(prisma, { contestId, userId: viewer.id, promptId: String(form.get("promptId") ?? ""), now: worldsNow() });
+  } catch (e) {
+    if (e instanceof PremiereError) return { error: e.message };
+    throw e;
+  }
+  revalidatePath("/worlds/premiere");
+  return { ok: true };
+}
+
+export async function withdrawPremiereEntry(contestId: string) {
+  const viewer = await requireViewer();
+  await withdrawEntry(prisma, { contestId, userId: viewer.id, now: worldsNow() }).catch((e) => { if (!(e instanceof PremiereError)) throw e; });
+  revalidatePath("/worlds/premiere");
+}
+
+export async function votePremiere(contestId: string, entryId: string): Promise<{ ok?: true; error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Sign in to vote." };
+  if (!verified(viewer)) return { error: UNVERIFIED };
+  if (!(await rateLimit(`pvote:${viewer.id}`, 20, 3600))) return { error: "You have changed your vote a lot. Try again later." };
+  try {
+    await castVote(prisma, { contestId, userId: viewer.id, entryId, deviceKey: await deviceKey(), now: worldsNow() });
+  } catch (e) {
+    if (e instanceof PremiereError) return { error: e.message };
+    throw e;
+  }
+  await checkVotePattern(prisma, entryId);
+  revalidatePath("/worlds/premiere");
+  return { ok: true };
+}
+
+// ── Versus ──────────────────────────────────────────────────────
+
+export async function judgeVersus(winnerId: string): Promise<{ ok?: true; error?: string }> {
+  const viewer = await requireViewer();
+  if (!verified(viewer)) return { error: UNVERIFIED };
+  if (!(await rateLimit(`versus:${viewer.id}`, 120, 3600))) return { error: "That's a lot of matches. Come back in a while." };
+  const pair = (await redis().get(versusKey(viewer.id)))?.split(":");
+  if (pair?.length !== 2 || !pair.includes(winnerId)) return { error: "That match has moved on. Here is a new one." };
+  try {
+    await recordMatch(prisma, { userId: viewer.id, winnerId, loserId: pair.find((id) => id !== winnerId)! });
+  } catch (e) {
+    if (!(e instanceof VersusError)) throw e;
+  }
+  await redis().del(versusKey(viewer.id));
+  revalidatePath("/worlds/versus");
+  return { ok: true };
+}
+
+export async function skipVersus() {
+  const viewer = await requireViewer();
+  if (await rateLimit(`versusskip:${viewer.id}`, 30, 3600)) await redis().del(versusKey(viewer.id));
+  revalidatePath("/worlds/versus");
 }
 
 /** An admin switches the hidden Rome prototype on or off for their own account only. */

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@apollo/db";
+import { monthLabel, prisma } from "@apollo/db";
 import { toggleFollow } from "@/app/actions";
-import { adminRemovePrompt, adminRestorePrompt, adminSetFeatured, deletePrompt, remixPrompt, setPromptComments } from "@/app/worlds/actions";
+import { adminApprovePrompt, adminMarkReviewed, adminRemovePrompt, adminRestorePrompt, adminSetFeatured, deletePrompt, remixPrompt, setPromptComments } from "@/app/worlds/actions";
 import { AgeGate } from "@/components/AgeGate";
 import { Avatar } from "@/components/Avatar";
 import { OriginalBadge } from "@/components/OriginalBadge";
@@ -18,7 +18,7 @@ import { compact, timeAgo } from "@/lib/format";
 import { getViewer } from "@/lib/session";
 import { listPrompts, matureOk } from "@/lib/worlds";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ sort?: string; published?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ sort?: string; published?: string; held?: string }> };
 
 const load = (id: string) =>
   prisma.simPrompt.findUnique({
@@ -44,7 +44,7 @@ export default async function PromptPage({ params, searchParams }: Props) {
   const isAdmin = viewer?.role === "ADMIN";
   // A deleted prompt is gone for everyone. A removed one is still visible to its creator and to moderators.
   if (p.status === "DELETED") notFound();
-  if (p.status === "REMOVED" && !isCreator && !isAdmin) notFound();
+  if ((p.status === "REMOVED" || p.status === "HELD") && !isCreator && !isAdmin) notFound();
   if (p.creator.status !== "ACTIVE" && !isAdmin) notFound();
 
   const creator = p.creator.profile;
@@ -97,6 +97,19 @@ export default async function PromptPage({ params, searchParams }: Props) {
     <div className="mx-auto max-w-3xl">
       {live && <ViewBeacon promptId={id} />}
       {query.published && isCreator && <p className="card mb-6 border-ok/40 p-4 text-sm text-ok">Published. This prompt is now permanent and public.</p>}
+      {p.status === "HELD" && (
+        <div className="card mb-6 border-sun/40 p-4 text-sm">
+          <p className="font-medium text-sun">Waiting for review. Only you and moderators can see this page.</p>
+          <p className="mt-1 text-dim">{isCreator ? "Our automatic check could not clear this prompt, so a moderator will read it before it goes public. Nothing about it can change in the meantime. You will get a notification when it is approved." : (p.statusReason || "The automatic check could not clear this prompt.")}</p>
+        </div>
+      )}
+      {isAdmin && live && p.flagged && <p className="card mb-6 border-sun/40 p-4 text-sm text-sun">Published without the automatic check. Read it, then mark it reviewed or remove it.</p>}
+      {p.premiereWon && (
+        <Link href={`/worlds/premiere?month=${p.premiereWon}`} className="card mb-6 flex items-center gap-3 border-sun/50 bg-sun/10 p-4 text-sm transition hover:border-sun">
+          <span className="text-2xl text-sun" aria-hidden>★</span>
+          <span><span className="block font-semibold text-sun">Premiere Winner</span><span className="text-dim">Won the Monthly Premiere for {monthLabel(p.premiereWon)}</span></span>
+        </Link>
+      )}
       {p.status === "REMOVED" && (
         <div className="card mb-6 border-danger/40 p-4 text-sm">
           <p className="font-medium text-danger">Removed by a moderator. Only you and moderators can see this page.</p>
@@ -157,12 +170,14 @@ export default async function PromptPage({ params, searchParams }: Props) {
               </>
             )}
             {isAdmin && live && <form action={adminSetFeatured.bind(null, id, !p.featured)}><SubmitButton className="btn btn-sm">{p.featured ? "Remove from featured" : "Feature on Worlds home"}</SubmitButton></form>}
-            {isAdmin && live && (
+            {isAdmin && (live || p.status === "HELD") && (
               <form action={adminRemovePrompt.bind(null, id)} className="flex flex-wrap items-center gap-2">
                 <input name="reason" required maxLength={300} placeholder="Reason for removal" aria-label="Reason for removal" className="input h-8 w-56 py-0 text-xs" />
                 <SubmitButton className="btn btn-danger btn-sm">Remove for policy</SubmitButton>
               </form>
             )}
+            {isAdmin && p.status === "HELD" && <form action={adminApprovePrompt.bind(null, id)}><SubmitButton className="btn btn-primary btn-sm" pendingText="Approving...">Approve and publish</SubmitButton></form>}
+            {isAdmin && live && p.flagged && <form action={adminMarkReviewed.bind(null, id)}><SubmitButton className="btn btn-sm">Mark reviewed</SubmitButton></form>}
             {isAdmin && p.status === "REMOVED" && <form action={adminRestorePrompt.bind(null, id)}><SubmitButton className="btn btn-sm">Restore</SubmitButton></form>}
           </div>
           {isAdmin && <p className="mt-3 text-xs text-dim">Moderators can hide a prompt or bring it back. Nobody can change what it says.</p>}

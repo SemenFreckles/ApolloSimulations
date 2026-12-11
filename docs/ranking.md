@@ -56,13 +56,55 @@ rows on the Worlds home are per-genre Trending.
 
 ## Home rows that are not charts
 
-- **Featured** is editorial: admins set `featured` on a prompt (from M4 the monthly Premiere
-  winner takes a slot automatically).
+- **Featured** is editorial: admins set `featured` on a prompt. The winner of last month's
+  Premiere always leads the carousel for the current month (`heroWinner`), without touching
+  `featured`.
 - **New** is `publishedAt` descending.
 - **From creators you follow** is `publishedAt` descending over followed accounts.
 
-## Still to come (M4)
+## Most Wanted (Versus)
 
-- **Most Wanted**: Elo from Versus head-to-heads (start 1500, K = 24, listed after 10 matches).
-- **Monthly Premiere** voting and results.
-- Detection of suspicious like and vote patterns feeding the moderation queue.
+Code: `packages/db/src/versus.ts`. Versus shows a signed-in, email-verified account two
+prompts and asks which world they would rather live in.
+
+- **Rating:** Elo. Every prompt starts at 1500. After a match,
+  `expected = 1 / (1 + 10^((loser - winner) / 400))` and both ratings move by
+  `24 × (1 - expected)`: up for the winner, down for the loser.
+- **Listing:** a prompt appears on Most Wanted after 10 matches, ordered by rating, then by
+  matches played, then by earlier publication.
+- **Dealing pairs:** `pickPair` chooses the pair; the server remembers it (Redis, one hour)
+  and accepts a judgement only for that pair, so nobody can pick their own match-ups. Prompts
+  with fewer matches are preferred so new ones get rated. An account is never shown its own
+  prompts, a Mature prompt it may not see, or a pair it has already judged
+  (`VersusMatch` is unique on account + pair).
+- **Limits:** 120 judgements and 30 skips an hour per account.
+
+## Monthly Premiere
+
+Code: `packages/db/src/premiere.ts`. One `Contest` per UTC calendar month, with a theme set by
+an admin at `/admin/worlds`.
+
+| Phase | When | What is allowed |
+|---|---|---|
+| Entries | 1st of the month until 7 days before it ends | Enter one live prompt of your own, published that month. Swap or withdraw it. |
+| Voting | the final 7 days | One vote per account, movable. Not for your own entry. Counts are hidden and entries are shown in a different order to each viewer. |
+| Results | once the month is over | Worked out on the first page view after the month ends (`finalizeDue`). |
+
+Results: votes from accounts that are still active are counted for entries that are still
+live. Most votes wins; ties go to the earlier `publishedAt`. An entry needs at least one vote
+to win. The winner gets `premiereWon = "YYYY-MM"` (set once, never cleared), a place in the
+Hall of Fame, and the hero slot on the Worlds home for the following month. Every entrant gets
+a notification with their place.
+
+## Anti-gaming
+
+- Liking, commenting, publishing, voting and Versus all need a verified email.
+- One like per account per prompt, one vote per account per Premiere, one judgement per
+  account per pair, and creators cannot vote for or judge their own prompts.
+- Rate limits: 60 likes a minute, 20 vote changes an hour, 120 Versus judgements an hour,
+  10 publishes a day.
+- Suspicious patterns raise a `ModerationFlag` for the admin queue and change nothing by
+  themselves (`packages/db/src/moderation.ts`): 5 or more likes on one prompt within an hour
+  from accounts under a day old; 3 or more Premiere votes for one entry from accounts under a
+  day old; 3 or more accounts voting for one entry from the same device; an account hitting
+  the like rate limit.

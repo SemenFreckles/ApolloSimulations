@@ -182,14 +182,22 @@ and a content hash, prompt pages, likes, threaded comments, views, creator profi
 prototype hidden behind `FEATURE_ROME_SIM`; then the Worlds home with featured carousel and
 rows, search with filters, charts ([docs/ranking.md](docs/ranking.md)), follows, notifications
 and remix. Milestone 3 adds the guided builder, starter templates and "Help me expand this".
+Milestone 4 adds the Monthly Premiere with its Hall of Fame, Versus and the Most Wanted chart,
+anti-gaming checks, the automatic pre-publish check, and the moderation queue with an audit
+log at `/admin/worlds`.
 
-"Help me expand this" calls the Claude API. To use it locally, sign in once with
-`ant auth login`, or set `ANTHROPIC_API_KEY` in `.env`, then restart `npm run dev`. Without
-credentials the button says it is unavailable and everything else works.
+"Help me expand this" and the pre-publish check call the Claude API. To use them locally, sign
+in once with `ant auth login`, or set `ANTHROPIC_API_KEY` in `.env`, then restart
+`npm run dev`. Without credentials the expand button says it is unavailable, and prompts
+publish with a "published without the automatic check" flag in the moderation queue (in
+production they are held for a moderator instead). Everything else works.
+
+To see a Premiere's voting week or results early: `WORLDS_TIME_TRAVEL_DAYS=15 npm run dev`
+(development only; reseed afterwards).
 
 ```bash
 npm run db:deploy          # applies the SimPrompt tables and the immutability trigger
-npm run db:seed:worlds     # official Rome prompt + 20 examples from demo accounts
+npm run db:seed:worlds     # official Rome prompt, 20 examples, example Premieres and Versus matches
 npm run dev                # http://localhost:3000/worlds
 npm test                   # includes the immutability tests (they need the database running)
 npm run db:unseed:worlds   # removes the examples and demo accounts before launch

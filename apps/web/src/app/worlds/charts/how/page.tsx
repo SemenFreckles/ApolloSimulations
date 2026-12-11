@@ -33,6 +33,23 @@ export default function HowChartsWork() {
       <h2 className="mt-10 text-xl font-semibold">Most Discussed</h2>
       <p className="mt-3">Different people who commented in the last 7 days, with the same rules for who counts.</p>
 
+      <h2 className="mt-10 text-xl font-semibold">Most Wanted</h2>
+      <p className="mt-3">Built from <Link href="/worlds/versus" className="text-sun hover:underline">Versus</Link>, where you are shown two worlds and pick the one you would rather live in. Each pick is a match, scored the way chess ratings are.</p>
+      <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-dim">
+        <li>Every world starts at 1500. Winning moves it up and losing moves it down, by more when the result is a surprise (at most 24 points a match).</li>
+        <li>A world is listed once it has played 10 matches.</li>
+        <li>Pairs are dealt to you, not chosen by you. You never see your own worlds, and never the same pair twice.</li>
+      </ul>
+
+      <h2 className="mt-10 text-xl font-semibold">Monthly Premiere</h2>
+      <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-dim">
+        <li>One theme a month. You can enter one prompt, and it must be one you published that month.</li>
+        <li>Entries close seven days before the month ends. Voting runs for those last seven days. Months follow UTC.</li>
+        <li>One vote per account, which you can move until voting closes. You cannot vote for your own entry. Counts stay hidden until the results.</li>
+        <li>Most votes wins. A tie goes to the entry that was published first. Votes from banned accounts are not counted.</li>
+        <li>The winner keeps a permanent Premiere Winner mark, joins the Hall of Fame, and leads the Worlds home for the following month.</li>
+      </ul>
+
       <h2 className="mt-10 text-xl font-semibold">For every chart</h2>
       <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-dim">
         <li>Each chart can be narrowed to one genre.</li>

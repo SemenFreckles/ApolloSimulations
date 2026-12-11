@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient, type SimGenre } from "@prisma/client";
+import { ELO } from "./versus";
 
 /**
  * Charts for Prompt Premieres. Every formula here is documented in docs/ranking.md; change
@@ -10,6 +11,7 @@ export const CHARTS = [
   { id: "top-month", label: "Top This Month", blurb: "Most likes in the last 30 days." },
   { id: "top-all-time", label: "Top of All Time", blurb: "Most likes ever." },
   { id: "most-discussed", label: "Most Discussed", blurb: "Most different people commenting in the last 7 days." },
+  { id: "most-wanted", label: "Most Wanted", blurb: "The worlds people pick most often in head-to-head Versus matches." },
 ] as const;
 export type ChartId = (typeof CHARTS)[number]["id"];
 
@@ -27,6 +29,15 @@ export async function chart(db: PrismaClient, id: ChartId, opts: { mature: boole
   const take = Math.min(Math.max(opts.take ?? 50, 1), 100);
   const mature = opts.mature ? Prisma.empty : Prisma.sql`AND p."rating" <> 'MATURE'`;
   const genre = opts.genre ? Prisma.sql`AND p."genre" = ${opts.genre}::"SimGenre"` : Prisma.empty;
+  if (id === "most-wanted") {
+    // Elo rating from Versus, for prompts that have played enough matches to mean something.
+    const rows = await db.$queryRaw<{ id: string; score: number }[]>(Prisma.sql`
+      SELECT p."id" AS id, e."rating"::float8 AS score
+      FROM "EloRating" e JOIN "SimPrompt" p ON p."id" = e."promptId" JOIN "User" u ON u."id" = p."creatorId"
+      WHERE e."matches" >= ${ELO.minMatches} AND p."status" = 'LIVE' AND u."status" = 'ACTIVE' ${mature} ${genre}
+      ORDER BY e."rating" DESC, e."matches" DESC, p."publishedAt" ASC LIMIT ${take}`);
+    return rows.map((r) => ({ id: r.id, score: Number(r.score) }));
+  }
   const days = id === "top-week" || id === "most-discussed" ? 7 : id === "top-month" ? 30 : null;
   const since = days ? Prisma.sql`AND x."createdAt" > now() - (${days}::int * interval '1 day')` : Prisma.empty;
   // People other than the creator who have a visible comment on the prompt.

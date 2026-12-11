@@ -14,7 +14,7 @@ export function visibleWhere(mature: boolean): Prisma.SimPromptWhereInput {
 
 export const promptCard = {
   id: true, title: true, logline: true, genre: true, era: true, place: true, rating: true, mode: true, coverKey: true,
-  publishedAt: true, likeCount: true, commentCount: true, viewCount: true, remixCount: true, parentId: true,
+  publishedAt: true, likeCount: true, commentCount: true, viewCount: true, remixCount: true, parentId: true, premiereWon: true,
   creator: { select: { profile: { select: { username: true, displayName: true, avatarKey: true } } } },
 } satisfies Prisma.SimPromptSelect;
 

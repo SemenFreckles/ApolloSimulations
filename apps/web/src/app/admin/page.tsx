@@ -36,11 +36,15 @@ export default async function AdminPage() {
     prisma.game.findMany({ where: { flaggedForReview: true, status: "LIVE" }, orderBy: { createdAt: "asc" }, take: 50, include: { owner: { select: { profile: { select: { username: true } }, createdAt: true } } } }),
     prisma.user.findMany({ where: { status: "BANNED" }, include: { profile: true }, take: 50 }),
   ]);
+  const worldsWaiting = (await prisma.simPrompt.count({ where: { OR: [{ status: "HELD" }, { status: "LIVE", flagged: true }] } })) + (await prisma.moderationFlag.count({ where: { status: "OPEN" } }));
   const targets = await Promise.all(reports.map((r) => describeTarget(r.targetType, r.targetId)));
 
   return (
     <div className="mx-auto max-w-4xl space-y-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Moderation</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Moderation</h1>
+        <Link href="/admin/worlds" className="btn">Worlds queue and audit log{worldsWaiting > 0 ? ` (${worldsWaiting})` : ""}</Link>
+      </div>
 
       <section className="card flex flex-wrap items-center gap-4 p-5">
         <div className="min-w-0 flex-1">
