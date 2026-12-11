@@ -118,5 +118,10 @@
   "wine": "One as the cup for the ordinary, two for Falernian, or what the man who sold it to me calls Falernian.",
   "gossip": "Buy something first. News is not free and neither is my fire.",
   "default": "I sell food and I hear things. One of those costs an as."
- }
+ },
+ "sells": [
+  "wine",
+  "stew"
+ ],
+ "hires": "water"
 }

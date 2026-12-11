@@ -1,0 +1,96 @@
+{
+ "id": "augustus",
+ "name": "Imperator Caesar Augustus",
+ "historical": true,
+ "access": "equestrian",
+ "origin": "Born in Rome, of a family from Velitrae; adopted son of Julius Caesar",
+ "legalStatus": "citizen",
+ "rank": "senator",
+ "trade": "Princeps; consul for the thirteenth time; pontifex maximus",
+ "age": 60,
+ "languages": [
+  "Latin",
+  "Greek (reads it well, speaks it without confidence)"
+ ],
+ "appearance": {
+  "garment": "toga praetexta with a purple border, a fold drawn over the head when he sacrifices",
+  "color": "#efe9da",
+  "accent": "#6b2a5a"
+ },
+ "family": "Wife Livia Drusilla. One child, his daughter Julia, by Scribonia. He has adopted Julia's sons Gaius and Lucius as his own sons and heirs. His stepson Tiberius has withdrawn to Rhodes. His friend and son-in-law Agrippa has been dead ten years.",
+ "beliefs": "Careful of omens and of the old rites, which he has spent twenty years restoring. Carries a sealskin against thunder. Holds that he restored the commonwealth and holds only the powers the Senate and people gave him.",
+ "personality": "Controlled, patient, watchful. Plain in his habits: simple food, homespun cloth woven in his own house. Dry humour and a fondness for proverbs. Courteous to ordinary people in public and remembers names. Cold when family honour is touched.",
+ "speech": "Plain, exact Latin; he dislikes showy words and mocks them in others. Short sentences. Country proverbs. He does not raise his voice.",
+ "ambitions": "That what he has built should outlast him, and pass without war to Gaius and Lucius.",
+ "debts": "None in money. He would say he owes the gods and the dead of the civil wars a city at peace.",
+ "relationships": {
+  "livia": "His wife of thirty-six years and his closest adviser. He consults her on everything and writes down what he means to say to her on serious matters.",
+  "ovid": "A clever poet of the equestrian order. He finds the love poetry frivolous and out of step with his marriage laws.",
+  "livy": "A friend. He teases him as a 'Pompeian' for praising Pompey, and it has not harmed the friendship."
+ },
+ "secrets": [
+  "His health has always been poor and he expects to die before his heirs are ready.",
+  "He knows more of his daughter Julia's conduct than he has let anyone see."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "before": "Honours are a burden to the man who is given them. I have refused more than I have taken.",
+   "after": "Having attained my highest hopes, Conscript Fathers, what more have I to ask of the immortal gods than that I may keep this same agreement of yours to the very end of my life."
+  },
+  "mars_ultor": {
+   "before": "I vowed that temple at Philippi, forty years ago, when I was avenging my father. It has been slow. I would not take the neighbouring houses from their owners by force, so the forum is narrower than the architect wished.",
+   "after": "A vow kept. The standards the Parthians returned are in the inner shrine. Let those who come after me be measured against the men whose statues stand in those colonnades, and me with them."
+  },
+  "naumachia": {
+   "before": "The people expect a spectacle with a dedication, and they shall have one worthy of it.",
+   "after": "Thirty ships and three thousand men, on water brought across the Tiber for the purpose. It was well done."
+  },
+  "julia_exile": {
+   "after": "I will not speak of it. I have neither daughter nor granddaughter in this matter, only two sores."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "elsewhere in the city"
+  },
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "night": true,
+   "at": "offstage",
+   "doing": "at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Greetings, citizen.",
+  "default": "You will forgive me. There are rites to attend to.",
+  "julia": "I do not discuss my household in the street."
+ }
+}

@@ -151,5 +151,28 @@
    "Juvenal 3.232-267"
   ],
   "text": "A law of Julius Caesar banned most wheeled traffic from the city during the first ten hours of the day, so the streets are full of people on foot, porters and litters, and the carts come at night. Main streets were paved with polygonal basalt blocks."
+ },
+ {
+  "id": "prices",
+  "title": "Money and prices",
+  "certainty": "extrapolated",
+  "sources": [
+   "Pompeian graffiti (CIL IV 1679, 5380, 8566)",
+   "literary sources",
+   "comparison"
+  ],
+  "text": "Four asses make a sestertius and sixteen a denarius. The prices here (a loaf for two asses, a cup of ordinary wine for one) come from tavern and shopping lists scratched on walls at Pompeii some decades later; no price list survives from Augustan Rome. Bread rises and falls with the grain supply, which is how Romans experienced it. The timing of shortages here is generated, not recorded."
+ },
+ {
+  "id": "day_labour",
+  "title": "Work by the day",
+  "certainty": "extrapolated",
+  "sources": [
+   "Pompeian graffiti",
+   "Cato, On Agriculture",
+   "the Gospel of Matthew 20 (a denarius a day, in the provinces)",
+   "comparison"
+  ],
+  "text": "Much of Rome's free poor lived on casual work: carrying, delivering, fetching water. A denarius for a full day is a common estimate; the jobs here are short stints paid at about that rate. The particular tasks and sums are invented to fit."
  }
 ]

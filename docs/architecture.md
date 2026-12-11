@@ -67,8 +67,11 @@ the UI.
 
 ## 3. Server (`apps/worlds-server`)
 
-Colyseus 0.16, one process. `RomaMeaRoom` is a private room created per player (up to 8 seats
-for invited friends later). It owns a `World`, ticks it at 10 Hz and broadcasts a compact state
+Colyseus 0.16, one process, two kinds of room on one base class. `RomaRoom` (`base.ts`) is what
+every Rome has in common: the simulation, walking, talking to people, overhearing them, buying,
+working and the staged events. `RomaMeaRoom` (`room.ts`) is a private room created per player
+and adds time controls, saves and changing history. `RomaAeternaRoom` (`public.ts`) is the one
+shared city and adds characters, speech between players, and the safety tools (§8). Each owns a `World`, ticks it at 10 Hz and broadcasts a compact state
 message. Messages from clients are intents: `move`, `speak`, `approach`, `guide`, `time`, `settings`,
 `exit`. Each client is sent only the district it is standing in. The
 server checks every one against the simulation (an NPC must be within 6 m to be spoken to; a
@@ -146,6 +149,14 @@ a React Three Fiber canvas:
 | C→S | `settings` | `language?`, `intensity?` |
 | C→S | `exit` | — |
 
+Added in M4, both modes: C→S `buy {npcId, good}`, `eat {good}`, `takeJob {npcId}`, `quitJob`;
+S→C `notice {text}` for what has just happened to you, `announce {text, original}` for a
+herald's cry; and `state` now carries `me` (purse, inventory, hunger, work in hand, today's
+prices) and `scene` (the staged event in your district, with where its crowd stands). Shared
+city only: C→S `say {text}`, `emote {id}`, `give {to, coins?, good?}`, `block {id}`,
+`unblock {pid}`, `report {id, reason, exit?}`, `bubble {on}`; S→C `said {id, name, text}`; and
+`state.social` (who near you is gesturing, faded or newly arrived; your block list).
+
 ## 6. Swapping the renderer
 
 A photoreal or VR client needs to: open the WebSocket, send the intents above, and draw
@@ -198,3 +209,42 @@ All of this lives in `apps/worlds-server` (`room.ts`, `saves.ts`); the client on
 | C→S | `diverge` | `option` (a prepared change) or `text` |
 
 Join options added: `mode`, `date {year, month, day}`, `roleText`, `guide`, `resume`.
+
+## 8. Getting by, staged events and the shared city (M4)
+
+**Economy lives in the simulation core.** `PlayerState` has a purse (in asses), an inventory,
+hunger and the job in hand. Commands `buy`, `eat`, `takeJob`, `quitJob` and `give` are checked
+by `World.apply` like a move is: you must be within reach of the seller, they must sell it, you
+must have the coins. A job is a list of places to walk between; `World` advances it when a
+`move` brings the worker to the next one and pays at the end, once per game day per employer.
+Goods, jobs and who sells or hires are content (`packages/content/src/economy.ts`, and `sells` /
+`hires` on NPC profiles). Prices come from `priceOf(good, clock)`: bread follows a deterministic
+weekly grain factor, so every server and every restored save agrees on today's price. The NPC
+prompt is given the same facts (what they sell and for how much, the work they offer, whether
+this visitor is working for them), so what people say matches what the buttons do.
+
+**Staged events are content too** (`src/spine.ts`). A `Scene` ties a dated event to a district,
+hours, a crowd position and a herald's cries. An `Appearance` puts one person at one anchor for
+certain hours of that event and overrides their routine, which is how historical figures, whose
+routine is otherwise "offstage", come to be standing in the Forum. Both are looked up against
+the room's own timeline, so an event that a private world has cancelled is not staged. The
+crowd itself is drawn by the renderer from the scene's numbers; the simulation does not track it.
+
+**The shared city** is one `roma_aeterna` room that everyone joins. Nobody owns it and it has
+no time controls. Its clock is written to storage every thirty seconds; on start the server
+adds the real time that has passed, so the calendar has moved on while it was down. A
+character (`Character` in `public.ts`) is created once from validated choices
+(`packages/content/src/characters.ts`, shared with the client's form) and kept by the browser's
+secret key: purse, inventory, place in the city, block list, strikes. Other players only ever
+see a session id and, in reports and block lists, a separate public id, never the key. People
+of the city remember a character under `pub:<key>`, apart from any private Rome.
+
+**What one player can do to another is a short list by construction:** speak within twelve
+metres, gesture, and give coins or food. There is no command that takes, moves, binds or
+harms. Speech goes through `moderation.ts` (a word and contact-detail filter) and then
+`Minds.moderate` (the fast model, structured verdict, four-second limit, fail-open); refusals
+are counted on the character. `canSee` is the single place that decides whether one player
+exists for another: a block in either direction removes them from `state.players`, from
+speech delivery and from gifts. Reports store the recent speech heard near the reporter,
+including lines that were refused. Records go to PostgreSQL (`WorldsRecord`) or to files under
+`.worlds-data/public/` (`records.ts`).

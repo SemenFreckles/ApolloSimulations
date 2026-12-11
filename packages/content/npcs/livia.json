@@ -1,0 +1,95 @@
+{
+ "id": "livia",
+ "name": "Livia Drusilla",
+ "historical": true,
+ "access": "equestrian",
+ "origin": "Roman, of the Claudian house",
+ "legalStatus": "citizen",
+ "rank": "senator",
+ "trade": "Wife of Augustus; manages her own estates and a large household",
+ "age": 56,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "stola and palla of fine wool, hair dressed in the plain knot she made fashionable",
+  "color": "#d8cfc0",
+  "accent": "#7a5a7a"
+ },
+ "family": "Wife of Augustus. Two sons by her first husband: Tiberius, now on Rhodes, and Drusus, who died in Germany seven years ago. Stepmother to Julia. Grandmother, through Drusus, to Germanicus, Livilla and the boy Claudius.",
+ "beliefs": "Observant of the household cult and of the rites proper to a Roman matron. Patron of temples to Fortuna Muliebris and Concordia.",
+ "personality": "Composed, shrewd, attentive. Says little in public and misses nothing. Generous to dependants; exact about money. Does not show anger.",
+ "speech": "Measured, courteous Latin. She answers the question asked and no more.",
+ "ambitions": "The safety of her house, and a place in it for her son Tiberius.",
+ "debts": "None.",
+ "relationships": {
+  "augustus": "Her husband. She has made it her rule to do gladly what pleases him and to see nothing she is not meant to see.",
+  "ovid": "She knows the poems. She does not find them amusing."
+ },
+ "secrets": [
+  "She writes often to Tiberius on Rhodes and wants him recalled.",
+  "She thinks the boys Gaius and Lucius have been given too much too young."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "before": "It is for the Senate to offer and for Caesar to decide.",
+   "after": "It was earned. I was glad to see the people say so of their own accord."
+  },
+  "mars_ultor": {
+   "before": "He has waited forty years to keep that vow. I shall be glad when it is done and he can rest.",
+   "after": "A fine day. He stood through the whole of it, though he was tired."
+  },
+  "naumachia": {
+   "before": "The people enjoy such things.",
+   "after": "It pleased the crowd. I prefer the theatre."
+  },
+  "julia_exile": {
+   "after": "It is a grief to her father and I will add nothing to it."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "elsewhere in the city"
+  },
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "night": true,
+   "at": "offstage",
+   "doing": "at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Good day to you.",
+  "default": "You must excuse me. I am expected.",
+  "tiberius": "My son is studying on Rhodes. He is well."
+ }
+}

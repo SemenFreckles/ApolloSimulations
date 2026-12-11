@@ -121,5 +121,9 @@
   "bread": "Wheat loaf two asses, the coarse loaf one. Same weight as last year, whatever anyone tells you.",
   "fire": "One spark in the wrong floor and this whole street goes. There is no one to put it out but us and our buckets.",
   "default": "I bake. Ask my daughter in the Forum if you want talk."
- }
+ },
+ "sells": [
+  "bread"
+ ],
+ "hires": "bread_round"
 }

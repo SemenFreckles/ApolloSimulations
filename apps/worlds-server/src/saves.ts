@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import prismaPkg from "@prisma/client";
-import type { Clock, NewsItem, WorldState } from "@apollo/sim-core";
+import type { Clock, NewsItem, PlayerKeep, WorldState } from "@apollo/sim-core";
 import { dataDir, type MemoryRecord } from "./agent/memory";
 
 export type Mode = "witness" | "live" | "diverge" | "study";
@@ -38,7 +38,7 @@ export interface SaveMeta {
 
 export interface SaveData {
   world: WorldState;
-  player: { district: string; x: number; z: number; heading: number };
+  player: { district: string; x: number; z: number; heading: number; keep?: PlayerKeep };
   timeline: NewsItem[];
   divergences: Divergence[];
   memories: Record<string, MemoryRecord>;

@@ -179,7 +179,15 @@ beside the platform: `packages/sim-core` (simulation), `packages/content` (histo
 Specs: `docs/world-bible.md`, `docs/public-sim.md`, `docs/private-sim.md`. Design:
 `docs/architecture.md`. What is built and what is not: `docs/roadmap.md`.
 
-**Milestones 1 to 3 are built**, in the private mode (*Roma Mea*): three districts joined by
+**Milestones 1 to 4 are built.** There are two ways in. *Roma Mea* is your own private Rome,
+where you control time and can change history. *Roma Aeterna* is the shared city: one Rome on
+its own calendar, where you make a character, arrive at the docks with nothing, find work, buy
+bread, and meet other real people among the simulated ones. In both, the great events of 2 BC
+are staged on their days, with Augustus, Livia, Ovid and Livy present.
+
+![The dedication of the temple of Mars Ultor, 12 May 2 BC](docs/m4-dedication.png)
+
+In the private mode: three districts joined by
 road (the Forum Romanum, a Subura street, the Tiber docks), day and night on Roman seasonal
 hours, 30 people with daily routines who remember you, a guide, Historian's Notes for
 everything you can see, Latin or Greek with English beneath, and a soundscape per district.
@@ -210,8 +218,11 @@ npm run worlds:dev
 
 Open http://localhost:3100. The server listens on ws://localhost:2567.
 
-What people remember about you and your saved moments are kept under `.worlds-data/` by
-default. To keep them in PostgreSQL instead, start the database and apply the migration once, then restart:
+To see the shared city with more than one person, open http://localhost:3100/aeterna in two
+different browsers (or one normal and one private window), since a character belongs to a browser.
+
+What people remember about you, your saved moments, and the shared city's characters, reports
+and clock are kept under `.worlds-data/` by default. To keep them in PostgreSQL instead, start the database and apply the migration once, then restart:
 
 ```bash
 docker compose up -d postgres
@@ -232,6 +243,9 @@ The server says at startup which store it is using.
 | `DATABASE_URL` | from `.env` | PostgreSQL for NPC memory, if reachable |
 | `WORLDS_DATA_DIR` | `.worlds-data` | Where memory and saved moments go when PostgreSQL is not used |
 | `NEXT_PUBLIC_WORLDS_SERVER` | `ws://localhost:2567` | Where the client connects |
+| `WORLDS_PUBLIC_START` | `5-12` | Month and day of 2 BC on which a new shared city begins (12 May: the dedication of Mars Ultor) |
+| `WORLDS_PUBLIC_TIMESCALE` | `30` | Game seconds per real second in the shared city |
+| `WORLDS_PUBLIC_RESET` | unset | Set to `1` to start the shared city's calendar again from `WORLDS_PUBLIC_START` |
 
 ## Controls
 
@@ -241,10 +255,18 @@ lists every note for the district, `T` opens the Timeline (saved moments, events
 history), `G` calls or dismisses your guide, `M` mutes the sound, `V`
 switches first and third person. Walk out along a road to reach the next district. **Exit** (top right) leaves immediately; so does typing `/exit`.
 
+Speaking to someone who sells or hires shows buttons to buy or to ask for work; your purse,
+what you are carrying and the work in hand are under the date. In the shared city `Enter` speaks
+aloud to players within a dozen paces, `F` opens the card of the player beside you (give, block,
+report), and **Safety** holds personal space, the block list, content intensity and the rules.
+There are no time controls there: the city keeps its own time.
+
 ## Tests
 
 `npm test` covers the Roman clock, routines, move validation, snapshots, date-aware NPC
 knowledge, prompt assembly, the scripted fallback, rate limiting and memory, and for M2: path
 graphs clear of buildings, roads between districts, cross-district routines, the guide, and
 memory surviving a restart; and for M3: jumping the calendar, restoring a moment, the save
-tree, memories rewinding with a save, and the prepared changes to history.
+tree, memories rewinding with a save, and the prepared changes to history; and for M4: a
+day's work and its pay, buying and eating, gifts between players, grain prices, hunger, the
+staged events and who appears at them, and the first filter on player speech.

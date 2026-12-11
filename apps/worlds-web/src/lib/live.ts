@@ -4,7 +4,29 @@ import type { Soundscape } from "./audio";
 export interface NpcPublic {
   id: string; name: string; trade: string; garment: string; color: string; accent: string | null;
   toga: boolean; historical: boolean; guide: boolean;
+  /** Ids of goods this person sells, and the casual work they offer, if any. */
+  sells: string[]; hires: string | null;
 }
+
+/** Another real person in the shared city, as the server lets us see them. */
+export interface OtherLive { id: string; name: string; x: number; z: number; h: number; color: string; card: string }
+
+/** What only you know about yourself: purse, food, work in hand. */
+export interface Me {
+  purse: number; coins: string; inventory: Record<string, number>; fed: number;
+  job: { title: string; next: string; round: number; rounds: number; anchor: string } | null;
+  prices: Record<string, number>;
+}
+
+export interface Social {
+  near: Record<string, { e?: string; shy?: boolean; newcomer?: boolean }>;
+  blocked: { pid: string; name: string }[];
+  muted: boolean;
+  protectedFor: number;
+  bubble: boolean;
+}
+
+export interface SceneInfo { id: string; description: string; noteId: string | null; crowd: { x: number; z: number; r: number; n: number } }
 
 export interface NpcLive { id: string; x: number; z: number; h: number; m: boolean; doing: string }
 
@@ -12,6 +34,9 @@ export interface NpcLive { id: string; x: number; z: number; h: number; m: boole
 export interface Live {
   clock: Clock;
   npcs: Map<string, NpcLive>;
+  /** Other players in this district, and which of them are faded out of our personal space. */
+  others: Map<string, OtherLive>;
+  hidden: Set<string>;
   player: { x: number; z: number; heading: number; pitch: number };
   keys: Set<string>;
   thirdPerson: boolean;

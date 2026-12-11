@@ -4,9 +4,9 @@ import { Client, type Room } from "colyseus.js";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TIME_SCALES, type Certainty, type Clock } from "@apollo/sim-core";
-import { districtById, districts, noteById } from "@apollo/content/src/client";
+import { CONDUCT, EMOTES, TUNICS, districtById, districts, goods, noteById } from "@apollo/content/src/client";
 import { Soundscape } from "@/lib/audio";
-import type { CompareSide, DivergeResult, Live, NpcLive, NpcPublic, TimelineState } from "@/lib/live";
+import type { CompareSide, DivergeResult, Live, Me, NpcLive, NpcPublic, OtherLive, SceneInfo, Social, TimelineState } from "@/lib/live";
 import { MODES, loadSettings, playerKey, saveSettings, type Settings } from "@/lib/settings";
 import Timeline from "./Timeline";
 import Scene, { type SceneHandle } from "./Scene";
@@ -16,9 +16,9 @@ const start = districts[0]!;
 
 /** Notes about customs and conditions rather than a single building, listed under "About this place". */
 const PLACE_NOTES: Record<string, string[]> = {
-  forum: ["seasonal_hours", "dress", "invented_people"],
-  subura: ["streets", "invented_people"],
-  emporium: ["tiber", "annona", "dock_labour"],
+  forum: ["seasonal_hours", "dress", "invented_people", "historical_figures", "scene_pater_patriae", "scene_mars_ultor", "scene_julia_exile"],
+  subura: ["streets", "invented_people", "prices", "day_labour"],
+  emporium: ["tiber", "annona", "dock_labour", "prices", "day_labour", "scene_naumachia"],
 };
 
 /** Roads out of each district that lead to another one: where they are and where they go. */
@@ -51,7 +51,11 @@ const ERRORS: Record<string, string> = {
   busy: "Wait for them to answer.",
   too_fast: "Give them a moment.",
   too_many: "You have talked a great deal. Walk for a while and try again in a few minutes.",
+  barred: "Lictors and attendants keep the crowd back. Someone of your standing does not simply walk up and speak to them.",
 };
+
+interface Said { id: string; name: string; text: string; mine: boolean; at: number }
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const SPEED_LABEL: Record<number, string> = { 1: "Real time", 30: "×30", 120: "×120", 600: "×600" };
 
@@ -85,8 +89,25 @@ export default function Game() {
   const [divergeResult, setDivergeResult] = useState<DivergeResult | null>(null);
   const [working, setWorking] = useState(false);
   const [year, setYear] = useState(-1);
+  const [refused, setRefused] = useState<string | null>(null);
   const [looking, setLooking] = useState<string | null>(null);
   const mode = timeline?.mode ?? "live";
+  // ── getting by, and other people (Milestone 4) ──
+  const [me, setMe] = useState<Me | null>(null);
+  const [others, setOthers] = useState<OtherLive[]>([]);
+  const [social, setSocial] = useState<Social | null>(null);
+  const [sceneInfo, setSceneInfo] = useState<SceneInfo | null>(null);
+  const [herald, setHerald] = useState<{ text: string; original: string | null; until: number } | null>(null);
+  const [chat, setChat] = useState<Said[]>([]);
+  const [chatDraft, setChatDraft] = useState("");
+  const [nearPlayer, setNearPlayer] = useState<string | null>(null);
+  const [card, setCard] = useState<string | null>(null);
+  const [reportText, setReportText] = useState<string | null>(null);
+  const [safetyOpen, setSafetyOpen] = useState(false);
+  const [character, setCharacter] = useState<{ name: string; card: string; returning: boolean } | null>(null);
+  const isPublic = settings?.world === "public";
+  const chatInput = useRef<HTMLInputElement>(null);
+  const otherLabels = useRef(new Map<string, HTMLDivElement>());
 
   const room = useRef<Room | null>(null);
   const left = useRef(false);
@@ -97,6 +118,8 @@ export default function Game() {
   const live = useRef<Live>({
     clock: { year: -1, day: 98, minute: 420 } as Clock,
     npcs: new Map<string, NpcLive>(),
+    others: new Map<string, OtherLive>(),
+    hidden: new Set<string>(),
     player: { x: start.spawn.x, z: start.spawn.z, heading: start.spawn.heading, pitch: 0 },
     keys: new Set<string>(),
     thirdPerson: false,
@@ -106,6 +129,11 @@ export default function Game() {
     audio: null,
     study: false,
   });
+
+  // Development aid: lets a test script read and steer the player without a mouse.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __worlds?: Live }).__worlds = live.current;
+  }, []);
 
   const exit = useCallback(() => {
     // Instant exit: no confirmation. Leave the room and go straight to the menu.
@@ -128,8 +156,11 @@ export default function Game() {
     let cancelled = false;
     let joined: Room | null = null;
     left.current = false;
-    new Client(SERVER)
-      .create("roma_mea", { ...s, date: { year: s.year, month: s.month, day: s.day }, key: playerKey() })
+    const client = new Client(SERVER);
+    const joining = s.world === "public"
+      ? client.joinOrCreate("roma_aeterna", { key: playerKey(), character: s.character, adult: s.adult, agreed: s.agreed, fresh: s.fresh, language: s.language, intensity: s.intensity })
+      : client.create("roma_mea", { ...s, date: { year: s.year, month: s.month, day: s.day }, key: playerKey() });
+    joining
       .then((r) => {
         if (cancelled) return void r.leave();
         joined = r;
@@ -139,18 +170,33 @@ export default function Game() {
           live.current.npcs = new Map();
           setDistrictId(id);
         };
-        r.onMessage("init", (m: { you: { district: string; x: number; z: number; heading: number }; npcs: NpcPublic[]; live: boolean; resumed: string | null }) => {
+        r.onMessage("init", (m: { you: { district: string; x: number; z: number; heading: number }; npcs: NpcPublic[]; live: boolean; resumed: string | null; character?: { name: string; card: string; returning: boolean } }) => {
           Object.assign(live.current.player, { x: m.you.x, z: m.you.z, heading: m.you.heading });
           enter(m.you.district);
-          localStorage.setItem("worlds.hasWorld", "1");
+          if (m.character) {
+            setCharacter(m.character);
+            localStorage.setItem("worlds.hasCharacter", "1");
+            // The character now lives on the server: never overwrite it by accident on a reload.
+            saveSettings({ ...s, fresh: false });
+            setToast(m.character.returning ? `Welcome back, ${m.character.name}.` : `You step off the boat at the Tiber docks, ${m.character.name}. Ask around for work.`);
+          } else localStorage.setItem("worlds.hasWorld", "1");
           if (s.resume) setToast(m.resumed ? `You are back where you left off: ${m.resumed}.` : "No saved moment was found, so this is a new Rome.");
           setNpcs(m.npcs);
           setModelLive(m.live);
           setStatus("ready");
         });
-        r.onMessage("state", (m: { clock: Clock; date: string; hour: string; timeScale: number; paused: boolean; district: string; guide: string | null; npcs: NpcLive[] }) => {
+        r.onMessage("state", (m: { clock: Clock; date: string; hour: string; timeScale: number; paused: boolean; district: string; guide: string | null; npcs: NpcLive[]; players: OtherLive[]; me: Me; scene: SceneInfo | null; social?: Social }) => {
           live.current.clock = m.clock;
-          if (m.district === live.current.district) live.current.npcs = new Map(m.npcs.map((n) => [n.id, n]));
+          if (m.district === live.current.district) {
+            live.current.npcs = new Map(m.npcs.map((n) => [n.id, n]));
+            live.current.others = new Map(m.players.map((o) => [o.id, o]));
+            live.current.hidden = new Set(Object.entries(m.social?.near ?? {}).filter(([, v]) => v.shy).map(([id]) => id));
+            const who = m.players.map((o) => ({ id: o.id, name: o.name, color: o.color, card: o.card }));
+            setOthers((old) => (same(old.map((o) => ({ id: o.id, name: o.name, color: o.color, card: o.card })), who) ? old : m.players));
+          }
+          setMe((old) => (same(old, m.me) ? old : m.me));
+          setSocial((old) => (same(old, m.social ?? null) ? old : m.social ?? null));
+          setSceneInfo((old) => (same(old, m.scene) ? old : m.scene));
           setGuide(m.guide);
           setYear(m.clock.year);
           setHud((h) => (h.date === m.date && h.hour === m.hour && h.timeScale === m.timeScale && h.paused === m.paused ? h : { date: m.date, hour: m.hour, timeScale: m.timeScale, paused: m.paused }));
@@ -181,6 +227,8 @@ export default function Game() {
         });
         r.onMessage("timeline", (m: TimelineState) => setTimeline(m));
         r.onMessage("notice", (m: { text: string }) => setToast(m.text));
+        r.onMessage("announce", (m: { text: string; original: string | null }) => setHerald({ ...m, until: Date.now() + 14000 }));
+        r.onMessage("said", (m: { id: string; name: string; text: string; mine: boolean }) => setChat((c) => [...c.slice(-40), { ...m, at: Date.now() }]));
         r.onMessage("comparison", (m: { a: CompareSide | null; b: CompareSide | null }) => setComparison(m));
         r.onMessage("diverged", (m: DivergeResult) => {
           setWorking(false);
@@ -201,7 +249,12 @@ export default function Game() {
         });
         r.onLeave(() => !cancelled && setStatus((st) => (st === "ready" ? "closed" : st)));
       })
-      .catch(() => !cancelled && setStatus("failed"));
+      .catch((err: { message?: string; code?: number }) => {
+        if (cancelled) return;
+        // The shared city turned us away at the gate (rules not accepted, or an implausible character): say why.
+        if (s.world === "public" && err?.message && typeof err.code === "number" && err.code >= 4200) setRefused(err.message);
+        setStatus("failed");
+      });
     return () => {
       cancelled = true;
       // Exit has already left: do not close the socket twice.
@@ -210,12 +263,12 @@ export default function Game() {
   }, [router]);
 
   // ── panels freeze movement and release the mouse ──────────────
-  const panelOpen = !!talkTo || !!noteId || placeOpen || timelineOpen;
+  const panelOpen = !!talkTo || !!noteId || placeOpen || timelineOpen || safetyOpen || !!card;
   useEffect(() => {
-    live.current.frozen = !!talkTo || timelineOpen;
+    live.current.frozen = !!talkTo || timelineOpen || safetyOpen || !!card;
     if (panelOpen) document.exitPointerLock?.();
     if (talkTo) setTimeout(() => input.current?.focus(), 30);
-  }, [talkTo, panelOpen, timelineOpen]);
+  }, [talkTo, panelOpen, timelineOpen, safetyOpen, card]);
   useEffect(() => {
     live.current.thirdPerson = thirdPerson;
   }, [thirdPerson]);
@@ -258,6 +311,8 @@ export default function Game() {
     const t = setInterval(() => {
       const now = Date.now();
       setBarks((b) => (Object.values(b).some((x) => x.until < now) ? Object.fromEntries(Object.entries(b).filter(([, x]) => x.until >= now)) : b));
+      setHerald((h) => (h && h.until < now ? null : h));
+      setChat((c) => (c.some((x) => now - x.at > 120_000) ? c.filter((x) => now - x.at <= 120_000) : c));
       const p = live.current.player;
       const r = ROADS.find((x) => x.from === live.current.district && Math.hypot(x.x - p.x, x.z - p.z) < 14);
       setRoad(r?.to ?? null);
@@ -276,7 +331,7 @@ export default function Game() {
   }, [logs, waiting, talkTo]);
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2600);
+    const t = setTimeout(() => setToast(null), Math.min(9000, 2600 + toast.length * 35));
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -295,7 +350,11 @@ export default function Game() {
         setPlaceOpen(false);
         setTimelineOpen(false);
         setSkipOpen(false);
+        setSafetyOpen(false);
+        setCard(null);
+        setReportText(null);
         setHelp(false);
+        (document.activeElement as HTMLElement | null)?.blur?.();
         return;
       }
       if (typing) return;
@@ -307,6 +366,12 @@ export default function Game() {
         setHelp(false);
         setNoteId(null);
         setTalkTo(near);
+      } else if (k === "enter" && isPublic && !talkTo) {
+        e.preventDefault();
+        document.exitPointerLock?.();
+        chatInput.current?.focus();
+      } else if (k === "f" && nearPlayer && !talkTo) {
+        setCard(nearPlayer);
       } else if (k === "n") {
         const id = scene.current?.inspect() ?? null;
         if (id && noteById(id)) setNoteId(id);
@@ -316,7 +381,7 @@ export default function Game() {
         if (guide) toggleGuide(guide, false);
         else if (philo) toggleGuide(philo.id, true);
       } else if (k === "b") setPlaceOpen((o) => !o);
-      else if (k === "t") {
+      else if (k === "t" && !isPublic) {
         setNoteId(null);
         setPlaceOpen(false);
         setTalkTo(null);
@@ -336,7 +401,7 @@ export default function Game() {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
     };
-  }, [near, talkTo, guide, npcs, toggleGuide]);
+  }, [near, talkTo, guide, npcs, toggleGuide, isPublic, nearPlayer]);
 
   const say = () => {
     const text = draft.trim();
@@ -366,8 +431,9 @@ export default function Game() {
   if (status === "failed" || status === "closed") {
     return (
       <main className="mx-auto max-w-lg px-6 py-24">
-        <h1 className="font-serif text-3xl">{status === "failed" ? "The world server can't be reached" : "You have left Rome"}</h1>
-        {status === "failed" && (
+        <h1 className="font-serif text-3xl">{refused ? "You were not admitted" : status === "failed" ? "The world server can't be reached" : "You have left Rome"}</h1>
+        {refused && <p className="mt-3 text-dim">{refused}</p>}
+        {status === "failed" && !refused && (
           <p className="mt-3 text-dim">
             Nothing answered at <code className="text-parchment">{SERVER}</code>. Start it with <code className="text-parchment">npm run worlds:dev</code> and try again.
           </p>
@@ -388,10 +454,42 @@ export default function Game() {
   };
   const note = noteById(noteId ?? undefined);
   const log = talkTo ? logs[talkTo] ?? [] : [];
+  const selfColor = TUNICS.find((t) => t.id === settings?.character?.tunic)?.color ?? "#7c8a6a";
+  const jobAnchor = me?.job ? district.anchors.find((a) => a.id === me.job!.anchor) : undefined;
+  const cardPlayer = others.find((o) => o.id === card);
+  const nearOther = others.find((o) => o.id === nearPlayer);
+  const speech = (id: string) => chat.filter((c) => c.id === id && Date.now() - c.at < 8000).at(-1);
+  const sayAloud = () => {
+    const text = chatDraft.trim();
+    if (!text) return;
+    setChatDraft("");
+    if (text.toLowerCase() === "/exit") return exit();
+    send("say", { text });
+    // Back to walking: the keys should move you again without a click.
+    chatInput.current?.blur();
+  };
 
   return (
     <div className="fixed inset-0 select-none overflow-hidden">
-      {status === "ready" && <Scene live={live} district={district} npcs={npcs} onNear={setNear} onMove={onMove} handle={scene} labels={labels} />}
+      {status === "ready" && (
+        <Scene
+          live={live} district={district} npcs={npcs} onNear={setNear} onMove={onMove} handle={scene} labels={labels}
+          others={others} onNearPlayer={setNearPlayer} otherLabels={otherLabels} gathering={sceneInfo?.crowd ?? null}
+          marker={jobAnchor ? { x: jobAnchor.x, z: jobAnchor.z } : null} selfColor={selfColor}
+        />
+      )}
+      {/* real people: names in white, with what they have just said or done */}
+      {others.map((o) => {
+        const line = speech(o.id);
+        const emote = EMOTES.find((e) => e.id === social?.near[o.id]?.e);
+        return (
+          <div key={o.id} ref={(el) => { if (el) otherLabels.current.set(o.id, el); else otherLabels.current.delete(o.id); }} style={{ display: "none" }} className="pointer-events-none absolute left-0 top-0 max-w-64 rounded bg-white/90 px-2 py-0.5 text-center text-xs font-semibold text-night">
+            {o.name}{social?.near[o.id]?.newcomer && <span className="ml-1 font-normal text-night/60">· newly arrived</span>}
+            {emote && <span className="block font-normal italic">{emote.text}</span>}
+            {line && <span className="block whitespace-normal font-normal">“{line.text}”</span>}
+          </div>
+        );
+      })}
       {npcs.map((n) => (
         <div key={n.id} ref={(el) => { if (el) labels.current.set(n.id, el); }} style={{ display: "none" }} className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded bg-black/55 px-2 py-0.5 text-xs">
           {barks[n.id] ? (
@@ -416,7 +514,8 @@ export default function Game() {
 
       {/* controls: Exit is always here, always one click */}
       <div className="absolute left-72 right-4 top-4 flex flex-wrap items-center justify-end gap-2">
-        <div className="flex overflow-hidden rounded-lg border border-edge bg-panel/85 text-sm backdrop-blur">
+        {isPublic && <span className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm text-dim backdrop-blur" title="The shared city keeps its own time for everyone. Nobody can pause, skip or change it.">Roma Aeterna · shared city · {others.length + 1} here</span>}
+        {!isPublic && <div className="flex overflow-hidden rounded-lg border border-edge bg-panel/85 text-sm backdrop-blur">
           <button onClick={() => room.current?.send("time", { paused: !hud.paused })} className={`px-3 py-2 ${hud.paused ? "bg-ochre text-night" : "hover:bg-edge"}`}>
             {hud.paused ? "Resume" : "Pause"}
           </button>
@@ -425,8 +524,8 @@ export default function Game() {
               {SPEED_LABEL[t]}
             </button>
           ))}
-        </div>
-        <div className="relative">
+        </div>}
+        {!isPublic && <div className="relative">
           <button onClick={() => setSkipOpen((o) => !o)} className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre" aria-expanded={skipOpen}>Skip to…</button>
           {skipOpen && (
             <div className="absolute right-0 top-full z-10 mt-1 w-72 rounded-lg border border-edge bg-panel p-1 text-left text-sm shadow-xl">
@@ -439,16 +538,16 @@ export default function Game() {
               <p className="px-3 py-2 text-xs text-dim">Your place is saved first, so any skip can be undone from the Timeline.</p>
             </div>
           )}
-        </div>
-        <select
+        </div>}
+        {!isPublic && <select
           value={mode} onChange={(e) => send("mode", { mode: e.target.value })} title={MODES.find((m) => m.id === mode)?.blurb} aria-label="How history behaves"
           className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre"
         >
           {MODES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-        </select>
-        <button onClick={() => { setNoteId(null); setPlaceOpen(false); setTalkTo(null); setTimelineOpen((o) => !o); }} className={`rounded-lg border px-3 py-2 text-sm backdrop-blur hover:border-ochre ${timelineOpen ? "border-ochre bg-edge text-ochre" : "border-edge bg-panel/85"}`} title="Saved moments, events and changing history (T)">
+        </select>}
+        {!isPublic && <button onClick={() => { setNoteId(null); setPlaceOpen(false); setTalkTo(null); setTimelineOpen((o) => !o); }} className={`rounded-lg border px-3 py-2 text-sm backdrop-blur hover:border-ochre ${timelineOpen ? "border-ochre bg-edge text-ochre" : "border-edge bg-panel/85"}`} title="Saved moments, events and changing history (T)">
           Timeline
-        </button>
+        </button>}
         <button onClick={() => updateSetting({ language: settings?.language === "english" ? "original" : "english" })} className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre" title="Language people speak in">
           {settings?.language === "original" ? "Latin / Greek + English" : "English"}
         </button>
@@ -464,13 +563,39 @@ export default function Game() {
         <button onClick={() => setThirdPerson((t) => !t)} className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre">
           {thirdPerson ? "Third person" : "First person"}
         </button>
+        <button onClick={() => { setTalkTo(null); setSafetyOpen((o) => !o); }} className={`rounded-lg border px-3 py-2 text-sm backdrop-blur hover:border-ochre ${safetyOpen ? "border-ochre bg-edge text-ochre" : "border-edge bg-panel/85"}`} title="Comfort settings, personal space, blocking and reporting">
+          Safety
+        </button>
         <button onClick={exit} className="rounded-lg bg-cinnabar px-4 py-2 text-sm font-semibold text-white hover:brightness-110">Exit</button>
       </div>
 
 
       {/* standing notices: what is not historical about this world */}
-      {status === "ready" && (!modelLive || year !== -1 || (timeline?.divergences.length ?? 0) > 0) && (
-        <div className="absolute left-4 top-[4.75rem] max-w-xs space-y-1 text-xs">
+      {status === "ready" && (
+        <div className="absolute left-4 top-[4.75rem] w-64 space-y-1 text-xs">
+          {me && (
+            <div className="rounded-lg border border-edge bg-panel/85 px-3 py-2 backdrop-blur" data-testid="purse">
+              <div className="flex items-baseline justify-between gap-2">
+                <button onClick={() => setNoteId("prices")} className="text-sm hover:text-ochre" title="Money and prices">Purse: <b>{me.coins}</b></button>
+                <span className={me.fed < 25 ? "text-amber-300" : "text-dim"} title="Eat something you have bought to fill up">{me.fed < 25 ? "Hungry" : me.fed < 60 ? "Peckish" : "Fed"}</span>
+              </div>
+              {Object.entries(me.inventory).map(([id, n]) => {
+                const g = goods.find((x) => x.id === id);
+                return g ? (
+                  <button key={id} onClick={() => send("eat", { good: id })} className="mt-1 mr-1 rounded border border-edge px-2 py-0.5 hover:border-ochre">
+                    {g.food ? "Eat" : "Use"} {g.name.replace(/^an? /, "")}{n > 1 ? ` (${n})` : ""}
+                  </button>
+                ) : null;
+              })}
+              {me.job && (
+                <div className="mt-2 border-t border-edge pt-2">
+                  <p><b className="text-ochre">Work:</b> {me.job.title} <span className="text-dim">({me.job.round} of {me.job.rounds})</span></p>
+                  <p className="text-dim">Go to {me.job.next}.{jobAnchor ? " Look for the marker." : " It is in another district."}</p>
+                  <button onClick={() => send("quitJob")} className="mt-1 text-dim underline hover:text-parchment">Give it up</button>
+                </div>
+              )}
+            </div>
+          )}
           {!modelLive && (
             <div className="rounded border border-amber-700/60 bg-amber-950/80 px-3 py-1.5 text-amber-200">
               No Claude API credentials on the server: people answer with a few scripted lines. Set ANTHROPIC_API_KEY and restart the server for real conversation.
@@ -498,6 +623,131 @@ export default function Game() {
         </button>
       )}
 
+      {/* a staged public event: what is going on, and how much of it is known */}
+      {sceneInfo && !panelOpen && (
+        <div className="absolute left-1/2 top-[7.5rem] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-ochre/60 bg-panel/90 px-4 py-2 text-center text-sm backdrop-blur" data-testid="scene">
+          {sceneInfo.description}
+          {sceneInfo.noteId && <button onClick={() => setNoteId(sceneInfo.noteId)} className="ml-2 rounded bg-amber-900/70 px-1.5 py-0.5 text-[11px] text-amber-200">What is known</button>}
+        </div>
+      )}
+      {herald && (
+        <div className="pointer-events-none absolute left-1/2 top-[12rem] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 rounded bg-black/70 px-4 py-2 text-center">
+          <span className="block text-[11px] uppercase tracking-widest text-dim">A herald cries</span>
+          {herald.original && <span className="block font-serif italic text-ochre" lang="la">{herald.original}</span>}
+          <span className="font-serif text-base">{herald.text}</span>
+        </div>
+      )}
+
+      {/* Safety: always one click away, in either kind of Rome */}
+      {safetyOpen && (
+        <aside className="absolute right-4 top-[7.5rem] max-h-[calc(100vh-9rem)] w-[min(26rem,calc(100vw-2rem))] select-text overflow-y-auto rounded-lg border border-edge bg-panel/95 p-4 text-sm shadow-xl backdrop-blur">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="font-serif text-xl leading-tight">Safety and comfort</h2>
+            <button onClick={() => setSafetyOpen(false)} className="text-dim hover:text-parchment" aria-label="Close">✕</button>
+          </div>
+          <button onClick={exit} className="mt-3 w-full rounded bg-cinnabar px-4 py-2 font-semibold text-white hover:brightness-110">Leave now</button>
+          <p className="mt-1 text-xs text-dim">Exit is instant, with no confirmation, and is always in the top corner. Typing /exit works too. {isPublic ? "Your character and purse are kept." : "Your place is saved."}</p>
+          <label className="mt-4 block">
+            <span className="text-dim">Content intensity</span>
+            <select value={settings?.intensity} onChange={(e) => updateSetting({ intensity: e.target.value as Settings["intensity"] })} className="mt-1 w-full rounded border border-edge bg-night px-3 py-2">
+              <option value="standard">Standard: hard subjects spoken of plainly</option>
+              <option value="gentle">Gentle: hard subjects mentioned briefly</option>
+            </select>
+          </label>
+          {isPublic && social && (
+            <>
+              <label className="mt-4 flex items-start gap-3 rounded border border-edge px-3 py-2">
+                <input type="checkbox" checked={social.bubble || social.protectedFor > 0} disabled={social.protectedFor > 0} onChange={(e) => send("bubble", { on: e.target.checked })} className="mt-1 h-4 w-4 accent-[var(--color-ochre)]" />
+                <span>Personal space<span className="block text-xs text-dim">Anyone who comes within arm&apos;s reach of you fades from view until they step back.</span></span>
+              </label>
+              {social.protectedFor > 0 && <p className="mt-2 rounded border border-emerald-800/60 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200">You are newly arrived and protected for about {social.protectedFor} more minutes of play: personal space stays on, and people muted for their behaviour cannot appear to you.</p>}
+              {social.muted && <p className="mt-2 rounded border border-amber-700/60 bg-amber-950/80 px-3 py-2 text-xs text-amber-200">You are muted for a while because of earlier messages.</p>}
+              <h3 className="mt-4 font-serif text-base">People near you</h3>
+              {others.length === 0 && <p className="text-xs text-dim">No other players are in this district.</p>}
+              <ul className="mt-1 space-y-1">
+                {others.map((o) => (
+                  <li key={o.id} className="flex items-center justify-between gap-2 rounded border border-edge px-2 py-1">
+                    <span>{o.name} <span className="text-xs text-dim">{o.card}</span></span>
+                    <span className="flex shrink-0 gap-1">
+                      <button onClick={() => send("block", { id: o.id })} className="rounded border border-edge px-2 py-0.5 text-xs hover:border-ochre">Block</button>
+                      <button onClick={() => { setSafetyOpen(false); setCard(o.id); setReportText(""); }} className="rounded border border-cinnabar/70 px-2 py-0.5 text-xs text-rose-200 hover:bg-cinnabar hover:text-white">Report</button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {social.blocked.length > 0 && (
+                <>
+                  <h3 className="mt-4 font-serif text-base">Blocked</h3>
+                  <ul className="mt-1 space-y-1">
+                    {social.blocked.map((b) => (
+                      <li key={b.pid} className="flex items-center justify-between gap-2 rounded border border-edge px-2 py-1">
+                        <span>{b.name}</span>
+                        <button onClick={() => send("unblock", { pid: b.pid })} className="rounded border border-edge px-2 py-0.5 text-xs hover:border-ochre">Unblock</button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <h3 className="mt-4 font-serif text-base">Rules of conduct</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-dim">{CONDUCT.map((c) => <li key={c}>{c}</li>)}</ul>
+            </>
+          )}
+        </aside>
+      )}
+
+      {/* another player: who they are, and what you can do */}
+      {cardPlayer && (
+        <aside className="absolute bottom-4 left-1/2 w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 select-text rounded-lg border border-edge bg-panel/95 p-4 text-sm shadow-xl backdrop-blur" data-testid="player-card">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="font-serif text-lg leading-tight">{cardPlayer.name}</div>
+              <div className="text-xs text-dim">{cardPlayer.card} · a real person</div>
+            </div>
+            <button onClick={() => { setCard(null); setReportText(null); }} className="text-dim hover:text-parchment" aria-label="Close">Esc ✕</button>
+          </div>
+          {reportText === null ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[1, 4].map((n) => <button key={n} disabled={(me?.purse ?? 0) < n} onClick={() => send("give", { to: cardPlayer.id, coins: n })} className="rounded border border-edge px-2 py-1 hover:border-ochre disabled:opacity-40">Give {n === 1 ? "an as" : "a sestertius"}</button>)}
+              {Object.keys(me?.inventory ?? {}).map((id) => <button key={id} onClick={() => send("give", { to: cardPlayer.id, good: id })} className="rounded border border-edge px-2 py-1 hover:border-ochre">Give {goods.find((g) => g.id === id)?.name}</button>)}
+              <button onClick={() => { send("block", { id: cardPlayer.id }); setCard(null); }} className="rounded border border-edge px-2 py-1 hover:border-ochre">Block</button>
+              <button onClick={() => setReportText("")} className="rounded border border-cinnabar/70 px-2 py-1 text-rose-200 hover:bg-cinnabar hover:text-white">Report…</button>
+            </div>
+          ) : (
+            <form className="mt-3 space-y-2" onSubmit={(e) => e.preventDefault()}>
+              <textarea value={reportText} onChange={(e) => setReportText(e.target.value)} maxLength={500} rows={3} placeholder="What happened? (optional)" className="w-full rounded border border-edge bg-night px-3 py-2 outline-none focus:border-ochre" />
+              <p className="text-xs text-dim">The report includes what was said near you in the last ten minutes. {cardPlayer.name} will be blocked and is not told who reported them.</p>
+              <div className="flex gap-2">
+                <button onClick={() => { send("report", { id: cardPlayer.id, reason: reportText }); setCard(null); setReportText(null); }} className="rounded border border-cinnabar/70 px-3 py-1.5 text-rose-200 hover:bg-cinnabar hover:text-white">Report and block</button>
+                <button onClick={() => { left.current = true; send("report", { id: cardPlayer.id, reason: reportText, exit: true }); document.exitPointerLock?.(); router.push("/"); }} className="rounded bg-cinnabar px-3 py-1.5 font-semibold text-white hover:brightness-110">Report and leave now</button>
+              </div>
+            </form>
+          )}
+        </aside>
+      )}
+      {nearOther && !talkTo && !card && !nearNpc && (
+        <div className="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 rounded-full border border-edge bg-panel/90 px-4 py-2 text-sm">
+          <b className="text-ochre">F</b> — {nearOther.name} · <b className="text-ochre">Enter</b> — speak aloud
+        </div>
+      )}
+
+      {/* speech between players: heard by anyone within a dozen paces */}
+      {isPublic && status === "ready" && !talkTo && !card && !safetyOpen && (
+        <div className="absolute bottom-6 right-4 w-80 rounded-lg border border-edge bg-panel/90 text-sm backdrop-blur" data-testid="chat">
+          {chat.length > 0 && (
+            <div className="max-h-40 space-y-1 overflow-y-auto px-3 pt-2">
+              {chat.slice(-8).map((c, i) => <p key={i} className="select-text"><b className={c.mine ? "text-dim" : "text-white"}>{c.mine ? "You" : c.name}:</b> {c.text}</p>)}
+            </div>
+          )}
+          <form onSubmit={(e) => { e.preventDefault(); sayAloud(); }} className="flex gap-2 p-2">
+            <input ref={chatInput} value={chatDraft} onChange={(e) => setChatDraft(e.target.value)} maxLength={200} placeholder="Say aloud to people nearby (Enter)" disabled={social?.muted} className="min-w-0 flex-1 rounded border border-edge bg-night px-2 py-1.5 outline-none focus:border-ochre disabled:opacity-50" />
+            <button disabled={!chatDraft.trim()} className="rounded bg-ochre px-3 py-1.5 font-semibold text-night disabled:opacity-40">Say</button>
+          </form>
+          <div className="flex flex-wrap gap-1 border-t border-edge px-2 py-1.5">
+            {EMOTES.map((e) => <button key={e.id} onClick={() => send("emote", { id: e.id })} className="rounded border border-edge px-2 py-0.5 text-xs hover:border-ochre">{e.label}</button>)}
+          </div>
+        </div>
+      )}
+
       {timelineOpen && timeline && (
         <Timeline
           t={timeline} comparison={comparison} result={divergeResult} working={working}
@@ -515,13 +765,14 @@ export default function Game() {
       {help && status === "ready" && !panelOpen && (
         <div className="absolute bottom-6 left-4 max-w-sm rounded-lg border border-edge bg-panel/90 p-4 text-sm backdrop-blur">
           <p className="font-serif text-base">Finding your way</p>
+          {isPublic && <p className="mt-1 text-xs text-dim">Names in <b className="rounded bg-white/90 px-1 text-night">white</b> are real people. Everyone else is simulated.</p>}
           <ul className="mt-2 space-y-1 text-dim">
             <li><b className="text-parchment">Click</b> the view to look around with the mouse</li>
             <li><b className="text-parchment">W A S D</b> or arrow keys to walk, <b className="text-parchment">Shift</b> to hurry</li>
             <li><b className="text-parchment">E</b> speak to someone nearby</li>
             <li><b className="text-parchment">N</b> Historian&apos;s Note for the building you are looking at</li>
-            <li><b className="text-parchment">G</b> call or dismiss Philo, your guide</li>
-            <li><b className="text-parchment">T</b> timeline: save, go back, change history</li>
+            {isPublic ? <li><b className="text-parchment">Enter</b> speak aloud · <b className="text-parchment">F</b> another player&apos;s card</li> : <li><b className="text-parchment">G</b> call or dismiss Philo, your guide</li>}
+            {isPublic ? <li>Ask people for work; buy food from those who sell it</li> : <li><b className="text-parchment">T</b> timeline: save, go back, change history</li>}
             <li><b className="text-parchment">B</b> about this place · <b className="text-parchment">M</b> sound</li>
             <li><b className="text-parchment">V</b> first / third person · <b className="text-parchment">H</b> hide this</li>
             <li>Walk out along a road to reach the Subura or the Tiber docks</li>
@@ -535,12 +786,12 @@ export default function Game() {
         </div>
       )}
       {guide && !talkTo && (
-        <div className="absolute bottom-6 right-4 flex items-center gap-3 rounded-lg border border-edge bg-panel/90 px-3 py-2 text-sm">
+        <div className={`absolute right-4 flex items-center gap-3 rounded-lg border border-edge bg-panel/90 px-3 py-2 text-sm ${isPublic ? "bottom-64" : "bottom-6"}`}>
           <span>{npcs.find((n) => n.id === guide)?.name ?? "Your guide"} is walking with you</span>
           <button onClick={() => toggleGuide(guide, false)} className="rounded border border-edge px-2 py-0.5 text-xs hover:border-ochre">Dismiss (G)</button>
         </div>
       )}
-      {road && !panelOpen && (
+      {road && !panelOpen && !sceneInfo && (
         <div className="pointer-events-none absolute left-1/2 top-[7.5rem] -translate-x-1/2 rounded-full border border-edge bg-panel/90 px-4 py-1.5 text-sm">
           This road leads to <b className="text-ochre">{road}</b>. Keep walking to follow it.
         </div>
@@ -569,6 +820,11 @@ export default function Game() {
                   {guide === npc.id ? "Dismiss guide" : "Walk with me"}
                 </button>
               )}
+              {npc.historical && (
+                <button onClick={() => setNoteId("historical_figures")} className={`rounded px-2 py-0.5 text-xs ${CERTAINTY.extrapolated.tone}`} title="A real person; the words are invented">
+                  Historical figure
+                </button>
+              )}
               {!npc.historical && (
                 <button onClick={() => setNoteId("invented_people")} className={`rounded px-2 py-0.5 text-xs ${CERTAINTY.invented.tone}`} title="Why this person is invented">
                   Invented person
@@ -577,6 +833,21 @@ export default function Game() {
               <button onClick={() => setTalkTo(null)} className="rounded px-2 py-0.5 text-sm text-dim hover:text-parchment" aria-label="End conversation">Esc ✕</button>
             </div>
           </div>
+          {(npc.sells.length > 0 || npc.hires) && (
+            <div className="flex flex-wrap items-center gap-2 border-b border-edge px-4 py-2 text-sm" data-testid="dealings">
+              {npc.sells.map((id) => {
+                const g = goods.find((x) => x.id === id);
+                const price = me?.prices[id] ?? g?.basePrice ?? 0;
+                return g ? (
+                  <button key={id} disabled={(me?.purse ?? 0) < price} onClick={() => send("buy", { npcId: npc.id, good: id })} className="rounded border border-edge px-2 py-1 hover:border-ochre disabled:opacity-40" title={(me?.purse ?? 0) < price ? "You cannot afford it" : ""}>
+                    Buy {g.name} · {price} {price === 1 ? "as" : "asses"}
+                  </button>
+                ) : null;
+              })}
+              {npc.hires && !me?.job && <button onClick={() => send("takeJob", { npcId: npc.id })} className="rounded border border-ochre/60 px-2 py-1 text-ochre hover:bg-ochre hover:text-night">Ask for work: {npc.hires.toLowerCase()}</button>}
+              <span className="text-xs text-dim">You have {me?.coins ?? "nothing"}.</span>
+            </div>
+          )}
           <div className="max-h-56 space-y-2 overflow-y-auto px-4 py-3 text-sm">
             {log.length === 0 && <p className="text-dim">{live.current.npcs.get(npc.id)?.doing ? `${npc.name} is ${live.current.npcs.get(npc.id)!.doing}.` : ""} Say something.</p>}
             {log.map((l, i) =>

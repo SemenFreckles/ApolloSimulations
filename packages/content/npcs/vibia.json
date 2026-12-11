@@ -127,5 +127,8 @@
   "price": "Two asses. Don't look at me like that, the wheat comes from Egypt and so does the price.",
   "work": "Looking for work? Try the builders at the Basilica Julia, or the docks at the Emporium if your back is strong.",
   "default": "I sell bread, friend. Ask me about bread, or the Subura, or what people are saying."
- }
+ },
+ "sells": [
+  "bread"
+ ]
 }

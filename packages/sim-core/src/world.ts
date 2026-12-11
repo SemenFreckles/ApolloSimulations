@@ -1,5 +1,7 @@
 import { advance, formatDate, MAX_YEAR, MIN_YEAR, romanHour, type Clock } from "./time";
-import type { Anchor, Command, Content, District, NpcProfile, NpcState, RoutineEntry, SimEvent, WorldState } from "./types";
+import { JOB_REACH, REACH, priceOf } from "./economy";
+import { absoluteDay } from "./time";
+import type { Anchor, Command, Content, District, Job, NewsItem, NpcProfile, NpcState, PlayerState, RoutineEntry, Scene, SimEvent, WorldState } from "./types";
 
 export interface WorldOptions {
   clock: Clock;
@@ -54,12 +56,13 @@ export class World {
     const hour = romanHour(this.state.clock);
     this.lastSlot = hour.slot;
     this.lastDay = this.state.clock.day;
+    this.timeline = content.news;
     for (const p of content.npcs) this.settle(p);
   }
 
   /** Puts someone where their routine has them at the current hour, without walking there. */
   private settle(p: NpcProfile) {
-    const entry = routineFor(p, romanHour(this.state.clock).slot);
+    const entry = this.entryFor(p);
     const placed = entry && entry.at !== "offstage" ? this.anchors.get(entry.at) : undefined;
     const off = placed ? standOffset(p.id) : { x: 0, z: 0 };
     this.state.npcs[p.id] = {
@@ -67,6 +70,49 @@ export class World {
       x: (placed?.anchor.x ?? 0) + off.x, z: (placed?.anchor.z ?? 0) + off.z, heading: 0, present: !!placed,
       at: entry?.at ?? "offstage", doing: entry?.doing ?? "", moving: false,
     };
+  }
+
+  /** The dated events of this world. A room replaces it when history has been changed. */
+  timeline: NewsItem[];
+
+  /** Whether a dated event is going on at this hour of today. */
+  private happening(eventId: string, hours: number[]): boolean {
+    const { clock } = this.state;
+    const hour = romanHour(clock);
+    return hour.period === "day" && hours.includes(hour.hora) && this.timeline.some((n) => n.id === eventId && n.year === clock.year && n.day === clock.day);
+  }
+
+  /** What someone is doing now: an appearance at today's event if they have one, else their routine. */
+  private entryFor(p: NpcProfile): RoutineEntry | undefined {
+    const special = this.content.appearances?.find((a) => a.npcId === p.id && this.happening(a.eventId, a.hours));
+    return special ? { hours: special.hours, at: special.at, doing: special.doing } : routineFor(p, romanHour(this.state.clock).slot);
+  }
+
+  /** The public event being staged right now, if any. */
+  sceneNow(): Scene | undefined {
+    return this.content.scenes?.find((sc) => this.happening(sc.eventId, sc.hours));
+  }
+
+  job(id: string | undefined): Job | undefined {
+    return this.content.jobs?.find((j) => j.id === id);
+  }
+
+  /** Moves a job along when the worker reaches the next place, and pays at the end. */
+  private work(p: PlayerState): SimEvent[] {
+    const job = p.job && this.job(p.job.id);
+    if (!p.job || !job) return [];
+    const target = this.anchors.get(job.steps[p.job.step]!.anchor);
+    if (!target || target.district.id !== p.district || Math.hypot(target.anchor.x - p.x, target.anchor.z - p.z) > JOB_REACH) return [];
+    p.job.step += 1;
+    if (p.job.step >= job.steps.length) {
+      p.job.step = 0;
+      p.job.round += 1;
+    }
+    if (p.job.round < job.rounds) return [{ type: "jobProgress", playerId: p.id, job: job.id, next: job.steps[p.job.step]!.label }];
+    p.job = null;
+    p.purse += job.pay;
+    p.worked[job.id] = absoluteDay(this.state.clock);
+    return [{ type: "jobDone", playerId: p.id, job: job.id, pay: job.pay }];
   }
 
   /** The district new players arrive in. */
@@ -173,6 +219,8 @@ export class World {
       this.lastSlot = hour.slot;
       events.push({ type: "hourChanged", label: hour.label, slot: hour.slot });
     }
+    // Hunger: a full stomach lasts a day.
+    for (const p of Object.values(s.players)) p.fed = Math.max(0, p.fed - (dt * s.timeScale) / 60 / 14.4);
     // When time is accelerated, people hurry in proportion so routines keep up with the clock.
     const stride = WALK_SPEED * dt * Math.max(1, s.timeScale / 30);
 
@@ -181,7 +229,7 @@ export class World {
         this.follow(npc, stride);
         continue;
       }
-      const entry = routineFor(this.profiles.get(npc.id)!, hour.slot);
+      const entry = this.entryFor(this.profiles.get(npc.id)!);
       if (!entry) continue;
       if (entry.at !== npc.at || entry.doing !== npc.doing) {
         npc.at = entry.at;
@@ -273,7 +321,7 @@ export class World {
     switch (cmd.type) {
       case "join": {
         const { spawn, id } = (cmd.district && this.district(cmd.district)) || this.home;
-        s.players[cmd.playerId] = { id: cmd.playerId, name: cmd.name, role: cmd.role, district: id, x: spawn.x, z: spawn.z, heading: spawn.heading };
+        s.players[cmd.playerId] = { id: cmd.playerId, name: cmd.name, role: cmd.role, district: id, x: spawn.x, z: spawn.z, heading: spawn.heading, purse: 0, inventory: {}, fed: 70, job: null, worked: {} };
         this.lastMoveAt.set(cmd.playerId, this.elapsed);
         return [{ type: "playerJoined", playerId: cmd.playerId }];
       }
@@ -299,7 +347,7 @@ export class World {
         // Walking out along a road that leads to another district carries the player there.
         const road = district.anchors.find((a) => a.to && Math.hypot(a.x - p.x, a.z - p.z) < TRAVEL_RADIUS);
         const arrival = road && this.anchors.get(road.to!);
-        if (!road || !arrival) return [];
+        if (!road || !arrival) return this.work(p);
         const heading = arrival.anchor.heading ?? 0;
         Object.assign(p, {
           district: arrival.district.id, heading,
@@ -307,6 +355,69 @@ export class World {
           z: arrival.anchor.z + Math.cos(heading) * (TRAVEL_RADIUS + 2.5),
         });
         return [{ type: "playerTravelled", playerId: p.id, district: p.district, via: road.id }];
+      }
+      case "endow": {
+        const p = s.players[cmd.playerId];
+        if (p) Object.assign(p, structuredClone(cmd.keep));
+        return [];
+      }
+      case "buy": {
+        const p = s.players[cmd.playerId];
+        const npc = s.npcs[cmd.npcId];
+        const good = this.content.goods?.find((g) => g.id === cmd.good);
+        if (!p || !npc) return [];
+        const refuse = (reason: "too_far" | "not_sold" | "cannot_afford"): SimEvent[] => [{ type: "refused", playerId: p.id, reason }];
+        if (!npc.present || npc.district !== p.district || Math.hypot(npc.x - p.x, npc.z - p.z) > REACH) return refuse("too_far");
+        if (!good || !this.profiles.get(npc.id)?.sells?.includes(good.id)) return refuse("not_sold");
+        const price = priceOf(good, s.clock);
+        if (p.purse < price) return refuse("cannot_afford");
+        p.purse -= price;
+        p.inventory[good.id] = (p.inventory[good.id] ?? 0) + 1;
+        return [{ type: "bought", playerId: p.id, npcId: npc.id, good: good.id, price }];
+      }
+      case "eat": {
+        const p = s.players[cmd.playerId];
+        const good = this.content.goods?.find((g) => g.id === cmd.good);
+        if (!p) return [];
+        if (!good?.food || !p.inventory[good.id]) return [{ type: "refused", playerId: p.id, reason: "nothing_to_eat" }];
+        if ((p.inventory[good.id] -= 1) <= 0) delete p.inventory[good.id];
+        p.fed = Math.min(100, p.fed + good.food);
+        return [{ type: "ate", playerId: p.id, good: good.id }];
+      }
+      case "takeJob": {
+        const p = s.players[cmd.playerId];
+        const npc = s.npcs[cmd.npcId];
+        if (!p || !npc) return [];
+        const refuse = (reason: "too_far" | "no_work" | "worked_today" | "busy"): SimEvent[] => [{ type: "refused", playerId: p.id, reason }];
+        if (!npc.present || npc.district !== p.district || Math.hypot(npc.x - p.x, npc.z - p.z) > REACH) return refuse("too_far");
+        const job = this.job(this.profiles.get(npc.id)?.hires);
+        if (!job) return refuse("no_work");
+        if (p.job) return refuse("busy");
+        if (p.worked[job.id] === absoluteDay(s.clock)) return refuse("worked_today");
+        p.job = { id: job.id, round: 0, step: 0 };
+        return [{ type: "jobTaken", playerId: p.id, job: job.id }];
+      }
+      case "quitJob": {
+        const p = s.players[cmd.playerId];
+        if (p) p.job = null;
+        return [];
+      }
+      case "give": {
+        // Only coins and goods can change hands between players: nothing else about a person is transferable.
+        const p = s.players[cmd.playerId];
+        const to = s.players[cmd.to];
+        if (!p || !to || p === to) return [];
+        if (to.district !== p.district || Math.hypot(to.x - p.x, to.z - p.z) > REACH) return [{ type: "refused", playerId: p.id, reason: "too_far" }];
+        const coins = Math.max(0, Math.trunc(cmd.coins ?? 0));
+        const good = cmd.good && p.inventory[cmd.good] ? cmd.good : null;
+        if ((!coins && !good) || coins > p.purse) return [{ type: "refused", playerId: p.id, reason: "nothing_to_give" }];
+        p.purse -= coins;
+        to.purse += coins;
+        if (good) {
+          if ((p.inventory[good] -= 1) <= 0) delete p.inventory[good];
+          to.inventory[good] = (to.inventory[good] ?? 0) + 1;
+        }
+        return [{ type: "gave", playerId: p.id, to: to.id, coins, good }];
       }
       case "guide": {
         const npc = s.npcs[cmd.npcId];

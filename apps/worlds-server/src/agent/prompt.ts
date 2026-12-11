@@ -96,13 +96,14 @@ export function turnMessage(opts: {
   text: string;
   /** Set when the NPC is walking with the visitor as their guide. */
   guiding?: { district: string; nearby: string[] };
+  context?: string[];
 }): string {
   const hour = romanHour(opts.clock);
   const recent = opts.recent.map((e) => `Visitor: ${e.player}\nYou: ${e.npc}`).join("\n");
   return `THE MOMENT
 Date: ${formatDate(opts.clock)} (${season(opts.clock.day)}). Time: ${hour.period === "day" ? `the ${hour.label} of the day` : `night, ${hour.label}`}.
 You are ${opts.place}, ${opts.npc.doing}.
-${opts.clock.year === PROFILE_YEAR ? "" : `Your profile describes you as you are in 2 BC, and today is ${opts.clock.year < PROFILE_YEAR ? "earlier" : "later"} than that by ${Math.abs(opts.clock.year - PROFILE_YEAR)} years. Adjust your age and circumstances to fit today. If you would be a child, or not yet in Rome, speak instead as an older relative or predecessor in the same trade and place, with the same outlook. Set invented to true.\n`}${opts.guiding ? `You have agreed to show this visitor around, and are walking beside them in the ${opts.guiding.district}. Close by: ${opts.guiding.nearby.join("; ") || "nothing remarkable"}. If they ask what something is, tell them what you know of it, in your own voice.\n` : ""}
+${opts.clock.year === PROFILE_YEAR ? "" : `Your profile describes you as you are in 2 BC, and today is ${opts.clock.year < PROFILE_YEAR ? "earlier" : "later"} than that by ${Math.abs(opts.clock.year - PROFILE_YEAR)} years. Adjust your age and circumstances to fit today. If you would be a child, or not yet in Rome, speak instead as an older relative or predecessor in the same trade and place, with the same outlook. Set invented to true.\n`}${opts.guiding ? `You have agreed to show this visitor around, and are walking beside them in the ${opts.guiding.district}. Close by: ${opts.guiding.nearby.join("; ") || "nothing remarkable"}. If they ask what something is, tell them what you know of it, in your own voice.\n` : ""}${opts.context?.length ? `${opts.context.join("\n")}\n` : ""}
 WHAT THE CITY IS TALKING ABOUT
 ${newsFor(opts.profile, opts.clock, opts.news)}
 

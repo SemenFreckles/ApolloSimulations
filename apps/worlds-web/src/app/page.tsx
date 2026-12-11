@@ -26,7 +26,7 @@ export default function Menu() {
   }, []);
 
   const enter = (resume: boolean) => {
-    const next = { ...s, name: s.name.trim() || "Viator", roleText: s.roleText.trim(), day: Math.min(s.day, MONTH_DAYS[s.month - 1]!), resume };
+    const next: Settings = { ...s, world: "private", name: s.name.trim() || "Viator", roleText: s.roleText.trim(), day: Math.min(s.day, MONTH_DAYS[s.month - 1]!), resume };
     saveSettings(next);
     localStorage.setItem("worlds.last", JSON.stringify(next));
     router.push("/world");
@@ -40,6 +40,11 @@ export default function Menu() {
         Your own Rome, in the reign of Augustus: the Forum, the Subura and the Tiber docks, and the people who live and work
         there. Only you are in it. You can stop time, skip ahead, save any moment and come back to it, or change what happens.
       </p>
+
+      <a href="/aeterna" className="mt-6 block rounded-lg border border-edge bg-panel p-4 hover:border-ochre">
+        <span className="font-serif text-lg">Or: Roma Aeterna, the shared city →</span>
+        <span className="mt-1 block text-sm text-dim">One Rome for everyone, running on its own calendar. Arrive at the docks with nothing, find work, and meet other real people among the simulated ones.</span>
+      </a>
 
       {hasWorld && (
         <div className="mt-6 rounded-lg border border-ochre/60 bg-panel p-4">

@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { useEffect, useImperativeHandle, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { insideSolid, romanHour, type District } from "@apollo/sim-core";
-import { busyAt, type Live, type NpcPublic } from "@/lib/live";
+import { busyAt, type Live, type NpcPublic, type SceneInfo } from "@/lib/live";
 import { BuildingMesh } from "./buildings";
 
 export interface SceneHandle {
@@ -188,6 +188,146 @@ function Npcs({ live, npcs, onNear, labels }: { live: RefObject<Live>; npcs: Npc
   );
 }
 
+/** Body and head in one geometry; vertex colours keep the head skin-toned under the instance tint. */
+function figureGeometry() {
+  const body = new THREE.CapsuleGeometry(0.23, 0.8, 3, 8).translate(0, -0.12, 0);
+  const head = new THREE.SphereGeometry(0.15, 8, 8).translate(0, 0.72, 0);
+  const paint = (g: THREE.BufferGeometry, c: [number, number, number]) =>
+    g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position!.count }, () => c).flat(), 3));
+  paint(body, [1, 1, 1]);
+  paint(head, [1.25, 1.0, 0.85]);
+  return mergeGeometries([body, head])!;
+}
+
+/** Other real people. Their names are drawn by the HUD in white, to tell them from simulated people. */
+function Others({ live, others, onNear, labels }: { live: RefObject<Live>; others: { id: string; color: string }[]; onNear: (id: string | null) => void; labels: RefObject<Map<string, HTMLDivElement>> }) {
+  const groups = useRef(new Map<string, THREE.Group>());
+  const v = useMemo(() => new THREE.Vector3(), []);
+  const near = useRef<string | null>(null);
+
+  useFrame((state, dt) => {
+    const { player } = live.current;
+    let best: string | null = null;
+    let bestDist = TALK_RANGE;
+    for (const o of others) {
+      const g = groups.current.get(o.id);
+      const target = live.current.others.get(o.id);
+      const label = labels.current.get(o.id);
+      // Someone inside our personal space, when the boundary is on, fades from view.
+      const shown = !!target && !live.current.hidden.has(o.id);
+      if (g) g.visible = shown;
+      if (!g || !target || !shown) {
+        if (label) label.style.display = "none";
+        continue;
+      }
+      if (Math.hypot(target.x - g.position.x, target.z - g.position.z) > 12) g.position.set(target.x, 0, target.z);
+      const k = Math.min(1, dt * 10);
+      const moved = Math.hypot(target.x - g.position.x, target.z - g.position.z) > 0.05;
+      g.position.x += (target.x - g.position.x) * k;
+      g.position.z += (target.z - g.position.z) * k;
+      g.rotation.y += Math.atan2(Math.sin(target.h - g.rotation.y), Math.cos(target.h - g.rotation.y)) * k;
+      g.position.y = moved ? Math.abs(Math.sin(state.clock.elapsedTime * 8 + g.position.x)) * 0.05 : 0;
+      const dist = Math.hypot(g.position.x - player.x, g.position.z - player.z);
+      if (label) {
+        v.set(g.position.x, 2.05, g.position.z).project(state.camera);
+        const visible = dist < 60 && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+        label.style.display = visible ? "block" : "none";
+        if (visible) label.style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * state.size.width}px, ${((1 - v.y) / 2) * state.size.height}px)`;
+      }
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = o.id;
+      }
+    }
+    if (best !== near.current) {
+      near.current = best;
+      onNear(best);
+    }
+  });
+
+  return (
+    <>
+      {others.map((o) => (
+        <group key={o.id} visible={false} ref={(g) => { if (g) groups.current.set(o.id, g); else groups.current.delete(o.id); }}>
+          <Figure color={o.color} accent={null} toga={false} />
+        </group>
+      ))}
+    </>
+  );
+}
+
+/**
+ * The crowd at a staged public event: scenery, like the passers-by. Its size and where it
+ * stands are part of the reconstruction described in the scene's Historian's Note.
+ */
+function Gathering({ district, crowd }: { district: District; crowd: SceneInfo["crowd"] }) {
+  const mesh = useRef<THREE.InstancedMesh>(null!);
+  const geometry = useMemo(figureGeometry, []);
+  const people = useMemo(() => {
+    let seed = 99;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const list: { x: number; z: number; h: number; face: number; color: string; phase: number }[] = [];
+    for (let tries = 0; list.length < crowd.n && tries < crowd.n * 6; tries++) {
+      const a = rnd() * Math.PI * 2;
+      const d = Math.sqrt(rnd()) * crowd.r;
+      const x = crowd.x + Math.cos(a) * d;
+      const z = crowd.z + Math.sin(a) * d;
+      if (insideSolid(district, x, z, 0.6)) continue;
+      // Mostly togas and holiday whites, with working clothes among them.
+      const color = rnd() < 0.45 ? "#e4dccb" : TUNICS[Math.floor(rnd() * TUNICS.length)]!;
+      list.push({ x, z, h: 0.92 + rnd() * 0.16, face: Math.atan2(crowd.x - x, crowd.z - z) + (rnd() - 0.5), color, phase: rnd() * 6 });
+    }
+    return list;
+  }, [district, crowd]);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  useEffect(() => {
+    const c = new THREE.Color();
+    people.forEach((p, i) => mesh.current.setColorAt(i, c.set(p.color)));
+    if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
+  }, [people]);
+
+  useFrame((state) => {
+    people.forEach((p, i) => {
+      dummy.position.set(p.x, 0.82 * p.h + Math.max(0, Math.sin(state.clock.elapsedTime * 1.3 + p.phase) - 0.92) * 0.6, p.z);
+      dummy.rotation.y = p.face + Math.sin(state.clock.elapsedTime * 0.4 + p.phase) * 0.25;
+      dummy.scale.set(1, p.h, 1);
+      dummy.updateMatrix();
+      mesh.current.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.current.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={mesh} args={[geometry, undefined, people.length]} frustumCulled={false}>
+      <meshStandardMaterial roughness={1} vertexColors />
+    </instancedMesh>
+  );
+}
+
+/** Where your work wants you next: an interface aid, not part of the city. */
+function Marker({ at }: { at: { x: number; z: number } }) {
+  const g = useRef<THREE.Group>(null!);
+  useFrame((state) => {
+    g.current.position.y = 2.9 + Math.sin(state.clock.elapsedTime * 2.5) * 0.18;
+    g.current.rotation.y = state.clock.elapsedTime;
+  });
+  return (
+    <group position={[at.x, 0, at.z]}>
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.04, 0]}>
+        <ringGeometry args={[1.5, 1.8, 32]} />
+        <meshBasicMaterial color="#e0a83a" transparent opacity={0.8} />
+      </mesh>
+      <group ref={g}>
+        <mesh rotation-x={Math.PI}>
+          <coneGeometry args={[0.35, 0.8, 4]} />
+          <meshBasicMaterial color="#e0a83a" />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 const TUNICS = ["#a08462", "#8a6f4e", "#b9a27a", "#6f5a44", "#9a7b5c", "#c9b99a", "#7d6a58", "#8c5a44", "#5f6b55"];
 
 /**
@@ -208,16 +348,7 @@ function Crowd({ live, district }: { live: RefObject<Live>; district: District }
     );
   }, [district]);
   const dummy = useMemo(() => new THREE.Object3D(), []);
-  // Body and head in one geometry; vertex colours keep the head skin-toned under the instance tint.
-  const geometry = useMemo(() => {
-    const body = new THREE.CapsuleGeometry(0.23, 0.8, 3, 8).translate(0, -0.12, 0);
-    const head = new THREE.SphereGeometry(0.15, 8, 8).translate(0, 0.72, 0);
-    const paint = (g: THREE.BufferGeometry, c: [number, number, number]) =>
-      g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position!.count }, () => c).flat(), 3));
-    paint(body, [1, 1, 1]);
-    paint(head, [1.25, 1.0, 0.85]);
-    return mergeGeometries([body, head])!;
-  }, []);
+  const geometry = useMemo(figureGeometry, []);
 
   useEffect(() => {
     const c = new THREE.Color();
@@ -257,7 +388,7 @@ function Crowd({ live, district }: { live: RefObject<Live>; district: District }
   );
 }
 
-function Player({ live, district, onMove }: { live: RefObject<Live>; district: District; onMove: (x: number, z: number, heading: number) => void }) {
+function Player({ live, district, onMove, color }: { live: RefObject<Live>; district: District; onMove: (x: number, z: number, heading: number) => void; color: string }) {
   const { camera, gl } = useThree();
   const body = useRef<THREE.Group>(null!);
   const lastSent = useRef(0);
@@ -326,12 +457,12 @@ function Player({ live, district, onMove }: { live: RefObject<Live>; district: D
 
   return (
     <group ref={body} visible={false}>
-      <Figure color="#7c8a6a" accent="#4d5a40" toga={false} />
+      <Figure color={color} accent={null} toga={false} />
     </group>
   );
 }
 
-function World({ live, district, npcs, onNear, onMove, handle, labels }: SceneProps) {
+function World({ live, district, npcs, onNear, onMove, handle, labels, others, onNearPlayer, otherLabels, gathering, marker, selfColor }: SceneProps) {
   const buildings = useRef<THREE.Group>(null!);
   const { camera } = useThree();
   const ray = useMemo(() => new THREE.Raycaster(undefined, undefined, 0.1, 260), []);
@@ -357,7 +488,10 @@ function World({ live, district, npcs, onNear, onMove, handle, labels }: ScenePr
       </group>
       <Crowd live={live} district={district} />
       <Npcs live={live} npcs={npcs} onNear={onNear} labels={labels} />
-      <Player live={live} district={district} onMove={onMove} />
+      <Others live={live} others={others} onNear={onNearPlayer} labels={otherLabels} />
+      {gathering && <Gathering district={district} crowd={gathering} />}
+      {marker && <Marker at={marker} />}
+      <Player live={live} district={district} onMove={onMove} color={selfColor} />
     </>
   );
 }
@@ -370,6 +504,12 @@ interface SceneProps {
   onMove: (x: number, z: number, heading: number) => void;
   handle: RefObject<SceneHandle | null>;
   labels: RefObject<Map<string, HTMLDivElement>>;
+  others: { id: string; color: string }[];
+  onNearPlayer: (id: string | null) => void;
+  otherLabels: RefObject<Map<string, HTMLDivElement>>;
+  gathering: SceneInfo["crowd"] | null;
+  marker: { x: number; z: number } | null;
+  selfColor: string;
 }
 
 export default function Scene(props: SceneProps) {

@@ -119,6 +119,62 @@ export interface NpcProfile {
   /** Lines used when the language model is unavailable, keyed by topic keyword. */
   fallback: Record<string, string>;
   guide?: boolean;
+  /** Ids of goods this person sells. */
+  sells?: string[];
+  /** Id of the job this person will give to someone who asks. */
+  hires?: string;
+  /** Set for people ordinary visitors cannot simply walk up to: the least rank that may address them. */
+  access?: "equestrian";
+}
+
+/** Something that can be bought, carried and (if food) eaten. Prices are in asses. */
+export interface Good {
+  id: string;
+  name: string;
+  basePrice: number;
+  /** How much hunger one of these takes away (0-100). */
+  food?: number;
+  /** True if the price follows the grain supply. */
+  grain?: boolean;
+  certainty: Certainty;
+}
+
+/** Day labour: go to each place in turn, for a number of rounds, and be paid at the end. */
+export interface Job {
+  id: string;
+  employer: string;
+  title: string;
+  /** What the work is, as the employer would put it. */
+  brief: string;
+  steps: { anchor: string; label: string }[];
+  rounds: number;
+  /** Pay in asses for the whole job. */
+  pay: number;
+  certainty: Certainty;
+}
+
+/** Where someone is during a dated event, instead of their ordinary day. */
+export interface Appearance {
+  eventId: string;
+  npcId: string;
+  /** Day hours (1-12) of the event's date. */
+  hours: number[];
+  at: string;
+  doing: string;
+}
+
+/** A dated public event staged in a district: who gathers where, and what is proclaimed. */
+export interface Scene {
+  eventId: string;
+  district: string;
+  hours: number[];
+  /** What a bystander sees going on. */
+  description: string;
+  /** Where the crowd packs in. The renderer draws it; the simulation does not model each person. */
+  crowd: { x: number; z: number; r: number; n: number };
+  /** Lines called out by a herald at the start of given hours. */
+  announcements: { hora: number; text: string; original?: string }[];
+  noteId?: string;
 }
 
 export interface Content {
@@ -126,6 +182,10 @@ export interface Content {
   npcs: NpcProfile[];
   notes: Note[];
   news: NewsItem[];
+  goods?: Good[];
+  jobs?: Job[];
+  appearances?: Appearance[];
+  scenes?: Scene[];
 }
 
 // ── World state (dynamic) ───────────────────────────────────────
@@ -156,7 +216,19 @@ export interface PlayerState {
   x: number;
   z: number;
   heading: number;
+  /** Money, in asses (4 asses = 1 sestertius, 16 = 1 denarius). */
+  purse: number;
+  inventory: Record<string, number>;
+  /** 100 = just eaten, 0 = hungry. Falls over a day. Hunger slows a player; it never harms them. */
+  fed: number;
+  /** Work in hand: which job, which round, and which place to go to next. */
+  job: { id: string; round: number; step: number } | null;
+  /** The absolute day on which each job was last finished: one hiring per job per day. */
+  worked: Record<string, number>;
 }
+
+/** The parts of a player that outlive a session. */
+export type PlayerKeep = Pick<PlayerState, "purse" | "inventory" | "fed" | "worked">;
 
 export interface WorldState {
   clock: Clock;
@@ -173,6 +245,12 @@ export type Command =
   | { type: "move"; playerId: string; district: string; x: number; z: number; heading: number }
   | { type: "jump"; clock: Clock }
   | { type: "place"; playerId: string; district: string; x: number; z: number; heading: number }
+  | { type: "buy"; playerId: string; npcId: string; good: string }
+  | { type: "eat"; playerId: string; good: string }
+  | { type: "takeJob"; playerId: string; npcId: string }
+  | { type: "quitJob"; playerId: string }
+  | { type: "give"; playerId: string; to: string; coins?: number; good?: string }
+  | { type: "endow"; playerId: string; keep: Partial<PlayerKeep> }
   | { type: "guide"; playerId: string; npcId: string; on: boolean; summon?: boolean }
   | { type: "setTime"; paused?: boolean; timeScale?: number };
 
@@ -183,4 +261,11 @@ export type SimEvent =
   | { type: "playerJoined"; playerId: string }
   | { type: "playerLeft"; playerId: string }
   | { type: "playerTravelled"; playerId: string; district: string; via: string }
+  | { type: "bought"; playerId: string; npcId: string; good: string; price: number }
+  | { type: "ate"; playerId: string; good: string }
+  | { type: "jobTaken"; playerId: string; job: string }
+  | { type: "jobProgress"; playerId: string; job: string; next: string }
+  | { type: "jobDone"; playerId: string; job: string; pay: number }
+  | { type: "gave"; playerId: string; to: string; coins: number; good: string | null }
+  | { type: "refused"; playerId: string; reason: "too_far" | "not_sold" | "cannot_afford" | "no_work" | "worked_today" | "busy" | "nothing_to_eat" | "nothing_to_give" }
   | { type: "rejected"; playerId: string; reason: string };

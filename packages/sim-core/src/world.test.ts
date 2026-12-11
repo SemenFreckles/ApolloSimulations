@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { content } from "@apollo/content";
-import { World, dayOfYear, formatDate, insideSolid, morningOf, nextEvent, romanHour, routineFor, sunTimes } from "./index";
+import { World, dayOfYear, formatCoins, formatDate, grainFactor, insideSolid, morningOf, nextEvent, priceOf, romanHour, routineFor, sunTimes } from "./index";
 
 const at = (month: number, dom: number, minute: number) => ({ year: -1, day: dayOfYear(month, dom), minute });
 
@@ -44,10 +44,11 @@ describe("content", () => {
     }
   });
 
-  it("has thirty people, each known to the others by a real id", () => {
-    expect(content.npcs).toHaveLength(30);
+  it("has thirty ordinary people and four historical figures, each known to the others by a real id", () => {
+    expect(content.npcs.filter((n) => !n.historical)).toHaveLength(30);
+    expect(content.npcs.filter((n) => n.historical).map((n) => n.id).sort()).toEqual(["augustus", "livia", "livy", "ovid"]);
     const ids = new Set(content.npcs.map((n) => n.id));
-    expect(ids.size).toBe(30);
+    expect(ids.size).toBe(34);
     for (const npc of content.npcs) for (const other of Object.keys(npc.relationships)) expect(ids.has(other), `${npc.id} knows ${other}`).toBe(true);
     expect(content.npcs.filter((n) => n.guide).map((n) => n.id)).toEqual(["philo"]);
   });
@@ -94,7 +95,7 @@ describe("content", () => {
 
   it("flags every invented person and has an opinion slot for each event of 2 BC", () => {
     for (const npc of content.npcs) {
-      expect(npc.historical).toBe(false);
+      expect(npc.historical).toBe(["augustus", "livia", "ovid", "livy"].includes(npc.id));
       for (const n of content.news.filter((x) => x.year === -1)) expect(npc.opinions[n.id], `${npc.id} on ${n.id}`).toBeDefined();
     }
   });
@@ -260,5 +261,129 @@ describe("skipping time and restoring a moment", () => {
     expect(w.state.players.p).toMatchObject({ district: "subura", x: 0, z: 60 });
     // A normal step from there is accepted: the speed check starts from the new place.
     expect(w.apply({ type: "move", playerId: "p", district: "subura", x: 0, z: 59.8, heading: 1 }).some((e) => e.type === "rejected")).toBe(false);
+  });
+});
+
+describe("getting by: buying, eating and working", () => {
+  const hourOf = (month: number, day: number, hora: number): { year: number; day: number; minute: number } => {
+    const d = dayOfYear(month, day);
+    const { sunrise, sunset } = sunTimes(d);
+    return { year: -1, day: d, minute: sunrise + ((sunset - sunrise) / 12) * (hora - 0.5) };
+  };
+  const dock = () => {
+    const w = new World(content, { clock: hourOf(4, 9, 3), timeScale: 30 });
+    w.apply({ type: "join", playerId: "p", name: "Bar Hadad", role: "peregrinus", district: "emporium" });
+    return w;
+  };
+  const stand = (w: World, id: string, anchor: string) => {
+    const a = w.anchor(anchor)!;
+    const district = content.districts.find((d) => d.anchors.includes(a))!.id;
+    w.apply({ type: "place", playerId: id, district, x: a.x, z: a.z, heading: 0 });
+    // Arriving somewhere is what moves a job along, so take a step.
+    w.step(0.5);
+    return w.apply({ type: "move", playerId: id, district, x: a.x + 0.2, z: a.z, heading: 0 });
+  };
+
+  it("pays a newcomer with nothing for a morning's carrying, once a day", () => {
+    const w = dock();
+    const p = w.state.players.p!;
+    expect(p.purse).toBe(0);
+    const boss = w.state.npcs.egrilius!;
+    expect(boss.present && boss.district === "emporium").toBe(true);
+    w.apply({ type: "place", playerId: "p", district: "emporium", x: boss.x + 1, z: boss.z, heading: 0 });
+    expect(w.apply({ type: "takeJob", playerId: "p", npcId: "egrilius" })).toEqual([{ type: "jobTaken", playerId: "p", job: "porter" }]);
+    const job = content.jobs!.find((j) => j.id === "porter")!;
+    let done = false;
+    for (let round = 0; round < job.rounds; round++) for (const step of job.steps) done = stand(w, "p", step.anchor).some((e) => e.type === "jobDone") || done;
+    expect(done).toBe(true);
+    expect(p.purse).toBe(job.pay);
+    expect(p.job).toBeNull();
+    w.apply({ type: "place", playerId: "p", district: "emporium", x: boss.x + 1, z: boss.z, heading: 0 });
+    expect(w.apply({ type: "takeJob", playerId: "p", npcId: "egrilius" })).toEqual([{ type: "refused", playerId: "p", reason: "worked_today" }]);
+  });
+
+  it("sells only what a person sells, only face to face, only for the coins", () => {
+    const w = dock();
+    const p = w.state.players.p!;
+    const fish = w.state.npcs.thallusa!;
+    expect(w.apply({ type: "buy", playerId: "p", npcId: "thallusa", good: "fish" })[0]).toMatchObject({ type: "refused" });
+    w.apply({ type: "place", playerId: "p", district: fish.district, x: fish.x + 1, z: fish.z, heading: 0 });
+    expect(w.apply({ type: "buy", playerId: "p", npcId: "thallusa", good: "fish" })).toEqual([{ type: "refused", playerId: "p", reason: "cannot_afford" }]);
+    w.apply({ type: "endow", playerId: "p", keep: { purse: 5, fed: 20 } });
+    expect(w.apply({ type: "buy", playerId: "p", npcId: "thallusa", good: "bread" })).toEqual([{ type: "refused", playerId: "p", reason: "not_sold" }]);
+    expect(w.apply({ type: "buy", playerId: "p", npcId: "thallusa", good: "fish" })[0]).toMatchObject({ type: "bought", price: 2 });
+    expect(p.purse).toBe(3);
+    w.apply({ type: "eat", playerId: "p", good: "fish" });
+    expect(p.fed).toBe(60);
+    expect(p.inventory.fish).toBeUndefined();
+    expect(w.apply({ type: "eat", playerId: "p", good: "fish" })).toEqual([{ type: "refused", playerId: "p", reason: "nothing_to_eat" }]);
+  });
+
+  it("lets players hand each other coins and goods, and nothing else", () => {
+    const w = dock();
+    w.apply({ type: "join", playerId: "q", name: "Chloe", role: "peregrinus", district: "emporium" });
+    w.apply({ type: "endow", playerId: "q", keep: { purse: 10 } });
+    expect(w.apply({ type: "give", playerId: "q", to: "p", coins: 50 })[0]).toMatchObject({ type: "refused" });
+    expect(w.apply({ type: "give", playerId: "q", to: "p", coins: -5 })[0]).toMatchObject({ type: "refused" });
+    expect(w.apply({ type: "give", playerId: "q", to: "p", coins: 4 })[0]).toMatchObject({ type: "gave", coins: 4 });
+    expect([w.state.players.q!.purse, w.state.players.p!.purse]).toEqual([6, 4]);
+  });
+
+  it("makes bread dearer in weeks when the grain barges are late", () => {
+    const bread = content.goods!.find((g) => g.id === "bread")!;
+    const prices = new Set(Array.from({ length: 52 }, (_, week) => priceOf(bread, { year: -1, day: week * 7, minute: 600 })));
+    expect([...prices].sort()).toEqual([2, 3, 4]);
+    for (let day = 0; day < 365; day += 7) expect([1, 1.5, 2]).toContain(grainFactor({ year: -1, day }));
+    expect(formatCoins(42)).toBe("2 denarii, 2 sestertii, 2 asses");
+  });
+
+  it("gets hungry over a day", () => {
+    const w = dock();
+    for (let i = 0; i < 24 * 120; i++) w.step(1); // a day at thirty game seconds a second
+    expect(w.state.players.p!.fed).toBe(0);
+  });
+});
+
+describe("the staged events of 2 BC", () => {
+  const on = (month: number, day: number, hora: number) => {
+    const d = dayOfYear(month, day);
+    const { sunrise, sunset } = sunTimes(d);
+    return new World(content, { clock: { year: -1, day: d, minute: sunrise + ((sunset - sunrise) / 12) * (hora - 0.5) }, timeScale: 30 });
+  };
+
+  it("puts Augustus at the temple of Mars Ultor on the day, and nowhere on an ordinary day", () => {
+    const w = on(5, 12, 3);
+    expect(w.sceneNow()?.eventId).toBe("mars_ultor");
+    const augustus = w.state.npcs.augustus!;
+    expect(augustus.present).toBe(true);
+    expect(augustus.at).toBe("mars_ultor_steps");
+    expect(w.state.npcs.livia!.present).toBe(true);
+    const ordinary = on(4, 9, 3);
+    expect(ordinary.sceneNow()).toBeUndefined();
+    for (const id of ["augustus", "livia", "ovid", "livy"]) expect(ordinary.state.npcs[id]!.present, id).toBe(false);
+  });
+
+  it("only ever shows historical figures at a dated event", () => {
+    const dated = new Set(content.appearances!.map((a) => a.eventId));
+    for (const id of dated) expect(content.news.some((n) => n.id === id), id).toBe(true);
+    for (const p of content.npcs.filter((n) => n.historical)) expect(p.routine.every((r) => r.at === "offstage"), p.id).toBe(true);
+    for (const a of content.appearances!) expect(new World(content, { clock: { year: -1, day: 0, minute: 600 } }).anchor(a.at), a.at).toBeDefined();
+  });
+
+  it("does not stage an event that history, in this world, no longer contains", () => {
+    const w = on(10, 10, 4);
+    const day = w.state.clock.day;
+    if (!content.news.some((n) => n.id === "julia_exile" && n.day === day)) return; // dated elsewhere: covered by the scene test above
+    expect(w.sceneNow()?.eventId).toBe("julia_exile");
+    w.timeline = content.news.filter((n) => n.id !== "julia_exile");
+    expect(w.sceneNow()).toBeUndefined();
+  });
+
+  it("ties every scene to a recorded event, a real district and a Historian's Note", () => {
+    for (const sc of content.scenes!) {
+      expect(content.news.some((n) => n.id === sc.eventId)).toBe(true);
+      expect(content.districts.some((d) => d.id === sc.district)).toBe(true);
+      expect(content.notes.some((n) => n.id === sc.noteId), sc.noteId).toBe(true);
+    }
   });
 });

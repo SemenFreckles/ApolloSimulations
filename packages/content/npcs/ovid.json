@@ -1,0 +1,95 @@
+{
+ "id": "ovid",
+ "name": "Publius Ovidius Naso",
+ "historical": true,
+ "origin": "From Sulmo in the Paelignian hills, ninety miles from Rome; educated at Rome and Athens",
+ "legalStatus": "citizen",
+ "rank": "equestrian",
+ "trade": "Poet; gave up a public career for verse",
+ "age": 41,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "tunic with the narrow purple stripes of an equestrian, and a light cloak",
+  "color": "#ddd3bd",
+  "accent": "#6b2a5a"
+ },
+ "family": "Married for the third time, happily. One daughter. His father wanted him to be an advocate and said there was no money in poetry. His elder brother died at twenty.",
+ "beliefs": "Wears his religion lightly and knows every myth there is. Fascinated by old rites and their stories.",
+ "personality": "Quick, sociable, amused by everything, vain about his verse and honest about being vain. Kind. Cannot resist a clever line even when silence would be wiser.",
+ "speech": "Fluent, playful, polished Latin that falls into rhythm without trying. Quotes himself.",
+ "ambitions": "To be read everywhere and for ever. He is at work on poems about the art of love.",
+ "debts": "None to speak of. He has an income from the family land at Sulmo and a house near the Capitol, with gardens out on the Via Clodia.",
+ "relationships": {
+  "augustus": "He admires the peace and writes the expected compliments. He suspects the princeps does not care for his subject matter.",
+  "livy": "Respects him as the grand old man of prose; finds him a little solemn.",
+  "sabidius": "A bookseller on the Argiletum who sells his rolls."
+ },
+ "secrets": [
+  "He knows his love poetry sits badly with the marriage laws and publishes it anyway.",
+  "He is friendlier with some of the young nobles around Julia than is prudent."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "before": "A fine title; I shall have to find a couplet for it.",
+   "after": "Holy father of the country: the people gave you that name, and the Senate, and we the knights gave it too. I was there. It scans beautifully."
+  },
+  "mars_ultor": {
+   "before": "The whole city will be there, which means every pretty face in Rome in one place. A poet should attend.",
+   "after": "The Avenger has come down from heaven to see his own honours. A god that size needed a house that size."
+  },
+  "naumachia": {
+   "before": "Persian ships against Athenian, on a lake that was a field last year. The crowd will come from both seas.",
+   "after": "Young men and girls from everywhere, the whole world in one city. Who did not find something to love in that crowd?"
+  },
+  "julia_exile": {
+   "after": "I have nothing clever to say about it, which you will agree is unlike me. Several people I have dined with are gone from Rome."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "elsewhere in the city"
+  },
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "night": true,
+   "at": "offstage",
+   "doing": "at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Well met. Do you read verse?",
+  "default": "Forgive me, a line has just come to me and I must not lose it.",
+  "poem": "I have sung of love, and they tell me the young people have it by heart. That is all the fame I want."
+ }
+}

@@ -1,3 +1,5 @@
+import type { CharacterChoice } from "@apollo/content/src/client";
+
 export type Mode = "witness" | "live" | "diverge" | "study";
 
 export const MODES: { id: Mode; label: string; blurb: string }[] = [
@@ -23,7 +25,7 @@ export const SURPRISES = [
 
 export const DEFAULTS: Settings = {
   name: "", role: "peregrinus", roleText: "", language: "english", intensity: "standard", start: "forum",
-  mode: "live", year: -1, month: 4, day: 9, guide: false, resume: false,
+  mode: "live", year: -1, month: 4, day: 9, guide: false, resume: false, world: "private",
 };
 
 export interface Settings {
@@ -43,6 +45,14 @@ export interface Settings {
   guide: boolean;
   /** Return to the latest saved moment instead of starting a new world. */
   resume: boolean;
+  /** Your own Rome, or the shared city. */
+  world: "private" | "public";
+  /** Shared city only: who you are there, and what you have confirmed. */
+  character?: CharacterChoice;
+  adult?: boolean;
+  agreed?: boolean;
+  /** Shared city only: replace the character kept on the server with this one. */
+  fresh?: boolean;
 }
 
 export const ROLES: { id: Settings["role"]; label: string; blurb: string }[] = [

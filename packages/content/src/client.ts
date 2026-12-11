@@ -12,3 +12,6 @@ export const districts = [forum, subura, emporium] as unknown as District[];
 export const notes = [...forumNotes, ...suburaNotes, ...emporiumNotes] as Note[];
 export const noteById = (id: string | undefined) => notes.find((n) => n.id === id);
 export const districtById = (id: string) => districts.find((d) => d.id === id) ?? districts[0]!;
+export { goods, jobs } from "./economy";
+export { scenes } from "./spine";
+export * from "./characters";

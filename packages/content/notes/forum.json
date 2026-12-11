@@ -80,7 +80,7 @@
    "coins",
    "Cassius Dio 51.19"
   ],
-  "text": "Dedicated by Augustus in 29 BC on the spot where Caesar's body was burned. Its front platform served as a second rostra, decorated with rams from ships captured at Actium. Only the concrete core survives; the fa\u00e7ade follows coin images."
+  "text": "Dedicated by Augustus in 29 BC on the spot where Caesar's body was burned. Its front platform served as a second rostra, decorated with rams from ships captured at Actium. Only the concrete core survives; the façade follows coin images."
  },
  {
   "id": "arch_augustus",
@@ -267,5 +267,66 @@
    "Res Gestae 19"
   ],
   "text": "Augustus lived on the Palatine in a deliberately modest house beside the temple of Apollo he dedicated in 28 BC. Which excavated rooms belong to his house is disputed. The hill is shown as a backdrop with generic houses; nothing on it can be visited yet."
+ },
+ {
+  "id": "historical_figures",
+  "title": "Historical figures",
+  "certainty": "extrapolated",
+  "sources": [
+   "Suetonius",
+   "Cassius Dio",
+   "Tacitus",
+   "Ovid's own poems",
+   "Seneca the Elder",
+   "Quintilian"
+  ],
+  "text": "Augustus, Livia, Ovid and Livy were real, and their characters here follow what ancient writers say of them. Every word they speak to you is invented. Where a line is taken from a source (Augustus's reply on being named Father of his Country, in Suetonius) it is still a translation placed in a new setting. They appear only at dated public events, where they could plausibly have been seen."
+ },
+ {
+  "id": "scene_pater_patriae",
+  "title": "5 February: Father of his Country",
+  "certainty": "reconstructed",
+  "sources": [
+   "Suetonius, Augustus 58",
+   "Res Gestae 35",
+   "Ovid, Fasti 2.119-144",
+   "Fasti Praenestini"
+  ],
+  "text": "Suetonius says the people first offered the title by a deputation and then in the theatre, and that the Senate conferred it in the Senate house through Valerius Messalla; Augustus answered in tears. The date is fixed by a calendar inscription. The crowd outside the Curia, the herald's words and where each person stands are staging, not record."
+ },
+ {
+  "id": "scene_mars_ultor",
+  "title": "12 May: the temple of Mars the Avenger",
+  "certainty": "debated",
+  "sources": [
+   "Res Gestae 21, 29",
+   "Cassius Dio 55.10",
+   "Ovid, Fasti 5.545-598",
+   "Suetonius, Augustus 29"
+  ],
+  "text": "The temple vowed at Philippi in 42 BC was dedicated in 2 BC; Ovid gives 12 May, Dio 1 August. The Parthian standards were placed in its inner shrine, and Dio records games at which 260 lions were killed in the Circus, with Gaius and Lucius Caesar presiding. That Augustus performed the rite himself, and how the ceremony ran, is reconstruction from ordinary Roman practice."
+ },
+ {
+  "id": "scene_naumachia",
+  "title": "The naumachia across the Tiber",
+  "certainty": "debated",
+  "sources": [
+   "Res Gestae 23",
+   "Cassius Dio 55.10",
+   "Ovid, Ars Amatoria 1.171-176"
+  ],
+  "text": "Augustus records a basin 1,800 by 1,200 Roman feet, thirty beaked ships and about 3,000 fighters besides rowers; Dio says the 'Athenians' won. The basin lay across the river, outside the districts modelled here, so what you see is the crowd going over. The day is not recorded; the day after the dedication is an assumption. The men who fought had no choice in it."
+ },
+ {
+  "id": "scene_julia_exile",
+  "title": "The banishment of Julia",
+  "certainty": "extrapolated",
+  "sources": [
+   "Suetonius, Augustus 65",
+   "Velleius Paterculus 2.100",
+   "Cassius Dio 55.10",
+   "Seneca, On Benefits 6.32"
+  ],
+  "text": "Augustus made his daughter's conduct known to the Senate by a letter read by a quaestor, and stayed away himself, out of shame according to Suetonius. Julia was sent to Pandateria; her mother Scribonia went with her. The year is certain. The day, the crowd outside the Senate house and the herald are invention. Ancient accounts of her guilt were written by men who accepted the verdict."
  }
 ]

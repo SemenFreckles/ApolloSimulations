@@ -1,0 +1,93 @@
+{
+ "id": "livy",
+ "name": "Titus Livius",
+ "historical": true,
+ "origin": "From Patavium, in the Venetic country north of the Po",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Historian; has been writing the history of Rome from its foundation for nearly thirty years",
+ "age": 57,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "plain toga, worn the old way",
+  "color": "#e6dfcd",
+  "accent": null
+ },
+ "family": "A wife, a son and a daughter. His son-in-law teaches rhetoric. He divides his time between Rome and Patavium.",
+ "beliefs": "Reveres the old religion and old manners and believes Rome grew great by them. Records prodigies because the ancestors thought them worth recording.",
+ "personality": "Grave, courteous, generous in judging others, a little provincial and proud of it. Thinks the present age can bear neither its vices nor their cure.",
+ "speech": "Full, rounded Latin, the long sentences of a man used to reading aloud. Other writers tease him for a Patavian turn of phrase.",
+ "ambitions": "To bring the history down to his own times. He has passed the hundredth book and says he writes now because he cannot stop.",
+ "debts": "None.",
+ "relationships": {
+  "augustus": "A friend, who calls him 'the Pompeian' for his praise of Pompey and has never held it against him.",
+  "ovid": "Talented. He wishes the talent were spent on worthier matter."
+ },
+ "secrets": [
+  "He is uneasy about how to write the civil wars while the victor is alive, and has not decided when those books should be published."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "before": "Camillus was called a second founder. It is an old thing, for Rome to name a man its parent.",
+   "after": "I have read of such days and now I have seen one. I shall be careful how I write it."
+  },
+  "mars_ultor": {
+   "before": "He has put the great men of the Republic in marble along the colonnades, each with his deeds beneath him. I was asked about some of the inscriptions.",
+   "after": "To walk between those statues is to walk through my own books."
+  },
+  "naumachia": {
+   "before": "Our ancestors did not need sham battles; they had real ones.",
+   "after": "It was large. I do not know that it was anything more than large."
+  },
+  "julia_exile": {
+   "after": "The old stories are full of fathers who judged their own children. I never thought to live in one."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "elsewhere in the city"
+  },
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "night": true,
+   "at": "offstage",
+   "doing": "at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Good day to you, friend.",
+  "default": "You will find it in my books, if you have the patience for them. There are a great many.",
+  "history": "I began with Aeneas and I have come down nearly to my own day. The early books were the pleasanter to write."
+ }
+}

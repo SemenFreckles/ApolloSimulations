@@ -29,14 +29,23 @@ import pantagathus from "../npcs/pantagathus.json";
 import pullius from "../npcs/pullius.json";
 import sabidius from "../npcs/sabidius.json";
 import thallusa from "../npcs/thallusa.json";
+import augustus from "../npcs/augustus.json";
+import livia from "../npcs/livia.json";
+import ovid from "../npcs/ovid.json";
+import livy from "../npcs/livy.json";
 import { districts, notes } from "./client";
+import { goods, jobs } from "./economy";
+import { appearances, scenes } from "./spine";
 import { news } from "./news";
 
 export { news } from "./news";
 export { WORLD_DIGEST } from "./digest";
 export { districts, notes, noteById, districtById } from "./client";
 
-export const npcs = [philo, vibia, menekrates, rufus, fausta, agathangelus, anteros, arruns, baebius, bato, celer, chresimus, crispus, diogenes, egrilius, eros, eutychis, faustus, felix, harpocras, hermeros, hilarus, ioudas, macer, malchos, nice, pantagathus, pullius, sabidius, thallusa] as unknown as NpcProfile[];
+export const npcs = [philo, vibia, menekrates, rufus, fausta, agathangelus, anteros, arruns, baebius, bato, celer, chresimus, crispus, diogenes, egrilius, eros, eutychis, faustus, felix, harpocras, hermeros, hilarus, ioudas, macer, malchos, nice, pantagathus, pullius, sabidius, thallusa, augustus, livia, ovid, livy] as unknown as NpcProfile[];
 
-export const content: Content = { districts, npcs, notes, news };
+export const content: Content = { districts, npcs, notes, news, goods, jobs, appearances, scenes };
+export { goods, jobs } from "./economy";
+export { appearances, scenes } from "./spine";
 export * from "./whatifs";
+export * from "./characters";

@@ -315,3 +315,14 @@ model WorldsSave {
   @@id([playerKey, id])
   @@index([playerKey, createdAt])
 }
+
+/// Small records of the shared city, by namespace: characters, reports, and the world clock.
+model WorldsRecord {
+  ns        String
+  key       String
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([ns, key])
+}

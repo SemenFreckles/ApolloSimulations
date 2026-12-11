@@ -210,3 +210,18 @@ describe("changing history", () => {
     for (let i = 1; i < news.length; i++) expect(absoluteDay(news[i]!)).toBeGreaterThan(absoluteDay(news[i - 1]!));
   });
 });
+
+describe("the first check on what players say to each other", () => {
+  it("lets ordinary and in-period talk through", async () => {
+    const { localCheck } = await import("../moderation");
+    for (const ok of ["Salve! Is there work on the quay?", "Two asses for that loaf? Robbery.", "The grape harvest was poor", "I was a slave once, in Antioch", "Meet me by the Rostra at the third hour"]) expect(localCheck(ok), ok).toBeNull();
+  });
+  it("refuses slurs, sexual abuse and attempts to move the conversation elsewhere", async () => {
+    const { localCheck } = await import("../moderation");
+    expect(localCheck("you stupid wh0re")).toBe("language");
+    expect(localCheck("kill yourself")).toBe("language");
+    expect(localCheck("add me on Discord")).toBe("contact");
+    expect(localCheck("see https://example.com")).toBe("contact");
+    expect(localCheck("mail me at a.b@example.org")).toBe("contact");
+  });
+});

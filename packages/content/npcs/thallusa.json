@@ -115,5 +115,8 @@
   "fish": "Bass, six asses, caught between the bridges, I swear by Hercules. Small fry, one as the handful. Eels if you are brave.",
   "river": "The fish like it where the drain comes out. Do not think about it; the senators do not.",
   "default": "I sell fish, love. Buy or move along, you are blocking the bass."
- }
+ },
+ "sells": [
+  "fish"
+ ]
 }
