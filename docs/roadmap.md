@@ -6,10 +6,10 @@
 |---|---|---|
 | **M1** | Walkable Forum, day/night on Roman seasonal hours, 5 talking NPCs, private mode | **Done** |
 | **M2** | Subura street and Tiber docks joined to the Forum by road, 30 NPCs with routines and persistent per-player memory, Historian's Notes for everything, Guide, language toggle, soundscapes | **Done** |
-| **M3** | Private-mode controls: skip to next event, saves, branching timeline browser, Witness / Live / Diverge / Study | Next |
-| **M4** | Public mode: multiplayer, character creation, economy loop, scripted spine events, safety tools | |
+| **M3** | Private-mode controls: start date and role, skip to next event, branching saves with rewind and comparison, Witness / Live / Diverge / Study | **Done** |
+| **M4** | Public mode: multiplayer, character creation, economy loop, scripted spine events, safety tools | Next |
 
-## Specified but not yet built (stubbed or absent after M2)
+## Specified but not yet built (stubbed or absent after M3)
 
 World
 - The districts are joined at their roads, not by continuous streets: walking out along the
@@ -36,10 +36,33 @@ People
 - Greek or Latin *input* from the player is accepted as text but there is no speech input.
 
 Private mode (Roma Mea)
-- In-world scribe setup scene; a menu page is used instead.
-- Start date selection (31 BC to AD 14; the clock supports it, the UI does not), playing a historical figure.
-- Skip to next event, saves, branches, timeline browser, Diverge consequences, Study mode.
-- Invited companions (the room allows 8 seats; there is no invite flow).
+- **Other years are thin.** Any date from 31 BC to AD 14 can be chosen and people know the right
+  news for it, but the city is built for 2 BC and so is the cast. Outside 2 BC the buildings are
+  not changed (the Forum of Augustus stands in 31 BC), and each person is told to adjust their age
+  and circumstances, or to speak as a predecessor: that is invention, and the world says so.
+- **Events are heard about, not seen.** Skipping to the dedication of Mars Ultor puts you in the
+  city that morning with everyone talking about it. There is no procession, crowd or Augustus on
+  the Rostra yet: staged events are the spine events of M4.
+- **Diverge changes what people know, not what the simulation does.** A change to history
+  rewrites the list of events that people speak of as fact. It does not move, remove or add
+  people or buildings. Julia does not appear; a condemned man is not seen led away.
+- **Changes in your own words need the language model.** Without credentials only the four
+  prepared changes work. Projections from the model are validated for date and length but not
+  fact-checked: they are labelled as reasoned guesses.
+- **Witness and Live differ only in memory** (a witness is not remembered) until NPC actions
+  have consequences. Study adds the guide, self-naming buildings and fuller explanations.
+- Playing a historical figure: a role in your own words is accepted ("Livia", "a senator"), and
+  people react to how you present yourself, but there are no scenes or powers written for it.
+- The scribe at the gate is a framing on the setup page, not an in-world scene.
+- Perspective switching (the same scene through another character's eyes).
+- Scale (zooming out to a map of the empire).
+- Authoring (adding your own characters, places or events).
+- Invited companions (the room allows 8 seats; there is no invite flow) and persistent AI companions.
+- Pain/injury limits: there is no injury in the simulation to limit.
+- Sharing a world as a read-only replay, or importing a private character into the public world.
+- Slow motion below real time. The speeds are pause, real time, ×30, ×120 and ×600.
+- A new Rome clears what people remember of you (your saved moments keep their own copies).
+  Worlds are not yet separate named things: one player has one tree of saved moments.
 
 Public mode (Roma Aeterna): all of it — shared world, character creation, proximity chat,
 emotes, trading, jobs and prices, spine events, block/mute/report, newcomer protection, age gate.
@@ -51,10 +74,11 @@ Safety
 - Not yet: moderation of player-to-player text (no multiplayer yet), reporting, age gate.
 
 Platform
-- Authentication and linking to APOLLO accounts; saves need it.
+- Authentication and linking to APOLLO accounts. Saves and memory hang on an anonymous browser key.
 - PostgreSQL holds NPC memory when it is available (Prisma model `WorldsNpcMemory`); otherwise a
   local JSON file is used. The migration was written by hand and has not been run against a live
-  database in the build environment: `npm run db:deploy` is the first real test of it.
+  database in the build environment: `npm run db:deploy` is the first real test of it. The same
+  goes for saved moments (`WorldsSave`), which fall back to one JSON file per player.
 - Redis: not needed until M4 scale.
 - Deployment recipe for the Colyseus server.
 
@@ -84,6 +108,8 @@ These are shown in the Historian's Notes; listed here so they are not silently a
 - **Grain dole**: Augustus fixed the number of recipients at about 200,000 in 2 BC (*Res Gestae* 15, Dio); the month is unknown, so people speak of a recount "this year".
 - **Ovid's *Ars Amatoria***: books 1–2 are usually dated to about 2 BC–AD 1 from internal references. The bookseller treats it as new; that is a scholarly inference.
 - **Languages on the docks** (Greek, Aramaic, Punic, Egyptian speakers) are typical of the trade; the individuals are invented. Only Latin and Greek are rendered in the original; other speakers use Latin or Greek with the visitor.
+- **The wider timeline** (Actium to the death of Augustus) carries a certainty grade for each date. Attested to the day: Actium, the fall of Alexandria, the triple triumph, the name Augustus, the deaths of Virgil and Horace, the Secular Games, the Ara Pacis, the deaths of Lucius and Gaius Caesar, the adoption and triumph of Tiberius, the death of Augustus. Year or season only, with a placeholder day: the deaths of Marcellus, Agrippa and Drusus, Tiberius's withdrawal to Rhodes, Gaius Caesar's coming of age and departure for the East, the founding of the vigiles, Ovid's exile, the Varian disaster. The return of the standards on 12 May 20 BC is the usual but debated date.
+- **Prepared changes to history** are invention by definition. Each states what it rests on: for example, that Segestes did warn Varus (Tacitus, Velleius), and that Augustus's own adultery law makes a quiet outcome for Julia the least likely part of that scenario.
 - **Seasonal hours** use a simple solar model (no equation of time, no refraction); good to a few minutes.
 
 ## Upgrade path: photoreal and VR

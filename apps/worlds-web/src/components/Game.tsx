@@ -6,8 +6,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TIME_SCALES, type Certainty, type Clock } from "@apollo/sim-core";
 import { districtById, districts, noteById } from "@apollo/content/src/client";
 import { Soundscape } from "@/lib/audio";
-import type { Live, NpcLive, NpcPublic } from "@/lib/live";
-import { loadSettings, playerKey, saveSettings, type Settings } from "@/lib/settings";
+import type { CompareSide, DivergeResult, Live, NpcLive, NpcPublic, TimelineState } from "@/lib/live";
+import { MODES, loadSettings, playerKey, saveSettings, type Settings } from "@/lib/settings";
+import Timeline from "./Timeline";
 import Scene, { type SceneHandle } from "./Scene";
 
 const SERVER = process.env.NEXT_PUBLIC_WORLDS_SERVER || "ws://localhost:2567";
@@ -77,8 +78,18 @@ export default function Game() {
   const [road, setRoad] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const district = districtById(districtId);
+  const [timeline, setTimeline] = useState<TimelineState | null>(null);
+  const [timelineOpen, setTimelineOpen] = useState(false);
+  const [skipOpen, setSkipOpen] = useState(false);
+  const [comparison, setComparison] = useState<{ a: CompareSide | null; b: CompareSide | null } | null>(null);
+  const [divergeResult, setDivergeResult] = useState<DivergeResult | null>(null);
+  const [working, setWorking] = useState(false);
+  const [year, setYear] = useState(-1);
+  const [looking, setLooking] = useState<string | null>(null);
+  const mode = timeline?.mode ?? "live";
 
   const room = useRef<Room | null>(null);
+  const left = useRef(false);
   const scene = useRef<SceneHandle | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const logEnd = useRef<HTMLDivElement>(null);
@@ -93,12 +104,13 @@ export default function Game() {
     correction: null,
     district: start.id,
     audio: null,
+    study: false,
   });
 
   const exit = useCallback(() => {
     // Instant exit: no confirmation. Leave the room and go straight to the menu.
     try {
-      room.current?.send("exit");
+      left.current = true;
       void room.current?.leave();
     } catch {}
     document.exitPointerLock?.();
@@ -115,8 +127,9 @@ export default function Game() {
     setSettings(s);
     let cancelled = false;
     let joined: Room | null = null;
+    left.current = false;
     new Client(SERVER)
-      .create("roma_mea", { ...s, key: playerKey() })
+      .create("roma_mea", { ...s, date: { year: s.year, month: s.month, day: s.day }, key: playerKey() })
       .then((r) => {
         if (cancelled) return void r.leave();
         joined = r;
@@ -126,9 +139,11 @@ export default function Game() {
           live.current.npcs = new Map();
           setDistrictId(id);
         };
-        r.onMessage("init", (m: { you: { district: string; x: number; z: number; heading: number }; npcs: NpcPublic[]; live: boolean }) => {
+        r.onMessage("init", (m: { you: { district: string; x: number; z: number; heading: number }; npcs: NpcPublic[]; live: boolean; resumed: string | null }) => {
           Object.assign(live.current.player, { x: m.you.x, z: m.you.z, heading: m.you.heading });
           enter(m.you.district);
+          localStorage.setItem("worlds.hasWorld", "1");
+          if (s.resume) setToast(m.resumed ? `You are back where you left off: ${m.resumed}.` : "No saved moment was found, so this is a new Rome.");
           setNpcs(m.npcs);
           setModelLive(m.live);
           setStatus("ready");
@@ -137,6 +152,7 @@ export default function Game() {
           live.current.clock = m.clock;
           if (m.district === live.current.district) live.current.npcs = new Map(m.npcs.map((n) => [n.id, n]));
           setGuide(m.guide);
+          setYear(m.clock.year);
           setHud((h) => (h.date === m.date && h.hour === m.hour && h.timeScale === m.timeScale && h.paused === m.paused ? h : { date: m.date, hour: m.hour, timeScale: m.timeScale, paused: m.paused }));
         });
         r.onMessage("correct", (m: { district: string; x: number; z: number }) => {
@@ -151,6 +167,24 @@ export default function Game() {
           setTalkTo(null);
           setNoteId(null);
           setToast(`You follow ${m.by || "the road"} and come out in ${districtById(m.district).name}.`);
+        });
+        // A saved moment was restored: we stand where we stood then.
+        r.onMessage("restored", (m: { district: string; x: number; z: number; heading: number; name: string; date: string }) => {
+          Object.assign(live.current.player, { x: m.x, z: m.z, heading: m.heading, pitch: 0 });
+          live.current.correction = null;
+          enter(m.district);
+          setTalkTo(null);
+          setLogs({});
+          setBarks({});
+          setTimelineOpen(false);
+          setToast(`You are back at “${m.name}”, ${m.date}. The city is as it was.`);
+        });
+        r.onMessage("timeline", (m: TimelineState) => setTimeline(m));
+        r.onMessage("notice", (m: { text: string }) => setToast(m.text));
+        r.onMessage("comparison", (m: { a: CompareSide | null; b: CompareSide | null }) => setComparison(m));
+        r.onMessage("diverged", (m: DivergeResult) => {
+          setWorking(false);
+          setDivergeResult(m);
         });
         // Something said nearby, not to us.
         r.onMessage("bark", (m: { npcId: string; speech: string; original?: string | null; original_language?: string | null }) => {
@@ -170,20 +204,24 @@ export default function Game() {
       .catch(() => !cancelled && setStatus("failed"));
     return () => {
       cancelled = true;
-      void joined?.leave();
+      // Exit has already left: do not close the socket twice.
+      if (!left.current) void joined?.leave();
     };
   }, [router]);
 
   // ── panels freeze movement and release the mouse ──────────────
-  const panelOpen = !!talkTo || !!noteId || placeOpen;
+  const panelOpen = !!talkTo || !!noteId || placeOpen || timelineOpen;
   useEffect(() => {
-    live.current.frozen = !!talkTo;
+    live.current.frozen = !!talkTo || timelineOpen;
     if (panelOpen) document.exitPointerLock?.();
     if (talkTo) setTimeout(() => input.current?.focus(), 30);
-  }, [talkTo, panelOpen]);
+  }, [talkTo, panelOpen, timelineOpen]);
   useEffect(() => {
     live.current.thirdPerson = thirdPerson;
   }, [thirdPerson]);
+  useEffect(() => {
+    live.current.study = mode === "study";
+  }, [mode]);
   // A new meeting, as far as that person's memory is concerned.
   useEffect(() => {
     if (talkTo) room.current?.send("approach", { npcId: talkTo });
@@ -223,6 +261,8 @@ export default function Game() {
       const p = live.current.player;
       const r = ROADS.find((x) => x.from === live.current.district && Math.hypot(x.x - p.x, x.z - p.z) < 14);
       setRoad(r?.to ?? null);
+      // Study mode: whatever you are looking at names itself.
+      setLooking(live.current.study ? scene.current?.inspect() ?? null : null);
     }, 400);
     return () => clearInterval(t);
   }, []);
@@ -248,11 +288,13 @@ export default function Game() {
   // ── keyboard ──────────────────────────────────────────────────
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement)?.tagName === "INPUT";
+      const typing = ["INPUT", "TEXTAREA", "SELECT"].includes((e.target as HTMLElement)?.tagName);
       if (e.key === "Escape") {
         setTalkTo(null);
         setNoteId(null);
         setPlaceOpen(false);
+        setTimelineOpen(false);
+        setSkipOpen(false);
         setHelp(false);
         return;
       }
@@ -274,6 +316,12 @@ export default function Game() {
         if (guide) toggleGuide(guide, false);
         else if (philo) toggleGuide(philo.id, true);
       } else if (k === "b") setPlaceOpen((o) => !o);
+      else if (k === "t") {
+        setNoteId(null);
+        setPlaceOpen(false);
+        setTalkTo(null);
+        setTimelineOpen((o) => !o);
+      }
       else if (k === "m") setMuted((m) => !m);
       else if (k === "v") setThirdPerson((t) => !t);
       else if (k === "h") setHelp((h) => !h);
@@ -331,6 +379,13 @@ export default function Game() {
 
   const npc = npcs.find((n) => n.id === talkTo);
   const nearNpc = npcs.find((n) => n.id === near);
+  const lookNote = noteById(looking ?? undefined);
+  const send = (type: string, payload?: unknown) => room.current?.send(type, payload);
+  const skip = (to: string) => {
+    setSkipOpen(false);
+    setTalkTo(null);
+    send("skip", { to });
+  };
   const note = noteById(noteId ?? undefined);
   const log = talkTo ? logs[talkTo] ?? [] : [];
 
@@ -360,7 +415,7 @@ export default function Game() {
       </button>
 
       {/* controls: Exit is always here, always one click */}
-      <div className="absolute right-4 top-4 flex flex-wrap items-center justify-end gap-2">
+      <div className="absolute left-72 right-4 top-4 flex flex-wrap items-center justify-end gap-2">
         <div className="flex overflow-hidden rounded-lg border border-edge bg-panel/85 text-sm backdrop-blur">
           <button onClick={() => room.current?.send("time", { paused: !hud.paused })} className={`px-3 py-2 ${hud.paused ? "bg-ochre text-night" : "hover:bg-edge"}`}>
             {hud.paused ? "Resume" : "Pause"}
@@ -371,6 +426,29 @@ export default function Game() {
             </button>
           ))}
         </div>
+        <div className="relative">
+          <button onClick={() => setSkipOpen((o) => !o)} className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre" aria-expanded={skipOpen}>Skip to…</button>
+          {skipOpen && (
+            <div className="absolute right-0 top-full z-10 mt-1 w-72 rounded-lg border border-edge bg-panel p-1 text-left text-sm shadow-xl">
+              <button disabled={!timeline?.next} onClick={() => skip("event")} className="block w-full rounded px-3 py-2 text-left hover:bg-edge disabled:opacity-40">
+                The next event
+                <span className="block text-xs text-dim">{timeline?.next ? `${timeline.next.title}, ${timeline.next.date}` : "Nothing more is recorded"}</span>
+              </button>
+              <button onClick={() => skip("dusk")} className="block w-full rounded px-3 py-2 text-left hover:bg-edge">Dusk today</button>
+              <button onClick={() => skip("dawn")} className="block w-full rounded px-3 py-2 text-left hover:bg-edge">Tomorrow morning</button>
+              <p className="px-3 py-2 text-xs text-dim">Your place is saved first, so any skip can be undone from the Timeline.</p>
+            </div>
+          )}
+        </div>
+        <select
+          value={mode} onChange={(e) => send("mode", { mode: e.target.value })} title={MODES.find((m) => m.id === mode)?.blurb} aria-label="How history behaves"
+          className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre"
+        >
+          {MODES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+        </select>
+        <button onClick={() => { setNoteId(null); setPlaceOpen(false); setTalkTo(null); setTimelineOpen((o) => !o); }} className={`rounded-lg border px-3 py-2 text-sm backdrop-blur hover:border-ochre ${timelineOpen ? "border-ochre bg-edge text-ochre" : "border-edge bg-panel/85"}`} title="Saved moments, events and changing history (T)">
+          Timeline
+        </button>
         <button onClick={() => updateSetting({ language: settings?.language === "english" ? "original" : "english" })} className="rounded-lg border border-edge bg-panel/85 px-3 py-2 text-sm backdrop-blur hover:border-ochre" title="Language people speak in">
           {settings?.language === "original" ? "Latin / Greek + English" : "English"}
         </button>
@@ -389,10 +467,49 @@ export default function Game() {
         <button onClick={exit} className="rounded-lg bg-cinnabar px-4 py-2 text-sm font-semibold text-white hover:brightness-110">Exit</button>
       </div>
 
-      {!modelLive && status === "ready" && (
-        <div className="absolute left-4 top-20 max-w-xs rounded border border-amber-700/60 bg-amber-950/80 px-3 py-2 text-xs text-amber-200">
-          No Claude API credentials on the server: people answer with a few scripted lines. Set ANTHROPIC_API_KEY and restart the server for real conversation.
+
+      {/* standing notices: what is not historical about this world */}
+      {status === "ready" && (!modelLive || year !== -1 || (timeline?.divergences.length ?? 0) > 0) && (
+        <div className="absolute left-4 top-[4.75rem] max-w-xs space-y-1 text-xs">
+          {!modelLive && (
+            <div className="rounded border border-amber-700/60 bg-amber-950/80 px-3 py-1.5 text-amber-200">
+              No Claude API credentials on the server: people answer with a few scripted lines. Set ANTHROPIC_API_KEY and restart the server for real conversation.
+            </div>
+          )}
+          {(timeline?.divergences.length ?? 0) > 0 && (
+            <button onClick={() => setTimelineOpen(true)} className="block w-full rounded border border-rose-800/60 bg-rose-950/80 px-3 py-1.5 text-left text-rose-100">
+              Not historical: this world has left the record ({timeline!.divergences.length} {timeline!.divergences.length === 1 ? "change" : "changes"}).
+            </button>
+          )}
+          {year !== -1 && (
+            <div className="rounded border border-amber-700/60 bg-amber-950/80 px-3 py-1.5 text-amber-200">
+              The buildings and people are modelled for 2 BC. At this date their ages and circumstances are adjusted by guesswork, and the city is not rebuilt.
+            </div>
+          )}
         </div>
+      )}
+
+      {/* Study mode: the thing at the centre of the view names itself */}
+      {mode === "study" && lookNote && !panelOpen && (
+        <button onClick={() => setNoteId(lookNote.id)} className="absolute left-1/2 top-[56%] -translate-x-1/2 rounded-lg border border-edge bg-panel/90 px-3 py-1.5 text-center text-sm hover:border-ochre">
+          <span className="font-serif">{lookNote.title}</span>
+          <span className={`ml-2 rounded px-1.5 py-0.5 text-[10px] ${CERTAINTY[lookNote.certainty].tone}`}>{lookNote.certainty}</span>
+          <span className="block text-xs text-dim">N to read the note</span>
+        </button>
+      )}
+
+      {timelineOpen && timeline && (
+        <Timeline
+          t={timeline} comparison={comparison} result={divergeResult} working={working}
+          onClose={() => setTimelineOpen(false)}
+          onSave={(name) => send("save", { name })}
+          onLoad={(id) => send("load", { id })}
+          onDelete={(id) => send("deleteSave", { id })}
+          onCompare={(a, b) => send("compare", { a, b })}
+          onClearComparison={() => setComparison(null)}
+          onDiverge={(change) => { setWorking(true); setDivergeResult(null); send("diverge", change); }}
+          onMode={(m) => send("mode", { mode: m })}
+        />
       )}
 
       {help && status === "ready" && !panelOpen && (
@@ -404,6 +521,7 @@ export default function Game() {
             <li><b className="text-parchment">E</b> speak to someone nearby</li>
             <li><b className="text-parchment">N</b> Historian&apos;s Note for the building you are looking at</li>
             <li><b className="text-parchment">G</b> call or dismiss Philo, your guide</li>
+            <li><b className="text-parchment">T</b> timeline: save, go back, change history</li>
             <li><b className="text-parchment">B</b> about this place · <b className="text-parchment">M</b> sound</li>
             <li><b className="text-parchment">V</b> first / third person · <b className="text-parchment">H</b> hide this</li>
             <li>Walk out along a road to reach the Subura or the Tiber docks</li>
@@ -423,7 +541,7 @@ export default function Game() {
         </div>
       )}
       {road && !panelOpen && (
-        <div className="pointer-events-none absolute left-1/2 top-20 -translate-x-1/2 rounded-full border border-edge bg-panel/90 px-4 py-1.5 text-sm">
+        <div className="pointer-events-none absolute left-1/2 top-[7.5rem] -translate-x-1/2 rounded-full border border-edge bg-panel/90 px-4 py-1.5 text-sm">
           This road leads to <b className="text-ochre">{road}</b>. Keep walking to follow it.
         </div>
       )}
@@ -495,7 +613,7 @@ export default function Game() {
 
       {/* every note for this district, so nothing depends on finding the right wall to look at */}
       {placeOpen && !note && (
-        <aside className="absolute right-4 top-20 max-h-[calc(100vh-7rem)] w-[min(24rem,calc(100vw-2rem))] select-text overflow-y-auto rounded-lg border border-edge bg-panel/95 p-4 shadow-xl backdrop-blur">
+        <aside className="absolute right-4 top-[7.5rem] max-h-[calc(100vh-9rem)] w-[min(24rem,calc(100vw-2rem))] select-text overflow-y-auto rounded-lg border border-edge bg-panel/95 p-4 shadow-xl backdrop-blur">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[11px] uppercase tracking-widest text-dim">Historian&apos;s Notes</p>
@@ -518,7 +636,7 @@ export default function Game() {
 
       {/* Historian's Note */}
       {note && (
-        <aside className="absolute right-4 top-20 w-[min(24rem,calc(100vw-2rem))] select-text rounded-lg border border-edge bg-panel/95 p-4 shadow-xl backdrop-blur">
+        <aside className="absolute right-4 top-[7.5rem] w-[min(24rem,calc(100vw-2rem))] select-text rounded-lg border border-edge bg-panel/95 p-4 shadow-xl backdrop-blur">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[11px] uppercase tracking-widest text-dim">Historian&apos;s Note</p>

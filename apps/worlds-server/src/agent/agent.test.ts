@@ -7,7 +7,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { FileBackend, MemoryStore, SUMMARISE_AT } from "./memory";
 import { Minds, scripted } from "./mind";
-import { barkMessage, newsFor, profileBlock, turnMessage } from "./prompt";
+import { barkMessage, newsFor, profileBlock, projectionMessage, turnMessage } from "./prompt";
+import { FileSaves, KEEP_AUTO, pruneAutos, removeSave, type Save } from "../saves";
+import { whatifs } from "@apollo/content";
+import { absoluteDay } from "@apollo/sim-core";
 
 const vibia = content.npcs.find((n) => n.id === "vibia")!;
 
@@ -23,8 +26,18 @@ describe("what an NPC knows depends on the date", () => {
     expect(newsFor(vibia, { year: -1, day: dayOfYear(11, 1), minute: 500 }, news)).toMatch(/HAPPENED 22 days ago: Julia is banished/);
   });
 
-  it("knows none of 2 BC's news in an earlier year", () => {
-    expect(newsFor(vibia, { year: -5, day: 200, minute: 500 }, news)).toMatch(/Nothing out of the ordinary/);
+  it("in an earlier year knows none of 2 BC's news, and old events only as headlines", () => {
+    const text = newsFor(vibia, { year: -5, day: 200, minute: 500 }, news);
+    expect(text).not.toMatch(/Pater Patriae|Julia is banished/);
+    expect(text).toMatch(/- 25 years ago: The battle of Actium\.\n/);
+    expect(text).toMatch(/HAPPENED 49 days ago: Tiberius leaves Rome for Rhodes/);
+  });
+
+  it("is told to adjust the profile when the date is not 2 BC", () => {
+    const base = { profile: vibia, npc: { doing: "selling bread" } as never, place: "in the Forum", news, player: { name: "M", role: "a traveller", language: "english" as const, intensity: "standard" as const }, memory: "", meetings: 0, recent: [], text: "hello" };
+    expect(turnMessage({ ...base, clock: { year: -1, day: 100, minute: 500 } })).not.toMatch(/Adjust your age/);
+    expect(turnMessage({ ...base, clock: { year: 9, day: 100, minute: 500 } })).toMatch(/later than that by 10 years\. Adjust your age/);
+    expect(turnMessage({ ...base, clock: { year: -1, day: 100, minute: 500 }, player: { ...base.player, learning: true } })).toMatch(/here to learn/);
   });
 });
 
@@ -117,5 +130,83 @@ describe("guide and overheard lines", () => {
     (minds as unknown as { disabled: boolean }).disabled = true;
     const line = await minds.bark(vibia, { ...npc, id: "vibia" }, "in the open Forum", clock, news, false);
     expect(line?.speech).toBe(vibia.fallback.hello);
+  });
+});
+
+describe("saved moments", () => {
+  const save = (id: string, parentId: string | null, kind: "manual" | "auto", createdAt: number): Save => ({
+    meta: { id, parentId, name: id, kind, createdAt, clock: { year: -1, day: 98, minute: 500 }, date: "", hour: "", mode: "live", playerName: "M", role: "", place: "", divergences: [] },
+    data: { world: { clock: { year: -1, day: 98, minute: 500 }, timeScale: 30, paused: false, npcs: {}, players: {} }, player: { district: "forum", x: 0, z: 0, heading: 0 }, timeline: [], divergences: [], memories: {} },
+  });
+
+  it("survive a restart and keep their tree when a middle one is deleted", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "worlds-saves-"));
+    const store = new FileSaves(dir);
+    await store.put("k", save("a", null, "manual", 1));
+    await store.put("k", save("b", "a", "manual", 2));
+    await store.put("k", save("c", "b", "manual", 3));
+    await store.put("other", save("z", null, "manual", 1));
+    await removeSave(store, "k", "b");
+    const again = new FileSaves(dir);
+    expect((await again.list("k")).map((s) => [s.id, s.parentId])).toEqual([["a", null], ["c", "a"]]);
+    expect((await again.list("other")).length).toBe(1);
+    expect((await again.get("k", "c"))?.data.player.district).toBe("forum");
+  });
+
+  it("keeps only the latest automatic checkpoints, never the current one or manual saves", async () => {
+    const store = new FileSaves(await mkdtemp(path.join(tmpdir(), "worlds-saves-")));
+    await store.put("k", save("m", null, "manual", 0));
+    for (let i = 1; i <= KEEP_AUTO + 4; i++) await store.put("k", save(`a${i}`, i === 1 ? "m" : `a${i - 1}`, "auto", i));
+    await pruneAutos(store, "k", "a1");
+    const left = await store.list("k");
+    expect(left.filter((s) => s.kind === "auto").length).toBe(KEEP_AUTO + 1);
+    expect(left.some((s) => s.id === "a1")).toBe(true);
+    expect(left.some((s) => s.id === "m")).toBe(true);
+    // The chain is still connected back to the manual save.
+    const byId = new Map(left.map((s) => [s.id, s]));
+    for (let cur = byId.get(`a${KEEP_AUTO + 4}`); cur?.parentId; cur = byId.get(cur.parentId)) expect(byId.has(cur.parentId)).toBe(true);
+  });
+
+  it("puts memories back as they were, so people forget what came after", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "worlds-mem-"));
+    const memory = new MemoryStore(new FileBackend(path.join(dir, "m.json")));
+    await memory.add("k", "vibia", { player: "I am a baker", npc: "So am I." });
+    const then = await memory.exportAll("k");
+    await memory.add("k", "vibia", { player: "I lied", npc: "Hm." });
+    await memory.add("k", "philo", { player: "hello", npc: "Chaire." });
+    await memory.importAll("k", then);
+    expect((await memory.get("k", "vibia")).recent.length).toBe(1);
+    expect((await memory.get("k", "philo")).recent.length).toBe(0);
+    // And the same after a restart.
+    const again = new MemoryStore(new FileBackend(path.join(dir, "m.json")));
+    expect(Object.keys(await again.exportAll("k"))).toEqual(["vibia"]);
+  });
+});
+
+describe("changing history", () => {
+  it("prepared changes name real events, come before them and are flagged as invention", () => {
+    for (const w of whatifs) {
+      const before = news.find((n) => n.id === w.before);
+      expect(before, w.id).toBeDefined();
+      for (const id of w.cancels) expect(news.some((n) => n.id === id), `${w.id} cancels ${id}`).toBe(true);
+      for (const e of w.events) {
+        expect(e.historical).toBe(false);
+        expect(e.dateCertainty).toBe("invented");
+        expect(absoluteDay(e)).toBeGreaterThanOrEqual(absoluteDay(before!));
+      }
+    }
+  });
+
+  it("shows the projector only what is still to come, and keeps the player's text apart", () => {
+    const text = projectionMessage({ clock: { year: -1, day: dayOfYear(4, 9), minute: 500 }, news, player: { name: "M", role: "a baker", language: "english", intensity: "standard" }, where: "in the Forum", text: "I warn Julia", earlier: [] });
+    const [past, future] = text.split("WHAT IS STILL TO COME");
+    expect(past).toMatch(/\[pater_patriae\]/);
+    expect(past).not.toMatch(/\[julia_exile\]/);
+    expect(future).toMatch(/\[julia_exile\]/);
+    expect(future).toMatch(/<change>I warn Julia<\/change>/);
+  });
+
+  it("lists the reign in date order", () => {
+    for (let i = 1; i < news.length; i++) expect(absoluteDay(news[i]!)).toBeGreaterThan(absoluteDay(news[i - 1]!));
   });
 });

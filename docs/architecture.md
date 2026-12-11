@@ -40,6 +40,9 @@ apps/worlds-web       One renderer: Next.js + React Three Fiber. Draws state, pr
   - `apply(command)` is the only way to change the world from outside: `join`, `leave`, `move`,
     `guide`, `setTime`. Moves are validated (district, speed, bounds, building footprints).
   - A guide NPC can be told to follow a player; he drops his routine until dismissed.
+  - `jump` moves the calendar at once and settles everyone where their routine has them
+    (skip to an event, to dusk, to tomorrow). `place` puts a player at a position, for
+    restoring a saved moment. `nextEvent()` and `morningOf()` in `time.ts` find where to land.
   - `snapshot()` / `restore()` return and accept plain JSON. This is what saves and timeline
     branches will be built on in Milestone 3.
   - `npcsNear(district, x, z, r)`: the server only ever "wakes" an NPC mind for someone within
@@ -106,7 +109,7 @@ instructions.
 
 ## 4. Client (`apps/worlds-web`)
 
-Next.js App Router. `/` is the menu (name, role, language, content intensity). `/world` mounts
+Next.js App Router. `/` is the setup page (name, role or one in your own words, date, mode, language, content intensity, guide), with "Return to your Rome" when a world exists. `/world` mounts
 a React Three Fiber canvas:
 
 - `buildings.tsx` turns each `Building` (kind + footprint + height + colours) into low-poly
@@ -148,3 +151,50 @@ a React Three Fiber canvas:
 A photoreal or VR client needs to: open the WebSocket, send the intents above, and draw
 `state`. It loads the same `packages/content` district data for placement and collision. It
 does not need any code from `apps/worlds-web`.
+
+## 7. Private-world controls (M3)
+
+All of this lives in `apps/worlds-server` (`room.ts`, `saves.ts`); the client only shows it.
+
+- **A world's history is data.** Each room holds a `timeline`: the list of dated events people
+  can know about. It starts as the recorded events from `packages/content/src/news.ts`
+  (Actium to the death of Augustus, each date graded for certainty) and is what the NPC prompt
+  is built from, so what people say always follows the room's own history.
+- **Modes** are a property of the room: `witness` (people answer but keep no memory of you;
+  history cannot be changed), `live` (people remember you; history holds), `diverge` (history
+  can be changed), `study` (the guide comes, people explain more, and the client names whatever
+  you look at). The owner can switch at any time.
+- **Saved moments** (`saves.ts`). A save holds the `World.snapshot()`, where the player stood,
+  the room's timeline and changes, and a copy of everything each person remembered about the
+  player. Each save records the save it descends from, so saves form a tree: returning to one
+  and saving again starts a branch. Restoring puts all of it back, including the memories, so
+  people forget what came after. Stored in PostgreSQL (`WorldsSave`) when available, otherwise
+  one JSON file per player under `.worlds-data/saves/`. Automatic checkpoints are taken on
+  leaving, before every skip and before every change to history; the eight most recent are
+  kept, and deleting a save re-attaches its children to its parent.
+- **Diverge.** A change is either one of the prepared scenarios in
+  `packages/content/src/whatifs.ts` (each says what it rests on) or a sentence in the player's
+  own words. The latter goes to the stronger model with the world digest, who the player is,
+  recent events and what is still to come; it returns a structured projection: a headline, what
+  happens in the next days, which recorded events no longer happen, and up to five dated new
+  events. The server validates dates, strips markup, caps lengths, and writes the result into
+  the timeline with `historical: false`. The model never touches world state. Every projected
+  event is labelled "Not historical" wherever it is shown, and the world as it was is saved
+  first so the two histories can be compared.
+- **Comparison** reads two saves and returns, for each: who you were, the changes made, how its
+  future differs from the record, and who remembered you.
+
+| Direction | Message | Payload |
+|---|---|---|
+| S→C | `timeline` | mode, saved moments (tree by `parentId`), events with certainty and past/today/future, cancelled events, changes made, prepared changes still possible, next event |
+| S→C | `restored` | where you stand after returning to a saved moment |
+| S→C | `diverged` | the projection, or why the change was refused |
+| S→C | `comparison` | two saved moments side by side |
+| S→C | `notice` | a short line for the player |
+| C→S | `mode` | `mode` |
+| C→S | `skip` | `to`: `event`, `dusk` or `dawn` |
+| C→S | `save` / `load` / `deleteSave` | `name` / `id` / `id` |
+| C→S | `compare` | `a`, `b` |
+| C→S | `diverge` | `option` (a prepared change) or `text` |
+
+Join options added: `mode`, `date {year, month, day}`, `roleText`, `guide`, `resume`.

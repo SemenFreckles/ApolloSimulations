@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { content } from "@apollo/content";
-import { World, dayOfYear, formatDate, insideSolid, romanHour, routineFor, sunTimes } from "./index";
+import { World, dayOfYear, formatDate, insideSolid, morningOf, nextEvent, romanHour, routineFor, sunTimes } from "./index";
 
 const at = (month: number, dom: number, minute: number) => ({ year: -1, day: dayOfYear(month, dom), minute });
 
@@ -92,10 +92,10 @@ describe("content", () => {
     }
   });
 
-  it("flags every invented person and has an opinion slot for each news item", () => {
+  it("flags every invented person and has an opinion slot for each event of 2 BC", () => {
     for (const npc of content.npcs) {
       expect(npc.historical).toBe(false);
-      for (const n of content.news) expect(npc.opinions[n.id], `${npc.id} on ${n.id}`).toBeDefined();
+      for (const n of content.news.filter((x) => x.year === -1)) expect(npc.opinions[n.id], `${npc.id} on ${n.id}`).toBeDefined();
     }
   });
 });
@@ -218,5 +218,47 @@ describe("World", () => {
     expect(philo.following).toBeNull();
     for (let i = 0; i < 3000; i++) w.step(0.1);
     expect(philo.district).not.toBe("emporium");
+  });
+});
+
+describe("skipping time and restoring a moment", () => {
+  const start = () => new World(content, { clock: at(4, 9, 400), timeScale: 30 });
+
+  it("finds the next event and jumps to its morning with everyone in place", () => {
+    const w = start();
+    const next = nextEvent(w.state.clock, content.news)!;
+    expect(next.id).toBe("mars_ultor");
+    w.apply({ type: "jump", clock: morningOf(next.year, next.day) });
+    expect(formatDate(w.state.clock)).toMatch(/^12 May 2 BC/);
+    expect(romanHour(w.state.clock).period).toBe("day");
+    const slot = romanHour(w.state.clock).slot;
+    for (const p of content.npcs) {
+      const entry = routineFor(p, slot);
+      const npc = w.state.npcs[p.id]!;
+      expect(npc.present, p.id).toBe(!!entry && entry.at !== "offstage");
+      if (npc.present) expect(insideSolid(w.district(npc.district), npc.x, npc.z, 0.2), p.id).toBe(false);
+    }
+  });
+
+  it("clamps jumps to the reign and keeps a guide with the player", () => {
+    const w = start();
+    w.apply({ type: "join", playerId: "p", name: "M", role: "" });
+    w.apply({ type: "guide", playerId: "p", npcId: "philo", on: true, summon: true });
+    w.apply({ type: "jump", clock: { year: 99, day: 10, minute: 600 } });
+    expect(w.state.clock.year).toBe(14);
+    expect(w.state.npcs.philo!.following).toBe("p");
+  });
+
+  it("restores a snapshot and places the player where they stood", () => {
+    const w = start();
+    w.apply({ type: "join", playerId: "p", name: "M", role: "" });
+    const snap = w.snapshot();
+    w.apply({ type: "jump", clock: { year: 4, day: 51, minute: 600 } });
+    w.restore(snap);
+    expect(formatDate(w.state.clock)).toMatch(/^9 April 2 BC/);
+    w.apply({ type: "place", playerId: "p", district: "subura", x: 0, z: 60, heading: 1 });
+    expect(w.state.players.p).toMatchObject({ district: "subura", x: 0, z: 60 });
+    // A normal step from there is accepted: the speed check starts from the new place.
+    expect(w.apply({ type: "move", playerId: "p", district: "subura", x: 0, z: 59.8, heading: 1 }).some((e) => e.type === "rejected")).toBe(false);
   });
 });

@@ -39,3 +39,4 @@ export { districts, notes, noteById, districtById } from "./client";
 export const npcs = [philo, vibia, menekrates, rufus, fausta, agathangelus, anteros, arruns, baebius, bato, celer, chresimus, crispus, diogenes, egrilius, eros, eutychis, faustus, felix, harpocras, hermeros, hilarus, ioudas, macer, malchos, nice, pantagathus, pullius, sabidius, thallusa] as unknown as NpcProfile[];
 
 export const content: Content = { districts, npcs, notes, news };
+export * from "./whatifs";

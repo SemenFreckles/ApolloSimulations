@@ -18,6 +18,10 @@ export interface MemoryBackend {
   readonly name: string;
   load(playerKey: string, npcId: string): Promise<MemoryRecord | null>;
   save(playerKey: string, npcId: string, record: MemoryRecord): Promise<void>;
+  /** Everything every NPC remembers about one player, keyed by NPC id. */
+  list(playerKey: string): Promise<Record<string, MemoryRecord>>;
+  /** Replaces all of one player's memories (used when a saved moment is restored). */
+  replace(playerKey: string, records: Record<string, MemoryRecord>): Promise<void>;
 }
 
 /** PostgreSQL through Prisma: the `WorldsNpcMemory` table. */
@@ -38,6 +42,20 @@ export class PostgresBackend implements MemoryBackend {
   async save(playerKey: string, npcId: string, r: MemoryRecord) {
     const data = { summary: r.summary, recent: r.recent as unknown as object[], meetings: r.meetings };
     await this.prisma.worldsNpcMemory.upsert({ where: { playerKey_npcId: { playerKey, npcId } }, create: { playerKey, npcId, ...data }, update: data });
+  }
+
+  async list(playerKey: string) {
+    const rows = await this.prisma.worldsNpcMemory.findMany({ where: { playerKey } });
+    return Object.fromEntries(rows.map((r) => [r.npcId, { summary: r.summary, recent: r.recent as unknown as Exchange[], meetings: r.meetings }]));
+  }
+
+  async replace(playerKey: string, records: Record<string, MemoryRecord>) {
+    await this.prisma.$transaction([
+      this.prisma.worldsNpcMemory.deleteMany({ where: { playerKey } }),
+      this.prisma.worldsNpcMemory.createMany({
+        data: Object.entries(records).map(([npcId, r]) => ({ playerKey, npcId, summary: r.summary, recent: r.recent as unknown as object[], meetings: r.meetings })),
+      }),
+    ]);
   }
 }
 
@@ -68,12 +86,28 @@ export class FileBackend implements MemoryBackend {
 
   async save(playerKey: string, npcId: string, record: MemoryRecord) {
     (await this.all())[`${playerKey}::${npcId}`] = record;
+    await this.flush();
+  }
+
+  private async flush() {
     // Writes are queued so two saves never interleave.
     this.writing = this.writing.then(async () => {
       await mkdir(path.dirname(this.file), { recursive: true });
       await writeFile(this.file, JSON.stringify(this.data));
     });
     await this.writing;
+  }
+
+  async list(playerKey: string) {
+    const prefix = `${playerKey}::`;
+    return Object.fromEntries(Object.entries(await this.all()).filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k.slice(prefix.length), v]));
+  }
+
+  async replace(playerKey: string, records: Record<string, MemoryRecord>) {
+    const all = await this.all();
+    for (const k of Object.keys(all)) if (k.startsWith(`${playerKey}::`)) delete all[k];
+    for (const [npcId, r] of Object.entries(records)) all[`${playerKey}::${npcId}`] = r;
+    await this.flush();
   }
 }
 
@@ -84,11 +118,17 @@ export class NullBackend implements MemoryBackend {
     return null;
   }
   async save() {}
+  async list() {
+    return {};
+  }
+  async replace() {}
 }
+
+export const dataDir = () => path.resolve(process.env.WORLDS_DATA_DIR || "../../.worlds-data");
 
 /** Uses PostgreSQL when DATABASE_URL points at a migrated database, otherwise a local file. */
 export async function chooseBackend(): Promise<MemoryBackend> {
-  const file = new FileBackend(path.resolve(process.env.WORLDS_DATA_DIR || "../../.worlds-data", "npc-memory.json"));
+  const file = new FileBackend(path.join(dataDir(), "npc-memory.json"));
   if (!process.env.DATABASE_URL) return file;
   try {
     const pg = new PostgresBackend();
@@ -161,5 +201,31 @@ export class MemoryStore {
     r.recent = r.recent.slice(count);
     r.summary = summary;
     await this.persist(playerKey, npcId, r);
+  }
+
+  /** A copy of everything people remember about this player: stored with each save. */
+  async exportAll(playerKey: string): Promise<Record<string, MemoryRecord>> {
+    let stored: Record<string, MemoryRecord> = {};
+    try {
+      stored = await (await this.backend).list(playerKey);
+    } catch (err) {
+      console.warn("[memory] list failed:", (err as Error).message);
+    }
+    const prefix = `${playerKey}::`;
+    for (const [k, r] of this.cache) if (k.startsWith(prefix)) stored[k.slice(prefix.length)] = r;
+    return structuredClone(stored);
+  }
+
+  /** Puts memories back as they were at a saved moment. People forget what came after. */
+  async importAll(playerKey: string, records: Record<string, MemoryRecord>) {
+    const prefix = `${playerKey}::`;
+    for (const k of [...this.cache.keys()]) if (k.startsWith(prefix)) this.cache.delete(k);
+    const copy = structuredClone(records);
+    for (const [npcId, r] of Object.entries(copy)) this.cache.set(prefix + npcId, r);
+    try {
+      await (await this.backend).replace(playerKey, copy);
+    } catch (err) {
+      console.warn("[memory] replace failed:", (err as Error).message);
+    }
   }
 }

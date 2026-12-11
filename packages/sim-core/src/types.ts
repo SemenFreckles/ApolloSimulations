@@ -89,6 +89,8 @@ export interface NewsItem {
   expectedFromDay?: number;
   summary: string;
   dateCertainty: Certainty;
+  /** False for events that never happened: the projected consequences of a player's change to history. */
+  historical?: boolean;
 }
 
 export interface NpcProfile {
@@ -169,6 +171,8 @@ export type Command =
   | { type: "join"; playerId: string; name: string; role: string; district?: string }
   | { type: "leave"; playerId: string }
   | { type: "move"; playerId: string; district: string; x: number; z: number; heading: number }
+  | { type: "jump"; clock: Clock }
+  | { type: "place"; playerId: string; district: string; x: number; z: number; heading: number }
   | { type: "guide"; playerId: string; npcId: string; on: boolean; summon?: boolean }
   | { type: "setTime"; paused?: boolean; timeScale?: number };
 

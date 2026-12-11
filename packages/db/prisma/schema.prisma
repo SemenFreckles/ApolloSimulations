@@ -299,3 +299,19 @@ model WorldsNpcMemory {
 
   @@id([playerKey, npcId])
 }
+
+/// A saved moment of someone's private Rome. Saves form a tree through parentId: loading one
+/// and saving again starts a new branch of history.
+model WorldsSave {
+  playerKey String
+  id        String
+  parentId  String?
+  /// Name, date, mode and other things shown in the timeline browser.
+  meta      Json
+  /// World snapshot, timeline of events, changes to history and NPC memories.
+  data      Json
+  createdAt DateTime @default(now())
+
+  @@id([playerKey, id])
+  @@index([playerKey, createdAt])
+}

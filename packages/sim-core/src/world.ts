@@ -1,4 +1,4 @@
-import { advance, formatDate, romanHour, type Clock } from "./time";
+import { advance, formatDate, MAX_YEAR, MIN_YEAR, romanHour, type Clock } from "./time";
 import type { Anchor, Command, Content, District, NpcProfile, NpcState, RoutineEntry, SimEvent, WorldState } from "./types";
 
 export interface WorldOptions {
@@ -54,15 +54,19 @@ export class World {
     const hour = romanHour(this.state.clock);
     this.lastSlot = hour.slot;
     this.lastDay = this.state.clock.day;
-    for (const p of content.npcs) {
-      const entry = routineFor(p, hour.slot);
-      const placed = entry && entry.at !== "offstage" ? this.anchors.get(entry.at) : undefined;
-      this.state.npcs[p.id] = {
-        id: p.id, district: placed?.district.id ?? this.home.id, route: [], goal: entry?.at ?? "offstage", following: null,
-        x: placed?.anchor.x ?? 0, z: placed?.anchor.z ?? 0, heading: 0, present: !!placed,
-        at: entry?.at ?? "offstage", doing: entry?.doing ?? "", moving: false,
-      };
-    }
+    for (const p of content.npcs) this.settle(p);
+  }
+
+  /** Puts someone where their routine has them at the current hour, without walking there. */
+  private settle(p: NpcProfile) {
+    const entry = routineFor(p, romanHour(this.state.clock).slot);
+    const placed = entry && entry.at !== "offstage" ? this.anchors.get(entry.at) : undefined;
+    const off = placed ? standOffset(p.id) : { x: 0, z: 0 };
+    this.state.npcs[p.id] = {
+      id: p.id, district: placed?.district.id ?? this.home.id, route: [], goal: entry?.at ?? "offstage", following: null,
+      x: (placed?.anchor.x ?? 0) + off.x, z: (placed?.anchor.z ?? 0) + off.z, heading: 0, present: !!placed,
+      at: entry?.at ?? "offstage", doing: entry?.doing ?? "", moving: false,
+    };
   }
 
   /** The district new players arrive in. */
@@ -315,6 +319,28 @@ export class World {
           if (!npc.following && !cmd.summon && (!npc.present || npc.district !== p.district || Math.hypot(npc.x - p.x, npc.z - p.z) > 8)) return [];
           npc.following = p.id;
         } else if (npc.following === p.id) this.release(npc);
+        return [];
+      }
+      case "jump": {
+        // Skipping time: the calendar moves at once and everyone is where their day has them.
+        const year = Math.min(MAX_YEAR, Math.max(MIN_YEAR, Math.trunc(cmd.clock.year)));
+        const day = Math.min(364, Math.max(0, Math.trunc(cmd.clock.day)));
+        const minute = Math.min(1439, Math.max(0, cmd.clock.minute));
+        if (![year, day, minute].every(Number.isFinite)) return [];
+        s.clock = { year, day, minute };
+        const hour = romanHour(s.clock);
+        this.lastSlot = hour.slot;
+        this.lastDay = day;
+        for (const p of this.content.npcs) if (!s.npcs[p.id]?.following) this.settle(p);
+        return [{ type: "dayChanged", date: formatDate(s.clock) }, { type: "hourChanged", label: hour.label, slot: hour.slot }];
+      }
+      case "place": {
+        // Used when a saved moment is restored: the player is put where they stood.
+        const p = s.players[cmd.playerId];
+        const d = this.districts.get(cmd.district);
+        if (!p || !d) return [];
+        Object.assign(p, { district: d.id, x: cmd.x, z: cmd.z, heading: cmd.heading });
+        this.lastMoveAt.set(p.id, this.elapsed);
         return [];
       }
       case "setTime":

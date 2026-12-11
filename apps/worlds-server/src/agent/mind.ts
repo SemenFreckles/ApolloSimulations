@@ -4,7 +4,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod/v4";
 import type { Clock, NewsItem, NpcProfile, NpcState } from "@apollo/sim-core";
 import { MemoryStore, chooseBackend } from "./memory";
-import { BARK_RULES, RULES, barkMessage, profileBlock, turnMessage, worldBlock, type Exchange, type PlayerView } from "./prompt";
+import { BARK_RULES, PROJECTION_RULES, RULES, barkMessage, profileBlock, projectionMessage, turnMessage, worldBlock, type Exchange, type PlayerView } from "./prompt";
 import { romanHour } from "@apollo/sim-core";
 
 /** Direct conversation with a player, and all historical figures: the stronger model. */
@@ -33,6 +33,22 @@ const Barks = z.object({
 });
 export type Bark = z.infer<typeof Barks>["lines"][number];
 
+const Projection = z.object({
+  plausible: z.boolean(),
+  reason: z.string().nullable().describe("Why the change cannot be projected, when plausible is false."),
+  title: z.string(),
+  immediate: z.string(),
+  cancels: z.array(z.string()),
+  events: z.array(z.object({
+    title: z.string(),
+    summary: z.string(),
+    year: z.number().describe("Signed: 2 BC is -1, 1 BC is 0, AD 1 is 1."),
+    month: z.number().describe("1 to 12"),
+    day: z.number().describe("Day of the month"),
+  })),
+});
+export type ProjectionResult = z.infer<typeof Projection>;
+
 export interface TalkInput {
   profile: NpcProfile;
   others: NpcProfile[];
@@ -44,6 +60,8 @@ export interface TalkInput {
   playerKey: string;
   text: string;
   guiding?: { district: string; nearby: string[] };
+  /** False in Witness mode: the person answers, but keeps no memory of the visitor. */
+  remember?: boolean;
 }
 
 export class Minds {
@@ -79,8 +97,10 @@ export class Minds {
       }
     }
     reply ??= scripted(input.profile, input.text);
-    await this.memory.add(input.playerKey, input.profile.id, { player: input.text, npc: reply.speech });
-    void this.summarise(input);
+    if (input.remember !== false) {
+      await this.memory.add(input.playerKey, input.profile.id, { player: input.text, npc: reply.speech });
+      void this.summarise(input);
+    }
     return reply;
   }
 
@@ -124,6 +144,32 @@ export class Minds {
     }
     const lines = await pending;
     return lines.length ? lines[Math.floor(Math.random() * lines.length)]! : scriptedLine;
+  }
+
+  /**
+   * Diverge mode: what follows from a change to history. Uses the stronger model, since this
+   * is reasoning about politics and consequence. Returns null if the model is unavailable or declines.
+   */
+  async project(opts: Parameters<typeof projectionMessage>[0]): Promise<ProjectionResult | null> {
+    if (!this.live) return null;
+    try {
+      const res = await this.client!.beta.messages.parse({
+        model: DIALOGUE_MODEL,
+        max_tokens: 6000,
+        output_config: { effort: "medium", format: betaZodOutputFormat(Projection) },
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: [
+          { type: "text", text: PROJECTION_RULES },
+          { type: "text", text: worldBlock, cache_control: { type: "ephemeral" } },
+        ],
+        messages: [{ role: "user", content: projectionMessage(opts) }],
+      });
+      return res.stop_reason === "refusal" ? null : res.parsed_output ?? null;
+    } catch (err) {
+      this.report(err);
+      return null;
+    }
   }
 
   private async ask(input: TalkInput, memory: string, meetings: number, recent: Exchange[]): Promise<NpcReply | null> {

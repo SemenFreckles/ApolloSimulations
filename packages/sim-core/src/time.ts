@@ -112,3 +112,14 @@ export function season(day: number): "winter" | "spring" | "summer" | "autumn" {
   if (day < 243) return "summer";
   return "autumn";
 }
+
+/** A little after sunrise on a given day: when the city is up and about its business. */
+export function morningOf(year: number, day: number): Clock {
+  return { year, day, minute: sunTimes(day).sunrise + 60 };
+}
+
+/** The first dated event after today, if any: what "skip to the next significant event" lands on. */
+export function nextEvent<T extends { year: number; day: number }>(clock: Clock, events: T[]): T | undefined {
+  const today = absoluteDay(clock);
+  return events.filter((e) => absoluteDay(e) > today).sort((a, b) => absoluteDay(a) - absoluteDay(b))[0];
+}
