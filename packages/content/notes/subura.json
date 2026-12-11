@@ -1,0 +1,155 @@
+[
+ {
+  "id": "subura",
+  "title": "The Subura",
+  "certainty": "attested",
+  "sources": [
+   "Martial 12.18",
+   "Juvenal 3",
+   "Suetonius, Julius 46"
+  ],
+  "text": "The valley between the Viminal and Esquiline hills, north-east of the Forum, was the most crowded and noisy quarter of Rome: tenements, workshops, cookshops and brothels. Julius Caesar grew up here. Its street plan is known only in outline; the buildings behind the street fronts are generic."
+ },
+ {
+  "id": "insula",
+  "title": "Insula (tenement block)",
+  "certainty": "reconstructed",
+  "sources": [
+   "Vitruvius 2.8.17",
+   "Strabo 5.3.7",
+   "later insulae at Ostia"
+  ],
+  "text": "Most Romans rented rooms in multi-storey blocks, with shops on the ground floor and poorer, cheaper rooms higher up. Upper floors were timber and mud-brick; collapse and fire were common. No Augustan insula survives in Rome, so these follow written descriptions and the better-preserved brick insulae of Ostia a century later."
+ },
+ {
+  "id": "insula_height",
+  "title": "The height limit",
+  "certainty": "attested",
+  "sources": [
+   "Strabo 5.3.7",
+   "Suetonius, Augustus 89"
+  ],
+  "text": "Augustus limited new buildings on public streets to 70 Roman feet (about 20.7 m), six or seven storeys, because so many fell down. This block is drawn at that limit. Whether the rule was enforced is doubtful: complaints about dangerous tenements continue for centuries."
+ },
+ {
+  "id": "taberna",
+  "title": "Taberna (shop)",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology at Pompeii, Ostia, Rome",
+   "Forma Urbis fragments"
+  ],
+  "text": "A single room open to the street across its whole width, closed at night with wooden shutters. The shopkeeper's family often slept in a loft above. The trades shown are typical; which shop stood where on this street is invented."
+ },
+ {
+  "id": "thermopolium",
+  "title": "Popina (cookshop)",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology at Pompeii and Herculaneum",
+   "Horace, Epistles 1.14.21"
+  ],
+  "text": "A masonry counter with large jars set into it for hot food and drink, sold to people whose rooms had no kitchen. The word \"thermopolium\" is used by modern writers; Romans mostly said popina or caupona. The form is well known from Pompeii, buried eighty years after this date; that it looked the same in Augustan Rome is a reasonable assumption."
+ },
+ {
+  "id": "compitum",
+  "title": "Crossroads shrine",
+  "certainty": "attested",
+  "sources": [
+   "Suetonius, Augustus 30-31",
+   "Ovid, Fasti 5.129-146",
+   "altar of the Vicus Aesculeti"
+  ],
+  "text": "In 7 BC Augustus reorganised the city into regions and neighbourhoods (vici). Each crossroads shrine now honoured the Lares Augusti and the Genius of Augustus, tended by four local officials, the vicomagistri, who were usually freedmen. Several of their altars survive. This shrine's position and appearance are invented."
+ },
+ {
+  "id": "lacus",
+  "title": "Street fountain",
+  "certainty": "attested",
+  "sources": [
+   "Frontinus, On Aqueducts",
+   "Pliny, Natural History 36.121"
+  ],
+  "text": "Almost nobody had piped water at home. People fetched it from public basins fed continuously by the aqueducts; Agrippa is said to have built 700 of them. The overflow flushed the street drains."
+ },
+ {
+  "id": "pistrinum",
+  "title": "Bakery",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology at Pompeii and Ostia",
+   "tomb of Eurysaces (c. 30 BC)"
+  ],
+  "text": "A bakery ground its own grain in hourglass-shaped lava mills turned by donkeys or by enslaved people, and baked in a domed brick oven. The tomb of the baker Eurysaces, built in Rome about thirty years before this date, shows every stage. The Vibii and their shop are invented."
+ },
+ {
+  "id": "fullonica",
+  "title": "Fullery",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology at Pompeii and Ostia",
+   "Pliny, Natural History 35.196-198"
+  ],
+  "text": "Fullers cleaned and finished woollen cloth. Workers trod it in vats of water and alkali, including stale urine collected in jars from the street, then rinsed, brushed and bleached it over burning sulphur. It was hard, foul work, often done by the enslaved. Cloth dried on lines and frames in the street."
+ },
+ {
+  "id": "graffiti",
+  "title": "Writing on walls",
+  "certainty": "extrapolated",
+  "sources": [
+   "Pompeii: CIL IV 9131, 1904, 2487"
+  ],
+  "text": "These lines are real ancient graffiti, but from Pompeii before AD 79, not from Rome in 2 BC, where no street plaster of this date survives. The first parodies the opening of Virgil's Aeneid, published seventeen years ago: \"I sing of fullers and the screech-owl, not arms and the man.\" The second: \"I wonder, wall, that you have not collapsed under the weight of so many scribblers.\""
+ },
+ {
+  "id": "graffiti_factions",
+  "title": "Racing factions",
+  "certainty": "debated",
+  "sources": [
+   "Tertullian, De Spectaculis 9",
+   "Pliny, Natural History 7.186"
+  ],
+  "text": "Chariot teams raced under colours. Red and White are the oldest; when Green and Blue appeared is uncertain, and they may not yet exist in 2 BC. This graffito for the Reds, and the charioteer named in it, are invented."
+ },
+ {
+  "id": "booksellers",
+  "title": "Booksellers on the Argiletum",
+  "certainty": "extrapolated",
+  "sources": [
+   "Horace, Epistles 1.20",
+   "Martial 1.3, 1.117"
+  ],
+  "text": "Horace, writing about twenty years before this date, speaks of his book being sold by the Sosii brothers near the Forum. A century later Martial places booksellers on the Argiletum with authors' names posted on the doorposts. Placing the Sosii here in 2 BC combines the two."
+ },
+ {
+  "id": "tonsor",
+  "title": "The barber",
+  "certainty": "attested",
+  "sources": [
+   "Horace, Satires 1.7.3",
+   "Martial 7.61",
+   "Plutarch, On Talkativeness 509"
+  ],
+  "text": "Barbers worked in small shops or on a stool in the street, and their stalls were where news and rumour were exchanged. Roman men of this period were clean-shaven, and a shave with an iron razor and no soap was a daily ordeal."
+ },
+ {
+  "id": "esquiline",
+  "title": "The Esquiline",
+  "certainty": "attested",
+  "sources": [
+   "Horace, Satires 1.8",
+   "archaeology"
+  ],
+  "text": "The hill above the Subura. Its old paupers' burial ground had recently been covered by the gardens of Maecenas, who died six years before this date and left them to Augustus."
+ },
+ {
+  "id": "streets",
+  "title": "Streets by day",
+  "certainty": "attested",
+  "sources": [
+   "Tabula Heracleensis 56-67",
+   "Juvenal 3.232-267"
+  ],
+  "text": "A law of Julius Caesar banned most wheeled traffic from the city during the first ten hours of the day, so the streets are full of people on foot, porters and litters, and the carts come at night. Main streets were paved with polygonal basalt blocks."
+ }
+]

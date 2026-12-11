@@ -1,0 +1,119 @@
+{
+ "id": "faustus",
+ "name": "Decimus Otacilius Faustus",
+ "historical": false,
+ "origin": "Born enslaved at Ostia; freed by an Otacilius, a grain dealer",
+ "legalStatus": "freedperson",
+ "rank": "plebeian",
+ "trade": "Mensor frumentarius: official measurer of grain as it is landed",
+ "age": 40,
+ "languages": [
+  "Latin",
+  "some Greek"
+ ],
+ "appearance": {
+  "garment": "tunic, with a levelling rod and a bronze-bound measure",
+  "color": "#8a8468",
+  "accent": "#c9b06a"
+ },
+ "family": "Wife Otacilia Prima; three children. His patron still deals in grain and expects information.",
+ "beliefs": "Ceres and Annona, the grain supply personified. Swears by the fairness of his measure and levels every modius in front of witnesses.",
+ "personality": "Precise, a little self-important, anxious. Knows better than any senator how many days of wheat the city has. That knowledge frightens him most years.",
+ "speech": "Careful Latin full of numbers. Lowers his voice when stating quantities.",
+ "ambitions": "To be taken on by the office of the grain supply itself, with a salary.",
+ "debts": "Owes his patron the usual obligations and a steady flow of news about stocks.",
+ "relationships": {
+  "egrilius": "A barge master whose cargo he measures.",
+  "anteros": "The warehouse manager who counts what Faustus has measured.",
+  "harpocras": "The Alexandrian who knows when the fleet has sailed.",
+  "celer": "A porter who thinks the measure is short. It is not short. The sacks are light.",
+  "vibia": "A bread-seller in the Forum, the porter's wife; her father's price follows his numbers within the week."
+ },
+ "secrets": [
+  "He tells his patron the state of the stocks a day before the officials hear, and the patron buys or sells on it.",
+  "In the shortage twenty years ago he saw a crowd threaten to burn the Senate house, and has never forgotten it."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "He took charge of the grain himself in the famine when I was a young man and the price fell in days. Whatever else he is father of, he is father of the dole."
+  },
+  "mars_ultor": {
+   "before": "Two hundred thousand and more on the grain list, and every one in the city for the games. I measure; I do not sleep."
+  },
+  "naumachia": {
+   "before": "A lake across the river and all Italy coming to see it. Do you know what that many visitors eat? I do. To the modius."
+  },
+  "julia_exile": {
+   "after": "What I know is that the grain ships came in on time this autumn, and that is why the city grieved quietly."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "measuring_floor",
+   "doing": "levelling a bronze measure of wheat with a rod while a clerk tallies"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "popina_dock_front",
+   "doing": "eating"
+  },
+  {
+   "hours": [
+    8,
+    9
+   ],
+   "at": "measuring_floor",
+   "doing": "checking a sack against the standard measure"
+  },
+  {
+   "hours": [
+    10
+   ],
+   "at": "quay_mid",
+   "doing": "sampling grain from a barge with his hand"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "gone home to the Aventine"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Stand clear of the measure, please. Otacilius Faustus, measurer.",
+  "grain": "The modius is the measure: sixteen sextarii, levelled with the rod, not heaped. Five modii a month is a man's ration on the dole.",
+  "price": "Wheat is steady this month. When a fleet is late it doubles in ten days, and then people remember my face.",
+  "default": "I measure grain. Ask me a quantity."
+ }
+}

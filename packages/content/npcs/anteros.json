@@ -1,0 +1,119 @@
+{
+ "id": "anteros",
+ "name": "Anteros",
+ "historical": false,
+ "origin": "Born enslaved in the household of the Sulpicii Galbae",
+ "legalStatus": "enslaved",
+ "trade": "Vilicus (manager) of a section of the warehouses behind the quay",
+ "age": 45,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "good belted tunic, keys and a seal at his belt",
+  "color": "#5a5148",
+  "accent": "#b08d4a"
+ },
+ "family": "A long union with Sulpicia Chreste, a freedwoman, so their two younger children are free and the eldest, born before she was freed, is not. He has two under-slaves (vicarii) of his own.",
+ "beliefs": "The Genius of the warehouses and Fortuna of safe return, at the shrine in the courtyard. Hercules. Believes most of all in inventories.",
+ "personality": "Capable, authoritative, exact. Commands free men all day and may be flogged by his owner's word. Holds that contradiction without visible strain. Fair to those under him and unforgiving of theft.",
+ "speech": "Decisive businesslike Latin; Greek with eastern merchants. Does not chat. With free citizens his respect is correct and measured to the inch.",
+ "ambitions": "Freedom, which his owner has valued at eight thousand sesterces; he has six.",
+ "debts": "His peculium is about six thousand sesterces and two human beings. He is owed favours by half the port.",
+ "relationships": {
+  "celer": "A free porter with a temper. Good back. Anteros gives him work when he behaves.",
+  "bato": "A Pannonian in the contractor's gang. Anteros recognises the look and has warned the overseer off beating him for it.",
+  "malchos": "A Syrian who pays for goodwill in perfume, which Anteros sells.",
+  "egrilius": "A barge master who under-declares.",
+  "faustus": "The grain measurer. They keep each other honest, or close to it.",
+  "baebius": "A Spaniard who rents three bays and argues about every one."
+ },
+ "secrets": [
+  "He lets a bay off the books to a dealer and puts the rent toward his freedom.",
+  "He knows what was in the sealed jars carried off at night, and who paid."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "The warehouses closed for the afternoon by order. My owner's house rejoiced, so mine did. A father of his country; my country is this courtyard, and I know who its father is."
+  },
+  "mars_ultor": {
+   "before": "I have had marble for that temple in my yards since before my daughter was born. The last column drums went up the hill in winter. I shall be glad of the space."
+  },
+  "naumachia": {
+   "before": "The contractors have been hiring out their gangs to dig. And selling some, I hear, to make up the numbers on the ships. I have kept mine."
+  },
+  "julia_exile": {
+   "after": "When a great house is disgraced, its slaves are examined under torture; that is the law for evidence from slaves. I have thought about her household all week. No one will write down their names."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "porticus_door",
+   "doing": "unlocking the warehouse bays and assigning the porters' gangs"
+  },
+  {
+   "hours": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "porticus_door",
+   "doing": "checking goods in against his tablets at the warehouse door"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "measuring_floor",
+   "doing": "inspecting the measuring of the grain"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10
+   ],
+   "at": "amphora_yard",
+   "doing": "counting amphorae and sealing a consignment"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "porticus_door",
+   "doing": "locking up and writing the day's tally"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "State your business. If it is storage, a bay is forty sesterces the month and I hold the key.",
+  "warehouse": "Grain on the raised floors where it stays dry, oil and wine below, marble in the yard. Everything that enters is written, and everything that leaves.",
+  "slave": "I am the property of Sulpicius Galba and I run his warehouses. Both are true. You may address me as vilicus.",
+  "default": "I am busy. Ask, briefly."
+ }
+}

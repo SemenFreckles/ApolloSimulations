@@ -1,0 +1,191 @@
+[
+ {
+  "id": "emporium",
+  "title": "The Emporium",
+  "certainty": "reconstructed",
+  "sources": [
+   "Livy 35.10, 41.27",
+   "archaeology (Lungotevere Testaccio)"
+  ],
+  "text": "Rome's river port, laid out in 193 BC below the Aventine and paved in 174 BC. Goods came up the Tiber from the sea harbours and were unloaded here onto a stone quay with steps and mooring rings. Most of the visible remains are later; the Augustan quay is reconstructed from them."
+ },
+ {
+  "id": "porticus_aemilia",
+  "title": "Porticus Aemilia (or the Navalia)",
+  "certainty": "debated",
+  "sources": [
+   "Livy 35.10",
+   "Forma Urbis fragments",
+   "standing remains",
+   "Cozza & Tucci 2006"
+  ],
+  "text": "A vast concrete building of fifty parallel barrel-vaulted bays, 487 m long, stood behind the quay. It has long been identified as the Porticus Aemilia, a warehouse. Some scholars now argue it was the Navalia, the shipsheds of the Roman fleet. Only a section of its length is shown here."
+ },
+ {
+  "id": "codicariae",
+  "title": "River barges",
+  "certainty": "attested",
+  "sources": [
+   "Seneca, On the Shortness of Life 13.4",
+   "Ostia mosaics and reliefs",
+   "Procopius, Wars 5.26"
+  ],
+  "text": "Large seagoing ships could not come up the Tiber. Cargo was transferred at the river mouth to barges called naves codicariae, which were towed the 35 km upstream by teams of men or oxen walking the bank; the journey took about three days."
+ },
+ {
+  "id": "merchant_ship",
+  "title": "Coastal merchant ship",
+  "certainty": "reconstructed",
+  "sources": [
+   "shipwrecks",
+   "reliefs",
+   "Dionysius of Halicarnassus 3.44"
+  ],
+  "text": "Smaller sailing ships, up to roughly 3,000 amphorae burden according to Dionysius, could be rowed or towed up to the city. The hull form, square sail and twin steering oars follow wrecks and reliefs of the period."
+ },
+ {
+  "id": "annona",
+  "title": "The grain supply",
+  "certainty": "attested",
+  "sources": [
+   "Res Gestae 5, 15",
+   "Suetonius, Augustus 40-42",
+   "Josephus, Jewish War 2.383-386"
+  ],
+  "text": "Rome ate imported wheat, chiefly from Africa, Sicily and Egypt. About 200,000 male citizens received a free monthly ration; in 2 BC Augustus fixed the list at just over that number. When the ships were late, prices rose and the city grew dangerous. In 2 BC the Alexandrian grain fleet unloaded at Puteoli on the Bay of Naples, not here."
+ },
+ {
+  "id": "amphorae",
+  "title": "Amphorae",
+  "certainty": "attested",
+  "sources": [
+   "archaeology",
+   "stamps and painted labels"
+  ],
+  "text": "The standard container for wine, olive oil and fish sauce: about 26 litres, with a pointed base for stacking in a hold. Painted labels recorded contents, weight and shipper. Oil amphorae could not be reused and were broken up; the dump that became Monte Testaccio, just south of here, was beginning in these years."
+ },
+ {
+  "id": "marmorata",
+  "title": "The marble wharf",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Pliny, Natural History 36",
+   "Suetonius, Augustus 28"
+  ],
+  "text": "Augustus boasted that he found Rome a city of brick and left it one of marble. White marble from Luna in Italy and coloured stones from Africa, Greece and Asia were landed on this stretch of bank, which is still called Marmorata. Quarry marks on later blocks record the imperial stone trade; its organisation in 2 BC is less clear."
+ },
+ {
+  "id": "crane",
+  "title": "Cranes",
+  "certainty": "reconstructed",
+  "sources": [
+   "Vitruvius 10.2",
+   "relief of the Haterii (later)"
+  ],
+  "text": "Vitruvius, writing about twenty years before this date, describes cranes built of two timbers with pulley blocks and a windlass, and larger ones worked by men walking inside a treadwheel. That such cranes stood on the Emporium quay is assumed, not attested."
+ },
+ {
+  "id": "portorium",
+  "title": "Customs duty",
+  "certainty": "attested",
+  "sources": [
+   "Cicero, Against Verres 2.2.185",
+   "Digest 39.4",
+   "Lex portorii Asiae"
+  ],
+  "text": "Goods crossing customs boundaries paid a duty, the portorium, usually 2.5 percent, collected by agents of private tax-farming companies. Their clerks, often enslaved, searched cargoes and were widely disliked. Exactly what was levied at Rome's river port at this date is uncertain."
+ },
+ {
+  "id": "popina",
+  "title": "Dockside cookshop",
+  "certainty": "extrapolated",
+  "sources": [
+   "comparison with Ostia and Pompeii"
+  ],
+  "text": "Porters and sailors ate at stalls and bars near their work. This one is invented."
+ },
+ {
+  "id": "fish",
+  "title": "Fish from the river",
+  "certainty": "attested",
+  "sources": [
+   "Horace, Satires 2.2.31",
+   "Macrobius, Saturnalia 3.16",
+   "CIL VI 9801"
+  ],
+  "text": "Tiber fish, especially the sea bass caught \"between the two bridges\", were prized. An inscription, of uncertain but later date, records a woman fishmonger \"from the warehouses of Galba\" near here."
+ },
+ {
+  "id": "ropes",
+  "title": "Ropemakers and sailmakers",
+  "certainty": "attested",
+  "sources": [
+   "Ostia inscriptions (stuppatores, restiones)"
+  ],
+  "text": "Ports needed constant supplies of rope, sailcloth, pitch and caulking tow. The guilds are well attested at Ostia later; this booth is invented."
+ },
+ {
+  "id": "tiber",
+  "title": "The Tiber",
+  "certainty": "attested",
+  "sources": [
+   "Horace, Odes 1.2",
+   "Suetonius, Augustus 30, 37"
+  ],
+  "text": "Roman poets call the river flavus, tawny, from the silt it carries. It flooded the low parts of the city repeatedly; Augustus had its bed cleared and widened and set up a board to look after its banks."
+ },
+ {
+  "id": "pons_sublicius",
+  "title": "Pons Sublicius",
+  "certainty": "attested",
+  "sources": [
+   "Livy 1.33, 2.10",
+   "Dionysius of Halicarnassus 3.45",
+   "Pliny, Natural History 36.100"
+  ],
+  "text": "The oldest bridge in Rome, upstream of the port, was built entirely of timber without iron and kept that way for religious reasons. Its exact position is not certain. It is shown in the distance."
+ },
+ {
+  "id": "transtiberim",
+  "title": "Across the Tiber",
+  "certainty": "attested",
+  "sources": [
+   "Philo, Embassy to Gaius 155-158",
+   "Suetonius, Augustus 43",
+   "Res Gestae 23"
+  ],
+  "text": "The far bank was a district of dock workers, tanners, potters and immigrants. Philo of Alexandria says most of Rome's large Jewish community lived there, many of them descended from freed war captives, and that Augustus protected their customs. The basin for this year's naumachia was dug there, downstream."
+ },
+ {
+  "id": "aventine",
+  "title": "The Aventine",
+  "certainty": "attested",
+  "sources": [
+   "Livy 1.45",
+   "Dionysius of Halicarnassus 4.26"
+  ],
+  "text": "The hill above the port, long associated with the plebs, with an old temple of Diana on its summit. Shown as a backdrop."
+ },
+ {
+  "id": "horrea",
+  "title": "Warehouses",
+  "certainty": "reconstructed",
+  "sources": [
+   "Forma Urbis fragments",
+   "CIL VI 30983",
+   "archaeology"
+  ],
+  "text": "Behind the quay stood large courtyard warehouses, among them those of the Sulpicii Galbae, later called the Horrea Galbana. They were run by enslaved managers (vilici) and let out room by room. Their Augustan form is poorly known."
+ },
+ {
+  "id": "dock_labour",
+  "title": "Dock labour",
+  "certainty": "reconstructed",
+  "sources": [
+   "Ostia reliefs and inscriptions (saccarii)",
+   "comparison"
+  ],
+  "text": "Everything was carried on men's backs: sacks of grain, amphorae one or two at a time, up gangplanks and across the quay. Porters (saccarii) were free day-labourers and enslaved gangs working side by side, paid or hired out by the load."
+ }
+]

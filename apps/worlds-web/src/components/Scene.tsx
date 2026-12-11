@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { useEffect, useImperativeHandle, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { insideSolid, romanHour, type District } from "@apollo/sim-core";
-import type { Live, NpcPublic } from "@/lib/live";
+import { busyAt, type Live, type NpcPublic } from "@/lib/live";
 import { BuildingMesh } from "./buildings";
 
 export interface SceneHandle {
@@ -28,7 +28,7 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 /** Sun, sky colour, haze and torches, driven by the Roman seasonal clock. */
-function Heavens({ live }: { live: RefObject<Live> }) {
+function Heavens({ live, district }: { live: RefObject<Live>; district: District }) {
   const sun = useRef<THREE.DirectionalLight>(null!);
   const hemi = useRef<THREE.HemisphereLight>(null!);
   const torches = useRef<THREE.Group>(null!);
@@ -42,7 +42,8 @@ function Heavens({ live }: { live: RefObject<Live> }) {
   }, [scene, sky]);
 
   useFrame(() => {
-    const f = romanHour(live.current.clock).dayFraction;
+    const hour = romanHour(live.current.clock);
+    const f = hour.dayFraction;
     const e = Math.sin(Math.PI * f); // sun elevation proxy: >0 by day, <0 at night
     const light = smooth(-0.1, 0.25, e);
     sky.copy(NIGHT).lerp(DAWN, smooth(-0.12, 0.06, e)).lerp(DAY, smooth(0.02, 0.3, e));
@@ -60,6 +61,8 @@ function Heavens({ live }: { live: RefObject<Live> }) {
     hemi.current.intensity = 0.38 + light * 0.75;
     torches.current.visible = light < 0.5;
     stars.current.visible = light < 0.2;
+    const p = live.current.player;
+    live.current.audio?.update(p.x, p.z, p.heading, light, busyAt(hour));
   });
 
   return (
@@ -70,8 +73,8 @@ function Heavens({ live }: { live: RefObject<Live> }) {
         <Stars radius={400} depth={40} count={1500} factor={6} fade speed={0} />
       </group>
       <group ref={torches}>
-        {[[-58, 6], [-42, -30], [91, 30], [20, -24]].map(([x, z], i) => (
-          <group key={i} position={[x!, 0, z!]}>
+        {district.dressing.torches.map(([x, z], i) => (
+          <group key={i} position={[x, 0, z]}>
             <mesh position={[0, 1.1, 0]}>
               <cylinderGeometry args={[0.06, 0.08, 2.2, 6]} />
               <meshStandardMaterial color="#3b2c1c" />
@@ -89,50 +92,17 @@ function Heavens({ live }: { live: RefObject<Live> }) {
 }
 
 function Ground({ district }: { district: District }) {
-  const b = district.bounds;
+  const { ground } = district.dressing;
   return (
     <group>
-      <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, -40]}>
-        <planeGeometry args={[900, 900]} />
-        <meshStandardMaterial color="#8d7f66" roughness={1} />
+      <mesh rotation-x={-Math.PI / 2} position={[0, -0.03, 0]}>
+        <planeGeometry args={[1400, 1400]} />
+        <meshStandardMaterial color={ground.color} roughness={1} />
       </mesh>
-      {/* Travertine paving of the Forum square; white marble in the Forum of Augustus. */}
-      <mesh rotation-x={-Math.PI / 2} position={[2, 0, -1]}>
-        <planeGeometry args={[150, 62]} />
-        <meshStandardMaterial color="#cfc6b0" roughness={0.95} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[40, 0.01, -140]}>
-        <planeGeometry args={[60, 96]} />
-        <meshStandardMaterial color="#ddd5c6" roughness={0.9} />
-      </mesh>
-      {/* Sacra Via: dark basalt paving */}
-      <mesh rotation-x={-Math.PI / 2} position={[105, 0.01, 20]}>
-        <planeGeometry args={[58, 7]} />
-        <meshStandardMaterial color="#5f5a55" roughness={1} />
-      </mesh>
-      {/* Capitoline hill to the west with the great temple of Jupiter; Palatine to the south. */}
-      <mesh position={[-185, 14, -10]}>
-        <boxGeometry args={[120, 28, 260]} />
-        <meshStandardMaterial color="#7d7a5c" roughness={1} />
-      </mesh>
-      <group position={[-170, 28, 60]}>
-        <mesh position={[0, 9, 0]}>
-          <boxGeometry args={[50, 18, 56]} />
-          <meshStandardMaterial color="#e3d9c2" />
-        </mesh>
-        <mesh position={[0, 22, 0]} rotation-x={-Math.PI / 2} scale={[1, 1, 0.4]}>
-          <cylinderGeometry args={[30, 30, 58, 3]} />
-          <meshStandardMaterial color="#a8553a" />
-        </mesh>
-      </group>
-      <mesh position={[40, 10, b.maxZ + 80]}>
-        <boxGeometry args={[320, 20, 140]} />
-        <meshStandardMaterial color="#84805e" roughness={1} />
-      </mesh>
-      {[-40, 10, 70, 120].map((x, i) => (
-        <mesh key={i} position={[x, 24, b.maxZ + 40 + (i % 2) * 14]}>
-          <boxGeometry args={[26, 8, 18]} />
-          <meshStandardMaterial color={i % 2 ? "#d8c6a4" : "#cdb48c"} />
+      {ground.patches.map((p, i) => (
+        <mesh key={i} rotation-x={-Math.PI / 2} position={[p.x, -0.02 + i * 0.004, p.z]}>
+          <planeGeometry args={[p.w, p.d]} />
+          <meshStandardMaterial color={p.color} roughness={p.water ? 0.3 : 0.95} />
         </mesh>
       ))}
     </group>
@@ -218,29 +188,25 @@ function Npcs({ live, npcs, onNear, labels }: { live: RefObject<Live>; npcs: Npc
   );
 }
 
-const CROWD_ZONES = [
-  { minX: -56, maxX: 64, minZ: -24, maxZ: 22, n: 46 },
-  { minX: 14, maxX: 66, minZ: -138, maxZ: -98, n: 12 },
-];
 const TUNICS = ["#a08462", "#8a6f4e", "#b9a27a", "#6f5a44", "#9a7b5c", "#c9b99a", "#7d6a58", "#8c5a44", "#5f6b55"];
 
 /**
  * Background passers-by. They are scenery owned by the renderer, not simulated people:
  * they cannot be spoken to and the simulation core does not know about them.
  */
-function Crowd({ live }: { live: RefObject<Live> }) {
+function Crowd({ live, district }: { live: RefObject<Live>; district: District }) {
   const mesh = useRef<THREE.InstancedMesh>(null!);
   const walkers = useMemo(() => {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    return CROWD_ZONES.flatMap((z) =>
+    return district.dressing.crowd.flatMap((z) =>
       Array.from({ length: z.n }, () => {
         const pick = () => ({ x: z.minX + rnd() * (z.maxX - z.minX), z: z.minZ + rnd() * (z.maxZ - z.minZ) });
         const p = pick();
         return { ...p, to: pick(), pick, speed: 0.8 + rnd() * 0.7, pause: rnd() * 20, color: TUNICS[Math.floor(rnd() * TUNICS.length)]!, h: 0.92 + rnd() * 0.16 };
       }),
     );
-  }, []);
+  }, [district]);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   // Body and head in one geometry; vertex colours keep the head skin-toned under the instance tint.
   const geometry = useMemo(() => {
@@ -260,9 +226,7 @@ function Crowd({ live }: { live: RefObject<Live> }) {
   }, [walkers]);
 
   useFrame((_, dt) => {
-    const hour = romanHour(live.current.clock);
-    // Business fills the Forum from the second hour and thins after the ninth; few people at night.
-    const busy = hour.period === "night" ? 0.06 : hour.hora <= 1 ? 0.35 : hour.hora <= 8 ? 1 : hour.hora <= 10 ? 0.5 : 0.2;
+    const busy = busyAt(romanHour(live.current.clock));
     const count = Math.round(walkers.length * busy);
     walkers.forEach((w, i) => {
       if (w.pause > 0) w.pause -= dt;
@@ -386,12 +350,12 @@ function World({ live, district, npcs, onNear, onMove, handle, labels }: ScenePr
 
   return (
     <>
-      <Heavens live={live} />
+      <Heavens live={live} district={district} />
       <Ground district={district} />
       <group ref={buildings}>
         {district.buildings.map((b) => <BuildingMesh key={b.id} b={b} />)}
       </group>
-      <Crowd live={live} />
+      <Crowd live={live} district={district} />
       <Npcs live={live} npcs={npcs} onNear={onNear} labels={labels} />
       <Player live={live} district={district} onMove={onMove} />
     </>
@@ -411,7 +375,7 @@ interface SceneProps {
 export default function Scene(props: SceneProps) {
   return (
     <Canvas camera={{ fov: 68, near: 0.1, far: 900 }} dpr={[1, 1.75]} gl={{ antialias: true }}>
-      <World {...props} />
+      <World key={props.district.id} {...props} />
     </Canvas>
   );
 }

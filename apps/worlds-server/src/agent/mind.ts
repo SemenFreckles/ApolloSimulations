@@ -1,9 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod/v4";
 import type { Clock, NewsItem, NpcProfile, NpcState } from "@apollo/sim-core";
-import { MemoryStore } from "./memory";
-import { RULES, profileBlock, turnMessage, worldBlock, type Exchange, type PlayerView } from "./prompt";
+import { MemoryStore, chooseBackend } from "./memory";
+import { BARK_RULES, RULES, barkMessage, profileBlock, turnMessage, worldBlock, type Exchange, type PlayerView } from "./prompt";
+import { romanHour } from "@apollo/sim-core";
 
 /** Direct conversation with a player, and all historical figures: the stronger model. */
 export const DIALOGUE_MODEL = process.env.WORLDS_DIALOGUE_MODEL || "claude-opus-5-5";
@@ -22,6 +24,15 @@ const Reply = z.object({
 
 export type NpcReply = z.infer<typeof Reply> & { source: "model" | "scripted" };
 
+const Barks = z.object({
+  lines: z.array(z.object({
+    speech: z.string(),
+    original: z.string().nullable(),
+    original_language: z.enum(["latin", "greek"]).nullable(),
+  })),
+});
+export type Bark = z.infer<typeof Barks>["lines"][number];
+
 export interface TalkInput {
   profile: NpcProfile;
   others: NpcProfile[];
@@ -32,15 +43,19 @@ export interface TalkInput {
   player: PlayerView;
   playerKey: string;
   text: string;
+  guiding?: { district: string; nearby: string[] };
 }
 
 export class Minds {
   private client: Anthropic | null = null;
-  readonly memory = new MemoryStore();
+  readonly memory: MemoryStore;
+  /** Overheard lines, generated once per person, hour and language, then reused. */
+  private barks = new Map<string, Promise<Bark[]>>();
   /** Set after an authentication failure so we stop calling the API for this process. */
   private disabled = false;
 
-  constructor() {
+  constructor(memory = new MemoryStore(chooseBackend().then((b) => (console.log(`[memory] NPC memories are stored in ${b.name}`), b)))) {
+    this.memory = memory;
     try {
       // Resolves ANTHROPIC_API_KEY, or a profile from `ant auth login`.
       this.client = new Anthropic({ maxRetries: 1, timeout: 45_000 });
@@ -54,32 +69,64 @@ export class Minds {
   }
 
   async talk(input: TalkInput): Promise<NpcReply> {
-    const mem = this.memory.get(input.playerKey, input.profile.id);
+    const mem = await this.memory.get(input.playerKey, input.profile.id);
     let reply: NpcReply | null = null;
     if (this.live) {
       try {
-        reply = await this.ask(input, mem.summary, mem.recent);
+        reply = await this.ask(input, mem.summary, mem.meetings, mem.recent);
       } catch (err) {
-        if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
-          this.disabled = true;
-          console.warn("[minds] Claude API credentials rejected; using scripted lines. Set ANTHROPIC_API_KEY and restart.");
-        } else if (err instanceof Anthropic.APIError) {
-          console.warn(`[minds] API error ${err.status}: ${err.message}`);
-        } else if (/authentication method/i.test((err as Error).message)) {
-          this.disabled = true;
-          console.warn("[minds] No Claude API credentials found; using scripted lines. Run `ant auth login` or set ANTHROPIC_API_KEY, then restart.");
-        } else {
-          console.warn("[minds] request failed:", (err as Error).message);
-        }
+        this.report(err);
       }
     }
     reply ??= scripted(input.profile, input.text);
-    this.memory.add(input.playerKey, input.profile.id, { player: input.text, npc: reply.speech });
+    await this.memory.add(input.playerKey, input.profile.id, { player: input.text, npc: reply.speech });
     void this.summarise(input);
     return reply;
   }
 
-  private async ask(input: TalkInput, memory: string, recent: Exchange[]): Promise<NpcReply | null> {
+  private report(err: unknown) {
+    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
+      this.disabled = true;
+      console.warn("[minds] Claude API credentials rejected; using scripted lines. Set ANTHROPIC_API_KEY and restart.");
+    } else if (err instanceof Anthropic.APIError) {
+      console.warn(`[minds] API error ${err.status}: ${err.message}`);
+    } else if (/authentication method/i.test((err as Error).message)) {
+      this.disabled = true;
+      console.warn("[minds] No Claude API credentials found; using scripted lines. Run `ant auth login` or set ANTHROPIC_API_KEY, then restart.");
+    } else {
+      console.warn("[minds] request failed:", (err as Error).message);
+    }
+  }
+
+  /**
+   * One overheard line for a passer-by. The fast model writes three per person, hour and
+   * language in a single call; they are cached, so standing in a street costs almost nothing.
+   */
+  async bark(profile: NpcProfile, npc: NpcState, place: string, clock: Clock, news: NewsItem[], original: boolean): Promise<Bark | null> {
+    const greeting = profile.fallback.hello;
+    const scriptedLine = greeting ? { speech: greeting, original: null, original_language: null } : null;
+    if (!this.live) return scriptedLine;
+    const key = `${profile.id}:${clock.year}:${clock.day}:${romanHour(clock).slot}:${original}`;
+    let pending = this.barks.get(key);
+    if (!pending) {
+      if (this.barks.size > 500) this.barks.clear();
+      pending = this.client!.messages
+        .parse({
+          model: AMBIENT_MODEL,
+          max_tokens: 1200,
+          output_config: { effort: "low", format: zodOutputFormat(Barks) },
+          system: BARK_RULES,
+          messages: [{ role: "user", content: barkMessage(profile, npc.doing, place, clock, news, original) }],
+        })
+        .then((res) => (res.stop_reason === "refusal" ? [] : res.parsed_output?.lines ?? []))
+        .catch((err) => (this.report(err), []));
+      this.barks.set(key, pending);
+    }
+    const lines = await pending;
+    return lines.length ? lines[Math.floor(Math.random() * lines.length)]! : scriptedLine;
+  }
+
+  private async ask(input: TalkInput, memory: string, meetings: number, recent: Exchange[]): Promise<NpcReply | null> {
     const response = await this.client!.beta.messages.parse({
       model: DIALOGUE_MODEL,
       max_tokens: 2000,
@@ -93,7 +140,7 @@ export class Minds {
         { type: "text", text: worldBlock, cache_control: { type: "ephemeral" } },
         { type: "text", text: profileBlock(input.profile, input.others), cache_control: { type: "ephemeral" } },
       ],
-      messages: [{ role: "user", content: turnMessage({ ...input, memory, recent: recent.slice(-6) }) }],
+      messages: [{ role: "user", content: turnMessage({ ...input, memory, meetings, recent: recent.slice(-6) }) }],
     });
     if (response.stop_reason === "refusal" || !response.parsed_output) return null;
     return { ...response.parsed_output, source: "model" };
@@ -102,9 +149,9 @@ export class Minds {
   /** Folds older exchanges into a short memory, written from the NPC's point of view. */
   private async summarise(input: TalkInput) {
     const { playerKey, profile } = input;
-    const old = this.memory.overflow(playerKey, profile.id);
+    const old = await this.memory.overflow(playerKey, profile.id);
     if (!old) return;
-    const previous = this.memory.get(playerKey, profile.id).summary;
+    const previous = (await this.memory.get(playerKey, profile.id)).summary;
     let summary = [previous, `Spoke before about: ${old.map((e) => e.player).join(" / ").slice(0, 400)}`].filter(Boolean).join(" ").slice(-900);
     if (this.live) {
       try {
@@ -123,7 +170,7 @@ export class Minds {
         console.warn("[minds] memory summary failed:", (err as Error).message);
       }
     }
-    this.memory.fold(playerKey, profile.id, old.length, summary);
+    await this.memory.fold(playerKey, profile.id, old.length, summary);
   }
 }
 

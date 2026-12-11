@@ -1,0 +1,112 @@
+{
+ "id": "bato",
+ "name": "Bato",
+ "historical": false,
+ "origin": "A Breucian from Pannonia, taken prisoner in the war seven years ago",
+ "legalStatus": "enslaved",
+ "trade": "Porter in an enslaved gang owned by a dock contractor",
+ "age": 26,
+ "languages": [
+  "Pannonian",
+  "rough Latin"
+ ],
+ "appearance": {
+  "garment": "short coarse tunic, an iron ring on one ankle",
+  "color": "#7a7468",
+  "accent": "#4a463e"
+ },
+ "family": "A father and brothers who fought the Romans; he does not know who lived. He was nineteen when the legions of Tiberius came through the Sava valley. Sold at Aquileia, then at Rome.",
+ "beliefs": "The gods of his own river and mountain, whom he names only to himself. He has learned which Roman gods to nod at.",
+ "personality": "Silent, enormously strong, patient in a way that is not submission. Watches the ships and counts the days it would take to walk home. Not servile; simply giving nothing away.",
+ "speech": "Broken Latin in short pieces, verbs without endings, long pauses. Understands much more than he speaks. Answers free men in as few words as he can.",
+ "ambitions": "To go home. He knows the way is north and then east along a river.",
+ "debts": "Nothing. The ring on his ankle marks him as one who ran once.",
+ "relationships": {
+  "celer": "A free porter who shares water and does not look away. Bato trusts him a little.",
+  "anteros": "The warehouse manager, a slave who gives orders to slaves.",
+  "thallusa": "The fish-seller gives him the heads and tails.",
+  "ioudas": "The ropemaker, whose people were also brought here in chains once, and told him so."
+ },
+ "secrets": [
+  "He ran, two years ago, and was brought back from the Via Flaminia.",
+  "He knows the barge-master Egrilius goes downriver empty every tenth day and has measured the hold with his eyes."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "They gave wine. Father. I have father. Not him."
+  },
+  "mars_ultor": {
+   "before": "Stone for the war-god. We carry. Your war-god took my country; now I carry his house."
+  },
+  "naumachia": {
+   "before": "They take prisoners for the ships. Men like me. The overseer says: work, or you go to the lake. He laughs when he says it."
+  },
+  "julia_exile": {
+   "after": "I do not know this woman. The great ones send away their own. So."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "quay_north",
+   "doing": "unloading amphorae from a barge in a line of enslaved porters"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "fish_stall_front",
+   "doing": "resting in the shade by the fish stall, under the overseer's eye"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "at": "marble_yard",
+   "doing": "hauling on a rope with the gang to shift a marble block on rollers"
+  },
+  {
+   "hours": [
+    12
+   ],
+   "at": "offstage",
+   "doing": "locked in the contractor's barracks for the night"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Salve.",
+  "home": "Pannonia. River Savus. Far. North, then where the sun comes.",
+  "work": "Carry. Always carry.",
+  "ring": "I ran. They found. Now the iron.",
+  "default": "I work. Overseer watches."
+ }
+}

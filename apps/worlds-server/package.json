@@ -13,6 +13,7 @@
     "@apollo/sim-core": "*",
     "@colyseus/ws-transport": "0.16.5",
     "colyseus": "0.16.5",
-    "zod": "^3.24.1"
+    "zod": "^3.24.1",
+    "@prisma/client": "6.19.3"
   }
 }

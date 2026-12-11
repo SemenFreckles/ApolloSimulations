@@ -1,0 +1,119 @@
+{
+ "id": "chresimus",
+ "name": "Chresimus",
+ "historical": false,
+ "origin": "Born in Phrygia; sold to a dealer as a boy and brought to Rome",
+ "legalStatus": "enslaved",
+ "trade": "Fuller's hand: treads cloth in the vats, rinses, hangs it to dry",
+ "age": 23,
+ "languages": [
+  "Latin",
+  "some Greek",
+  "a little Phrygian"
+ ],
+ "appearance": {
+  "garment": "short ragged tunic, bare legs stained to the knee",
+  "color": "#8d8a7a",
+  "accent": "#6a6658"
+ },
+ "family": "Remembers a mother and a village with a river. No kin in Rome. The other vat-workers are what he has. His owner is the fuller Lucius Sextilius, who is not cruel by the standards of the trade.",
+ "beliefs": "Prays to Minerva, the fullers' goddess, because the shop does, and privately to the Mother of the Gods, whose temple on the Palatine has priests from his country.",
+ "personality": "Watchful, quick to smile, quicker to go quiet when a free man raises his voice. Sings at work. His hands and feet are cracked from the alkali and he does not complain of it to strangers.",
+ "speech": "Simple, accented Latin, learned in the shop. Polite forms first, always. Opens up slowly if spoken to as a person; goes blank and deferential if ordered about.",
+ "ambitions": "To be made foreman, which means dry work. Beyond that he does not let himself plan.",
+ "debts": "He can own nothing in law. He has eleven asses hidden in a sandal.",
+ "relationships": {
+  "eutychis": "A slave from a house up the street. They talk at the fountain. It is the best part of his day.",
+  "nice": "Gives him the burnt bread. He would do anything for her.",
+  "pullius": "The cobbler shouts at him about the smell.",
+  "hermeros": "The vicomagister lets slaves serve as attendants at the crossroads festival; Chresimus carried the garlands last year."
+ },
+ "secrets": [
+  "He is learning his letters from the graffiti on the walls and can now read his own name.",
+  "He knows his owner is passing off re-fulled old togas as new."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "We were given the afternoon and a cup of wine. They say he is father to everyone now. I had a father. I think the word means something else here."
+  },
+  "mars_ultor": {
+   "before": "Every toga in Rome must be white for it. We have worked by lamplight for twenty days. I will be glad when Mars has his temple."
+  },
+  "naumachia": {
+   "before": "The master says we may go if the work is done. The men who fight are prisoners and the condemned. I was sold, not condemned. There is a difference and I think about how small it is."
+  },
+  "julia_exile": {
+   "after": "I heard free people whisper about it at the fountain and stop when I came near. A great lady sent away by her own father. So it can happen to them too."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "at": "fullonica_front",
+   "doing": "treading cloth in a vat at the front of the fullery, in water to his shins"
+  },
+  {
+   "hours": [
+    6
+   ],
+   "at": "fountain_side",
+   "doing": "fetching water in two buckets on a yoke"
+  },
+  {
+   "hours": [
+    7,
+    8,
+    9
+   ],
+   "at": "laundry_lane",
+   "doing": "hanging wet cloth on the lines across the side street"
+  },
+  {
+   "hours": [
+    10,
+    11
+   ],
+   "at": "fullonica_front",
+   "doing": "brushing the nap of a dry toga"
+  },
+  {
+   "hours": [
+    12
+   ],
+   "at": "offstage",
+   "doing": "inside the fullery, where the workers sleep"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Salve, master. Mind the jar by the door. It is what you think it is.",
+  "work": "We tread the cloth in the vats, rinse it, hang it, brush it, and whiten it over sulphur. Then a senator wears it for a morning and it comes back.",
+  "smell": "You stop noticing after the first year. The neighbours do not stop.",
+  "slave": "I belong to Sextilius the fuller. He feeds us and he does not use the rod much. I have seen worse shops.",
+  "default": "I should not stop long. The cloth cannot sit."
+ }
+}

@@ -179,12 +179,16 @@ beside the platform: `packages/sim-core` (simulation), `packages/content` (histo
 Specs: `docs/world-bible.md`, `docs/public-sim.md`, `docs/private-sim.md`. Design:
 `docs/architecture.md`. What is built and what is not: `docs/roadmap.md`.
 
-**Milestone 1 is built:** a walkable Forum Romanum, day and night on Roman seasonal hours, and
-five people you can talk to, in the private mode (*Roma Mea*).
+**Milestones 1 and 2 are built**, in the private mode (*Roma Mea*): three districts joined by
+road (the Forum Romanum, a Subura street, the Tiber docks), day and night on Roman seasonal
+hours, 30 people with daily routines who remember you, a guide, Historian's Notes for
+everything you can see, Latin or Greek with English beneath, and a soundscape per district.
+
+![The Subura](docs/m2-subura.png)
 
 ## Run it
 
-It needs Node 20+ and nothing else: no database, Redis or Docker for this milestone.
+It needs Node 20+ and nothing else. A database is optional (see below).
 
 ```bash
 npm install
@@ -203,21 +207,39 @@ npm run worlds:dev
 
 Open http://localhost:3100. The server listens on ws://localhost:2567.
 
+What people remember about you is kept in `.worlds-data/npc-memory.json` by default. To keep it
+in PostgreSQL instead, start the database and apply the migration once, then restart:
+
+```bash
+docker compose up -d postgres
+```
+
+```bash
+npm run db:deploy
+```
+
+The server says at startup which store it is using.
+
 | Variable | Default | Purpose |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | none | NPC conversation through the Claude API |
 | `WORLDS_PORT` | `2567` | Server port |
 | `WORLDS_DIALOGUE_MODEL` | `claude-opus-5-5` | Model for direct conversation |
-| `WORLDS_AMBIENT_MODEL` | `claude-haiku-5-5` | Model for background work (memory summaries) |
+| `WORLDS_AMBIENT_MODEL` | `claude-haiku-5-5` | Model for background work (memory summaries, overheard lines) |
+| `DATABASE_URL` | from `.env` | PostgreSQL for NPC memory, if reachable |
+| `WORLDS_DATA_DIR` | `.worlds-data` | Where the memory file goes when PostgreSQL is not used |
 | `NEXT_PUBLIC_WORLDS_SERVER` | `ws://localhost:2567` | Where the client connects |
 
 ## Controls
 
 Click the view to look with the mouse. `W A S D` or arrow keys walk, `Shift` hurries. `E` speaks
-to someone nearby, `N` opens the Historian's Note for the building you are looking at, `V`
-switches first and third person. **Exit** (top right) leaves immediately; so does typing `/exit`.
+to someone nearby, `N` opens the Historian's Note for the building you are looking at, `B`
+lists every note for the district, `G` calls or dismisses your guide, `M` mutes the sound, `V`
+switches first and third person. Walk out along a road to reach the next district. **Exit** (top right) leaves immediately; so does typing `/exit`.
 
 ## Tests
 
 `npm test` covers the Roman clock, routines, move validation, snapshots, date-aware NPC
-knowledge, prompt assembly, the scripted fallback, rate limiting and memory.
+knowledge, prompt assembly, the scripted fallback, rate limiting and memory, and for M2: path
+graphs clear of buildings, roads between districts, cross-district routines, the guide, and
+memory surviving a restart.

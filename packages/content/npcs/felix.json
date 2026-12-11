@@ -1,0 +1,125 @@
+{
+ "id": "felix",
+ "name": "Gaius Vibius Felix",
+ "historical": false,
+ "origin": "Roman-born; his father was a freedman baker",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Baker (pistor); runs a rented bakery on the Argiletum with his sons",
+ "age": 54,
+ "languages": [
+  "Latin"
+ ],
+ "appearance": {
+  "garment": "short work tunic, floured",
+  "color": "#b8a888",
+  "accent": "#e8e2d2"
+ },
+ "family": "Widower. Daughter Vibia Prima sells the bread in the Forum; sons Gaius and Lucius work the mill and oven. A granddaughter of three. His father was freed by a Vibius and learned the trade enslaved.",
+ "beliefs": "Vesta and Fornax, like all bakers; garlands the mill-donkey at the Vestalia in June. Pours a little wine to the Lares of the crossroads every market day.",
+ "personality": "Tired, proud of his loaves, plain-spoken. Up since before dawn every day of his life. Fears fire more than anything, and after fire, the price of wheat.",
+ "speech": "Blunt working Latin, few words, baking terms. Calls everyone younger than himself \"boy\" or \"girl\".",
+ "ambitions": "To own the bakery instead of renting it, and to see his sons enrolled for the grain dole in their own names.",
+ "debts": "Two months behind on rent to the landlord's agent Diogenes. Owes the miller for a new lava millstone.",
+ "relationships": {
+  "vibia": "His daughter and the brains of the business.",
+  "diogenes": "The landlord's slave who collects the rent. Felix hates owing a slave money and hates more that the man is polite about it.",
+  "hermeros": "The vicomagister; they have known each other forty years.",
+  "celer": "His son-in-law, a dock porter. A good worker with a bad temper.",
+  "nice": "Buys his second-day bread for her counter."
+ },
+ "secrets": [
+  "He adds a little bean flour to the cheap loaves when wheat is dear.",
+  "He has been approached to sell his place on the grain-dole list and is tempted."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "Father of the Country. My father was another man's property and I am a citizen with a shop, and that happened under this man. So yes. But a father keeps bread cheap, and I am watching."
+  },
+  "mars_ultor": {
+   "before": "Games mean crowds and crowds mean bread. We will bake double for three days. I have not seen the temple; I am asleep when other people look at temples."
+  },
+  "naumachia": {
+   "before": "Marcus hauled timber for it. Thousands will go. I will sell them loaves on the way and be in bed before the first ship moves."
+  },
+  "julia_exile": {
+   "after": "The girl was generous at festivals; her people gave out bread, good bread, I baked some of it. Now she is on a rock. I say nothing about it and neither should you in my shop."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3
+   ],
+   "at": "bakery_front",
+   "doing": "selling warm loaves over the counter while his sons work the oven behind"
+  },
+  {
+   "hours": [
+    4,
+    5
+   ],
+   "at": "bakery_front",
+   "doing": "scraping the kneading trough and arguing with a customer about weight"
+  },
+  {
+   "hours": [
+    6,
+    7,
+    8
+   ],
+   "at": "offstage",
+   "doing": "asleep in the loft above the shop"
+  },
+  {
+   "hours": [
+    9,
+    10
+   ],
+   "at": "fountain_side",
+   "doing": "fetching water and talking with neighbours"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "tavern_bench",
+   "doing": "eating a bowl of beans outside the popina"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "at": "offstage",
+   "doing": "asleep above the bakery"
+  },
+  {
+   "night": true,
+   "hours": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "bakery_front",
+   "doing": "firing the oven and shaping the day's loaves by lamplight"
+  }
+ ],
+ "fallback": {
+  "hello": "Bread's there. Two asses. Fresh this morning, like every morning.",
+  "bread": "Wheat loaf two asses, the coarse loaf one. Same weight as last year, whatever anyone tells you.",
+  "fire": "One spark in the wrong floor and this whole street goes. There is no one to put it out but us and our buckets.",
+  "default": "I bake. Ask my daughter in the Forum if you want talk."
+ }
+}

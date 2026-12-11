@@ -32,11 +32,17 @@ apps/worlds-web       One renderer: Next.js + React Three Fiber. Draws state, pr
 - `world.ts`: `class World`
   - `step(dt)` advances the calendar by `dt × timeScale`, moves NPCs along their routines and
     returns events (`hourChanged`, `dayChanged`, `npcRoutine`).
+  - A world holds several districts. Each has a graph of walking paths between its anchors;
+    NPCs take the shortest route along it and never cut through buildings. An exit anchor with
+    `to` is a road into another district: NPCs route across districts along these, and a player
+    who walks to one is moved to where the road comes out (`playerTravelled`). Exits without
+    `to` lead off the map, which is where people go when their routine takes them home.
   - `apply(command)` is the only way to change the world from outside: `join`, `leave`, `move`,
-    `setTime`. Moves are validated (speed, bounds, building footprints).
+    `guide`, `setTime`. Moves are validated (district, speed, bounds, building footprints).
+  - A guide NPC can be told to follow a player; he drops his routine until dismissed.
   - `snapshot()` / `restore()` return and accept plain JSON. This is what saves and timeline
     branches will be built on in Milestone 3.
-  - `npcsNear(x, z, r)`: the server only ever "wakes" an NPC mind for someone within
+  - `npcsNear(district, x, z, r)`: the server only ever "wakes" an NPC mind for someone within
     earshot.
 
 The core imports nothing but itself. It runs in Node, in a browser, or in a test, and could be
@@ -45,7 +51,9 @@ ported or bound to a game engine without change to content.
 ## 2. Content (`packages/content`)
 
 Data, not code. `districts/*.json` (buildings with footprints in metres, anchors where people
-stand, exits), `npcs/*.json` (one profile per person), `notes/*.json` (Historian's Notes with a
+stand, exits, the path graph, and `dressing`: hints for whoever draws or voices the place, such
+as ground colours, where background crowds mill, torches and sound sources; the simulation
+ignores them), `npcs/*.json` (one profile per person), `notes/*.json` (Historian's Notes with a
 certainty grade and evidence types), `src/news.ts` (the dated events of 2 BC, each with its own
 date certainty). `src/client.ts` is the subset a renderer may load: places and notes only. NPC
 profiles never go to the client, because they hold secrets and opinions.
@@ -58,7 +66,8 @@ the UI.
 
 Colyseus 0.16, one process. `RomaMeaRoom` is a private room created per player (up to 8 seats
 for invited friends later). It owns a `World`, ticks it at 10 Hz and broadcasts a compact state
-message. Messages from clients are intents: `move`, `speak`, `time`, `settings`, `exit`. The
+message. Messages from clients are intents: `move`, `speak`, `approach`, `guide`, `time`, `settings`,
+`exit`. Each client is sent only the district it is standing in. The
 server checks every one against the simulation (an NPC must be within 6 m to be spoken to; a
 move must be physically plausible).
 
@@ -76,13 +85,19 @@ move must be physically plausible).
 - `mind.ts` calls the Claude API and returns a structured reply
   (`speech`, `original`, `original_language`, `mood`, `action`, `ends_conversation`, `invented`).
   Direct conversation uses the stronger model (`claude-opus-5-5`, low effort for latency);
-  background work (memory summaries now, ambient chatter in M2) uses the fast, cheap one
-  (`claude-haiku-5-5`). Both can be overridden by environment variable. Requests opt into the
+  background work uses the fast, cheap one (`claude-haiku-5-5`): memory summaries, and
+  **overheard lines**. Every 14 seconds or so the nearest standing person within 9 m says
+  something to no one in particular. Three lines are generated per person per Roman hour and
+  cached, so a busy street costs one small request per person per hour, not one per passer-by. Both can be overridden by environment variable. Requests opt into the
   API's server-side refusal fallback. If there are no credentials, the call fails, or the model
   declines, the NPC answers with a scripted line from their profile and the UI says so.
 - `memory.ts`: per-player, per-NPC memory: the last few exchanges verbatim plus a short
-  summary written from the NPC's point of view once a conversation grows long. In memory for
-  M1; PostgreSQL in M2 (same shape).
+  summary written from the NPC's point of view once a conversation grows long, and a count of
+  meetings. Stored in PostgreSQL (`WorldsNpcMemory`, in `packages/db`) when `DATABASE_URL`
+  points at a database with the migration applied; otherwise in a JSON file under
+  `.worlds-data/`. Either way people remember you after a server restart.
+- When Philo is guiding, his prompt also lists the buildings around the two of you, so he can
+  explain what you are looking at.
 - `limiter.ts`: per-player sliding-window rate limit.
 
 The model never changes world state. It returns words and a small set of flags; the server
@@ -98,29 +113,38 @@ a React Three Fiber canvas:
   painted geometry. Replacing this file with authored assets keyed by `building.id` is the
   whole of the renderer upgrade for architecture.
 - `Scene.tsx`: sky and sun from `romanHour().dayFraction`, torches and stars at night, ground
-  and hills, NPC figures interpolated toward server positions, the player controller
+  from the district's `dressing`, NPC figures interpolated toward server positions, the player controller
   (client-predicted, same collision function as the server), a raycast for Historian's Notes.
 - Background passers-by are **renderer scenery**: they are not simulated, cannot be spoken
   to, and thin out by Roman hour. Simulated crowds are a roadmap item.
-- `Game.tsx`: connection, HUD (Roman hour and date, time controls, language toggle, view
-  toggle, Exit), conversation panel, note panel.
+- `lib/audio.ts`: a WebAudio soundscape synthesised in the browser. A crowd bed per district
+  that follows the Roman hour, the river at the docks, crickets at night, and positional
+  sources (hammers, fountains, the mill, the fullers, the tavern) that pan and fade as you move.
+  A placeholder for recorded sound, owned entirely by the renderer.
+- `Game.tsx`: connection, HUD (Roman hour and date, time controls, language toggle, guide,
+  sound and view toggles, Exit), conversation panel, overheard-speech captions, note panel and
+  the per-district list of notes.
 
-## 5. Wire protocol (M1)
+## 5. Wire protocol (M2)
 
 | Direction | Message | Payload |
 |---|---|---|
 | S→C | `init` | your player, public NPC info (name, trade, dress), whether minds are live |
-| S→C | `state` (10 Hz) | clock, date and hour labels, time scale, paused, present NPCs, players |
+| S→C | `state` (10 Hz) | clock, date and hour labels, time scale, paused, your district, your guide, NPCs and players in that district |
 | S→C | `reply` | `npcId` + structured reply, or `error` (`too_far`, `busy`, `too_fast`, `too_many`) |
-| S→C | `correct` | authoritative position after a rejected move |
-| C→S | `move` | `x, z, heading` |
+| S→C | `correct` | authoritative district and position after a rejected move |
+| S→C | `travel` | you followed a road: new district, position, heading, the road's name |
+| S→C | `bark` | `npcId` + a line someone nearby said aloud |
+| C→S | `move` | `district, x, z, heading` |
 | C→S | `speak` | `npcId, text` |
+| C→S | `approach` | `npcId`: you have turned to someone (a new meeting, for their memory) |
+| C→S | `guide` | `npcId, on` |
 | C→S | `time` | `paused?`, `timeScale?` (private mode only) |
 | C→S | `settings` | `language?`, `intensity?` |
 | C→S | `exit` | — |
 
 ## 6. Swapping the renderer
 
-A photoreal or VR client needs to: open the WebSocket, send the five intents above, and draw
+A photoreal or VR client needs to: open the WebSocket, send the intents above, and draw
 `state`. It loads the same `packages/content` district data for placement and collision. It
 does not need any code from `apps/worlds-web`.

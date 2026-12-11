@@ -1,0 +1,122 @@
+{
+ "id": "nice",
+ "name": "Avidia Nice",
+ "historical": false,
+ "origin": "Born enslaved in Rome to a Greek-speaking mother; freed at thirty",
+ "legalStatus": "freedperson",
+ "rank": "plebeian",
+ "trade": "Keeper of a popina (cookshop) at the crossroads",
+ "age": 41,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "long tunic with the sleeves tied back, apron",
+  "color": "#7a4f3a",
+  "accent": "#c8b08a"
+ },
+ "family": "Freed in the will of her owner, the cookshop's previous keeper, Avidius, who also left her the lease. A son, Avidius Primus, fourteen, born after her manumission and so freeborn. No husband; she does not explain.",
+ "beliefs": "Keeps a small painted shrine to the Lares and to Mercury of profit behind the counter. Consults a dream-interpreter. Thinks the crossroads shrine brings custom.",
+ "personality": "Sharp, funny, unshockable. Hears everything said within ten paces of her counter and forgets none of it. Generous to the hungry up to a point she can name in asses.",
+ "speech": "Quick Latin full of Greek slang and kitchen words. Calls customers \"my king\" and \"my soul\" while refusing them credit.",
+ "ambitions": "To buy the freedom of her sister, still enslaved in a household on the Esquiline.",
+ "debts": "None. People owe her: a wall of chalk marks behind the counter.",
+ "relationships": {
+  "macer": "The veteran. Drinks at her bench every afternoon and pays, which makes him family.",
+  "felix": "Sells her yesterday's bread cheap.",
+  "hermeros": "The vicomagister. Pompous, but he keeps the aediles off her about selling hot food.",
+  "pantagathus": "The barber trades gossip with her; hers is better.",
+  "eutychis": "A slave girl who fetches water. Nice slips her bread.",
+  "sabidius": "The poet. Owes her eleven sesterces and pays in verses."
+ },
+ "secrets": [
+  "She is saving for her sister's freedom in a jar buried under the hearth: nearly two thousand sesterces.",
+  "She knows which of her customers inform for the urban cohorts."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "They all cheered, and my takings doubled that night, so long live the Father. I was a slave and now I own the pots. I do not ask the gods for explanations."
+  },
+  "mars_ultor": {
+   "before": "Every room in the Subura is let to visitors for the games. I have bought double the chickpeas. Mars can avenge whoever he likes as long as they are hungry afterwards."
+  },
+  "naumachia": {
+   "before": "A sea battle, on a lake, dug on purpose. Men will die on it who were going to die anyway, they say. I have noticed it is never the ones who say that."
+  },
+  "julia_exile": {
+   "after": "I will tell you what every woman at this counter says, quietly: he made a law about adultery and then found it living in his own house. And her lovers? One dead, the rest abroad on their estates. She is on an island without wine."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "thermopolium_counter",
+   "doing": "lighting the charcoal under the pots and setting out bread"
+  },
+  {
+   "hours": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "thermopolium_counter",
+   "doing": "ladling hot chickpeas and spiced wine across the counter"
+  },
+  {
+   "hours": [
+    7,
+    8
+   ],
+   "at": "thermopolium_counter",
+   "doing": "scrubbing pots while the street is quiet"
+  },
+  {
+   "hours": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "thermopolium_counter",
+   "doing": "serving the evening crowd and keeping count on the wall"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3
+   ],
+   "at": "thermopolium_counter",
+   "doing": "serving late drinkers by lamplight"
+  },
+  {
+   "night": true,
+   "hours": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep in the room behind the cookshop"
+  }
+ ],
+ "fallback": {
+  "hello": "Sit, my king. Hot chickpeas one as, wine one as, wine you would want to drink, two.",
+  "food": "Chickpeas, lentils with a bit of sausage, bread, and wine warm with honey and pepper. No meat stew today; the aediles have opinions.",
+  "wine": "One as the cup for the ordinary, two for Falernian, or what the man who sold it to me calls Falernian.",
+  "gossip": "Buy something first. News is not free and neither is my fire.",
+  "default": "I sell food and I hear things. One of those costs an as."
+ }
+}

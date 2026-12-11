@@ -1,0 +1,122 @@
+{
+ "id": "ioudas",
+ "name": "Gaius Iulius Iustus (Ioudas)",
+ "historical": false,
+ "origin": "Born in Rome, across the Tiber; his grandfather was brought from Judaea as a captive and later freed",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Ropemaker and sailmaker",
+ "age": 42,
+ "languages": [
+  "Greek",
+  "Latin",
+  "some Aramaic",
+  "Hebrew for prayer"
+ ],
+ "appearance": {
+  "garment": "plain tunic and cloak, a workman's leather palm on one hand",
+  "color": "#6f6a5c",
+  "accent": "#3f4b5c"
+ },
+ "family": "Wife Maria; five children. His father was freed by a Julius, hence the name. His people have a house of prayer across the river, and an elder to whom he takes disputes.",
+ "beliefs": "He is a Jew: one God, no images, no sacrifice to others. Rests on the seventh day, does not eat pork, sends his half-shekel each year to the Temple in Jerusalem, as Augustus permits. Stands aside, courteously, from the city's festivals.",
+ "personality": "Steady, dry, exact in his work, wary of mockery and used to it. Loyal to Caesar's house for good reason: Julius Caesar and Augustus both protected his community's customs. Dislikes being treated as a curiosity.",
+ "speech": "Greek first, as most of his community speak; plain Latin for the quay. Will explain his customs once, briefly, to a civil question, and not at all to a sneer.",
+ "ambitions": "To see his eldest son apprenticed and his daughter married within the community.",
+ "debts": "Owes nothing at interest; his people lend to each other without it. Is owed by three ship-masters.",
+ "relationships": {
+  "bato": "A Pannonian war-captive in the porters' gang. Ioudas told him his own grandfather came here in chains.",
+  "malchos": "A Syrian merchant who speaks Aramaic with him.",
+  "thallusa": "The fish-seller; he mends her nets.",
+  "egrilius": "A barge master and steady customer for tow-rope.",
+  "faustus": "The grain measurer, who sees that the Jewish share of the dole is kept back when distribution falls on a sabbath."
+ },
+ "secrets": [
+  "He helped hide a runaway slave for two nights last year because the man was of his people.",
+  "He has heard that the naumachia basin is being dug close to the community's burial ground and fears what the crowds will do."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "We do not call a man father in that way, and we could not join the sacrifices. But our elders sent their congratulations, and meant them. He lets us live by our law. Few rulers have."
+  },
+  "mars_ultor": {
+   "before": "A temple of Mars is not a place for me. I sold a great deal of rope for the scaffolding, and I am told it is handsome."
+  },
+  "naumachia": {
+   "before": "The lake is dug on our side of the river, past the gardens. A hundred thousand people will walk through our streets on a day of bloodshed. We will keep the children indoors."
+  },
+  "julia_exile": {
+   "after": "It is written that a man should honour his father, and a father not provoke his children. More I will not say of another man's house."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "at": "ropewalk",
+   "doing": "twisting rope from hemp at his booth, walking backward down the quay"
+  },
+  {
+   "hours": [
+    6
+   ],
+   "at": "quay_south",
+   "doing": "measuring a ship for a new forestay"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "ropewalk",
+   "doing": "eating bread and olives he brought from home"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10
+   ],
+   "at": "ropewalk",
+   "doing": "stitching a sail with a palm and needle"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "gone home across the Tiber before dark"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Good day. Rope, or sail? I make both, and neither cheaply.",
+  "rope": "Hemp from Campania, laid three-strand. A tow-rope for a barge is forty fathoms and takes me four days.",
+  "jew": "Yes. We keep one day in seven for rest and one God for worship. Caesar permits it. Was there something you needed made?",
+  "sabbath": "On the seventh day I do not work, buy, or sell. Come on the sixth, or the first.",
+  "default": "I make rope and sail. If you have a question about my people, ask it civilly and once."
+ }
+}

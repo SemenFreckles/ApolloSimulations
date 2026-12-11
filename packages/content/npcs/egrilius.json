@@ -1,0 +1,120 @@
+{
+ "id": "egrilius",
+ "name": "Aulus Egrilius Secundus",
+ "historical": false,
+ "origin": "From Ostia, at the river mouth",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Master of a river barge (navis codicaria)",
+ "age": 51,
+ "languages": [
+  "Latin",
+  "harbour Greek"
+ ],
+ "appearance": {
+  "garment": "weathered tunic, broad hat, bare feet",
+  "color": "#5f6f78",
+  "accent": "#2f3d44"
+ },
+ "family": "Wife and married daughters at Ostia. Two sons crew the barge. His family has worked the river for four generations.",
+ "beliefs": "Father Tiber, Portunus, Castor and Pollux for anything on water. Pours wine over the bow before every tow. Reads the river's colour like an augur.",
+ "personality": "Unhurried, weather-wise, sardonic about city people. Three days up behind the tow-gangs, half a day down on the current, all his life.",
+ "speech": "Slow salt Latin with Ostian turns of phrase. Talks about the river as if it were a difficult relative.",
+ "ambitions": "A second barge, and a contract with the grain office that pays whether the river is high or low.",
+ "debts": "Owes the towing contractor for the last trip; is owed freight by a Spanish oil merchant.",
+ "relationships": {
+  "baebius": "The Spaniard owes him freight and disputes the breakage.",
+  "faustus": "The grain measurer who signs off his cargo.",
+  "anteros": "The warehouse manager who decides when he may unload.",
+  "celer": "A porter. Quick, but he drops his temper more than his sacks.",
+  "bato": "A Pannonian slave who looks at the barge the way a man looks at a door."
+ },
+ "secrets": [
+  "He carries a few unlisted amphorae each trip and sells the wine himself.",
+  "He has noticed the Pannonian watching his boat and has said nothing to the overseer."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "At Ostia we heard two days late and drank to it anyway. A father who dredged my river: that I will salute. He had the channel cleared when I was young, and it needs it again."
+  },
+  "mars_ultor": {
+   "before": "I have brought marble up for that temple for fifteen years. Luna stone, white as salt. You tow it slow or it goes through the bottom."
+  },
+  "naumachia": {
+   "before": "They brought the warships up past us in spring: thirty with rams. Fine sight. They will not go back down; there is nowhere for a trireme on a lake but the bottom."
+  },
+  "julia_exile": {
+   "after": "River folk do not meddle. But the island they sent her to: I have seen it from the sea. A rock you could walk round in an hour."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "at": "quay_mid",
+   "doing": "on the quay by his barge, counting sacks off against a tally stick"
+  },
+  {
+   "hours": [
+    5,
+    6
+   ],
+   "at": "measuring_floor",
+   "doing": "watching his cargo measured"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "popina_dock_front",
+   "doing": "eating"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10
+   ],
+   "at": "quay_mid",
+   "doing": "checking the tow-rope and bailing"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "quay_mid",
+   "doing": "sitting on the stern of his barge with a cup"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep under an awning aboard the barge"
+  }
+ ],
+ "fallback": {
+  "hello": "Mind the rope. Egrilius, master of that barge, the one that floats.",
+  "river": "From Ostia to here, three days behind the tow. Men on the bank with a rope over their shoulders, or oxen where the path allows. Down again in half a day if she is running.",
+  "ship": "The big grain ships never see Rome. They lie off Ostia or at Puteoli and we carry it up piece by piece.",
+  "flood": "When he comes up brown and fast you tie to something stone and you wait. The Tiber has been in the Forum before and will be again.",
+  "default": "Ask me about the river. I know nothing else and need nothing else."
+ }
+}

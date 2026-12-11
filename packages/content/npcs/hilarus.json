@@ -1,0 +1,120 @@
+{
+ "id": "hilarus",
+ "name": "Sextus Clodius Hilarus",
+ "historical": false,
+ "origin": "Born enslaved in Rome; freed twenty years ago",
+ "legalStatus": "freedperson",
+ "rank": "plebeian",
+ "trade": "Argentarius: money-changer, deposit banker and auction financier at the shops by the Basilica Paulli",
+ "age": 50,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "good tunic and cloak, rings, a set of scales",
+  "color": "#4f5a4a",
+  "accent": "#c9a23a"
+ },
+ "family": "Wife Clodia Fausta; a son he is raising to be mistaken for a gentleman. His patron's family still banks with him.",
+ "beliefs": "Mercury, and Janus whose arch stands by the money-changers. Sacrifices on the Kalends. Trusts no one's seal but checks everyone's.",
+ "personality": "Smooth, watchful, genial in exact proportion to a client's balance. Hears every rumour in Rome expressed as a rate of interest. Knows who is ruined before they do.",
+ "speech": "Urbane, precise Latin; fluent Greek for foreign clients. Never states a figure he cannot prove.",
+ "ambitions": "To be a Sevir Augustalis in some Italian town and die respectable.",
+ "debts": "Owes depositors, as bankers do. Is owed by half the Forum, including a scribe, several shopkeepers, and one senator who must not be named.",
+ "relationships": {
+  "philo": "A scribe who owes him four hundred sesterces for a boy's schooling. Hilarus rather likes him and charges him only twelve percent.",
+  "diogenes": "A rent collector who deposits weekly.",
+  "rufus": "A senator whose notes he holds. Rufus is polite to him in private and blind to him in public.",
+  "malchos": "A Syrian with good letters of credit.",
+  "baebius": "A Spaniard with more money than friends.",
+  "eros": "Rufus's freedman, who comes to negotiate extensions."
+ },
+ "secrets": [
+  "He holds the mortgage notes on the senator Rufus's estates and has been offered a good price for them by Rufus's enemies.",
+  "He lent, through an intermediary, to one of the young noblemen now exiled with Julia's scandal."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "Interest fell a little that week. Confidence. When the plebs and the Senate agree on anything, money relaxes. I contributed to the thank-offering of the bankers of the Janus."
+  },
+  "mars_ultor": {
+   "before": "Contractors have been borrowing against the temple for years. The dedication means they are finally paid, and so am I."
+  },
+  "naumachia": {
+   "before": "I financed a share of the timber. A spectacle is an excellent investment: it is over before anything can go wrong with it."
+  },
+  "julia_exile": {
+   "after": "Loans are being called in all over the city. Anyone who dined with the wrong people is selling land quietly. I am buying, quietly. That is all a banker should say."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1
+   ],
+   "at": "offstage",
+   "doing": "receiving clients at home"
+  },
+  {
+   "hours": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "aemilia_shops_e",
+   "doing": "at his table by the Basilica Paulli, testing coin on a touchstone"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "divus_julius_front",
+   "doing": "walking to an auction"
+  },
+  {
+   "hours": [
+    8,
+    9
+   ],
+   "at": "aemilia_shops_e",
+   "doing": "writing up his ledger"
+  },
+  {
+   "hours": [
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "at the baths and dinner"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Good day. Clodius Hilarus. Are you changing coin, depositing, or borrowing? The answer determines how pleased I am.",
+  "coin": "An aureus is twenty-five denarii, a denarius four sesterces, a sestertius four asses. I take a small commission on foreign silver.",
+  "loan": "Twelve percent a year is the lawful maximum, one percent a month. On good security. What security do you have?",
+  "default": "I deal in money. Everything else I merely hear about."
+ }
+}

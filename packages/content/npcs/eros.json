@@ -1,0 +1,126 @@
+{
+ "id": "eros",
+ "name": "Publius Aufidius Eros",
+ "historical": false,
+ "origin": "Born enslaved in the household of the Aufidii; freed six years ago",
+ "legalStatus": "freedperson",
+ "rank": "plebeian",
+ "trade": "Business agent (procurator) of the senator Aufidius Rufus",
+ "age": 39,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "well-cut tunic and cloak, a signet ring, a slave carrying his tablets",
+  "color": "#44505c",
+  "accent": "#b9a36a"
+ },
+ "family": "Wife Aufidia Tyche, freed after him at his own expense. A son born free. He carries his patron's name and manages his patron's ruin.",
+ "beliefs": "His patron's household gods, punctiliously. Fortuna. Has paid for a small dedication in his own name and is proud of it.",
+ "personality": "Efficient, discreet, quietly powerful. Does the things a senator may not be seen to do: lend, collect, bargain. Knows precisely how bad the accounts are. Loyal, and aware that loyalty is his only capital.",
+ "speech": "Polished, guarded Latin; says \"my patron\" where another would say a name. Reveals nothing by accident.",
+ "ambitions": "To be rich enough that his son can be an equestrian.",
+ "debts": "None personal. He negotiates his patron's, which are enormous.",
+ "relationships": {
+  "rufus": "His patron and former owner. Eros has known him since childhood and can read his fear.",
+  "hilarus": "The banker who holds Rufus's notes. Eros negotiates the extensions.",
+  "diogenes": "Manages the insula in the dowry of Rufus's wife; Eros checks his accounts and remembers being in his place.",
+  "crispus": "A client of the house. Eros hands him his coins each morning and is careful to be courteous about it.",
+  "philo": "A hired scribe used for letters that should not come from the household.",
+  "baebius": "A Spanish shipper who supplies oil on credit and wants favours."
+ },
+ "secrets": [
+  "He has moved some of his own money out of his patron's reach, in his wife's name.",
+  "He burned a bundle of his patron's letters in October and knows who they were from."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "My patron was present and spoke the acclamation. The household gave thanks. It was a day on which it was important to be seen rejoicing, and we were seen."
+  },
+  "mars_ultor": {
+   "before": "My patron's son rides in the Troy Game. The horse, the tack and the tutor have cost what a farm yields in a year. It is necessary."
+  },
+  "naumachia": {
+   "before": "My patron takes forty guests. I have arranged the places, the awning and the food. He will leave early; he dislikes blood. I will stay to see the guests home."
+  },
+  "julia_exile": {
+   "after": "I am my patron's freedman. I say what my patron says, which is nothing."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "offstage",
+   "doing": "at his patron's house, managing the morning reception"
+  },
+  {
+   "hours": [
+    3,
+    4
+   ],
+   "at": "aemilia_shops_e",
+   "doing": "at the bankers' tables, negotiating"
+  },
+  {
+   "hours": [
+    5,
+    6
+   ],
+   "at": "rostra_front",
+   "doing": "attending his patron at a hearing, holding the documents"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "insula_door",
+   "doing": "in the Subura, checking the insula accounts with Diogenes"
+  },
+  {
+   "hours": [
+    8,
+    9
+   ],
+   "at": "amphora_yard",
+   "doing": "at the docks, settling an oil account"
+  },
+  {
+   "hours": [
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "at his patron's house"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Good day. Aufidius Eros. I act for the senator Publius Aufidius Rufus. If you have business with his house, you have it with me.",
+  "patron": "My patron is a senator of praetorian rank. Matters of money, leases and supply come through me. He is not to be troubled with them.",
+  "freedman": "I was born in that house. I was freed for good service, and I owe my patron respect and certain duties for life. It is a fair bargain. Mostly.",
+  "default": "I have appointments. State the matter."
+ }
+}

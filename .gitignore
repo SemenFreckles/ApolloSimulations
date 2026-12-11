@@ -7,3 +7,4 @@ dist
 .local-s3
 sample-games/dist
 next-env.d.ts
+.worlds-data

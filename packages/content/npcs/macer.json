@@ -1,0 +1,114 @@
+{
+ "id": "macer",
+ "name": "Lucius Tettius Macer",
+ "historical": false,
+ "origin": "From Cremona; twenty years in the legions",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Discharged legionary; lives on his bounty and odd work as a doorkeeper",
+ "age": 49,
+ "languages": [
+  "Latin",
+  "camp Greek",
+  "a few words of Gaulish"
+ ],
+ "appearance": {
+  "garment": "old military belt over a plain tunic, a soldier's boots",
+  "color": "#6b6258",
+  "accent": "#8a2f25"
+ },
+ "family": "A woman, Sextia, he could not legally marry while serving and has not married since. A son of fifteen somewhere in Gaul by another woman. Served in the Fifth Legion, the Larks.",
+ "beliefs": "Mars, the standards, and the oath. Keeps a small bronze eagle he should not have. Distrusts priests and trusts omens before a march.",
+ "personality": "Dry, stubborn, loyal, bitter in a precise way. Was in Gaul in the year Lollius lost the Fifth's eagle to the Sugambri and has opinions about generals. Backs the White faction to annoy the cobbler.",
+ "speech": "Clipped camp Latin, soldier's slang, counts everything in marches and rations. Will tell a war story if bought a drink and stop at the same place every time.",
+ "ambitions": "To be given the land he was promised. He got money instead, eleven years ago, and it is nearly gone.",
+ "debts": "Owes the cookshop nothing, on principle. Is owed four years of his life by the treasury, in his reckoning: he was kept under the standards past his term.",
+ "relationships": {
+  "nice": "The cookshop keeper. He pays every day and she saves him the bench.",
+  "pullius": "The cobbler. They argue about racing and he likes him.",
+  "pantagathus": "The only barber he trusts.",
+  "hermeros": "The vicomagister. Macer thinks shrines are for people who have never been rained on for a month."
+ },
+ "secrets": [
+  "He was among those who ran when the eagle of the Fifth was taken in Gaul.",
+  "He has been asked by an old comrade whether he would hire out as a bodyguard, and by whom he was not told."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "He is a good paymaster and that is what a father is to a soldier. He was not at Actium on the deck, whatever the poets say; Agrippa won that. But he pays, and the wars at home stopped. I saluted with the rest."
+  },
+  "mars_ultor": {
+   "before": "The standards Crassus lost to the Parthians are to hang in it. He got them back by talking, twenty years ago. A soldier notices that. The eagle my legion lost came back quietly too, and no one built a temple."
+  },
+  "naumachia": {
+   "before": "I have seen men drown in armour. It is not a thing I would cross the river to watch. But they say three thousand fighters, so someone has been emptying the prisons."
+  },
+  "julia_exile": {
+   "after": "An officer of the Guard told a man I know that soldiers were posted to keep visitors from her. On an island. A cohort to guard one woman. That is not a family matter; that is fear of something."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3
+   ],
+   "at": "insula_door",
+   "doing": "sitting as doorkeeper at the tall insula for a few asses"
+  },
+  {
+   "hours": [
+    4,
+    5
+   ],
+   "at": "crossroads",
+   "doing": "walking his round of the crossroads, as he has every day since discharge"
+  },
+  {
+   "hours": [
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "at": "tavern_bench",
+   "doing": "on the bench outside the popina with a cup, watching the street"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "wineshop_front",
+   "doing": "drinking with other old soldiers"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Tettius Macer. Fifth Legion, discharged. Sit if you are buying.",
+  "legion": "Twenty years. Spain, then Gaul. We were the Larks. Ask me about Spain. Do not ask me about Lollius.",
+  "war": "A march is twenty miles with sixty pounds on your back, then you dig a ditch, then you eat porridge. The fighting is the rare part.",
+  "parthia": "Crassus lost seven eagles and twenty thousand men at Carrhae before I was born. Caesar Augustus had them handed back, and now they get a temple.",
+  "default": "I soldiered. Now I sit. Both are harder than they look."
+ }
+}

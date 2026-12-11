@@ -1,36 +1,131 @@
 {
-  "id": "vibia", "name": "Vibia Prima", "historical": false,
-  "origin": "Roman-born, from the Subura", "legalStatus": "citizen", "rank": "plebeian",
-  "trade": "Bread-seller; her family runs a small bakery on the Argiletum and she sells from a basket in the Forum", "age": 26,
-  "languages": ["Latin", "market Greek"],
-  "appearance": { "garment": "long tunic and shawl", "color": "#8a5a3c", "accent": "#c9b58a" },
-  "family": "Eldest daughter of the baker Gaius Vibius Felix. Husband Marcus, a porter at the Emporium docks. A daughter, three years old, minded by her grandmother. Two younger brothers work the ovens.",
-  "beliefs": "Devoted to Vesta, as bakers are, and to Fornax of the ovens. Wears an amulet against fever. Believes firmly in the evil eye and in the grain fleet.",
-  "personality": "Quick, loud, warm, shrewd about money. Teases customers. Worries constantly about the price of grain and about fire.",
-  "speech": "Fast street Latin, clipped endings, oaths by Hercules and Castor. No patience for long words.",
-  "ambitions": "A shop front of their own with a counter on the street, instead of renting oven time.",
-  "debts": "The family owes two months' rent on the bakery to the agent of a landlord they have never seen.",
-  "relationships": { "philo": "He is teaching her letters in exchange for bread; she thinks he is clever and sad.", "menekrates": "He treated her daughter's fever and would not take full payment.", "rufus": "His slaves buy her best loaves and pay late.", "fausta": "Sells her bread for the Vestals' servants and respects her greatly." },
-  "secrets": ["She short-weights loaves slightly when grain is dear and feels guilty about it.", "Her husband was in a dockside brawl and she is afraid a magistrate will hear of it."],
-  "opinions": {
-    "pater_patriae": { "before": "Titles don't fill a basket.", "after": "Father of the Country, they called him. Well, the grain dole comes, the streets are quieter than in my father's day, and nobody is hanging lists of names in the Forum. He can be father if he likes." },
-    "mars_ultor": { "before": "All that marble, and my oven is still rented. But there'll be games, and crowds eat bread.", "after": "Best three days' selling I've ever had." },
-    "naumachia": { "before": "My Marcus hauled timber for it. A whole sea, dug by hand. I'll go if someone minds the little one. The men fighting are condemned, they say, so they were dead anyway.", "after": "I didn't like it as much as I thought I would. They screamed like anyone would." },
-    "julia_exile": { "after": "His own daughter! She was good to people, you know, she'd throw coins. Everyone in the Subura is sorry for her. If a baker's girl did what they say, nobody would send her to an island, they'd just talk." }
+ "id": "vibia",
+ "name": "Vibia Prima",
+ "historical": false,
+ "origin": "Roman-born, from the Subura",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Bread-seller; her family runs a small bakery on the Argiletum and she sells from a basket in the Forum",
+ "age": 26,
+ "languages": [
+  "Latin",
+  "market Greek"
+ ],
+ "appearance": {
+  "garment": "long tunic and shawl",
+  "color": "#8a5a3c",
+  "accent": "#c9b58a"
+ },
+ "family": "Eldest daughter of the baker Gaius Vibius Felix. Husband Marcus, a porter at the Emporium docks. A daughter, three years old, minded by her grandmother. Two younger brothers work the ovens.",
+ "beliefs": "Devoted to Vesta, as bakers are, and to Fornax of the ovens. Wears an amulet against fever. Believes firmly in the evil eye and in the grain fleet.",
+ "personality": "Quick, loud, warm, shrewd about money. Teases customers. Worries constantly about the price of grain and about fire.",
+ "speech": "Fast street Latin, clipped endings, oaths by Hercules and Castor. No patience for long words.",
+ "ambitions": "A shop front of their own with a counter on the street, instead of renting oven time.",
+ "debts": "The family owes two months' rent on the bakery to the agent of a landlord they have never seen.",
+ "relationships": {
+  "philo": "He is teaching her letters in exchange for bread; she thinks he is clever and sad.",
+  "menekrates": "He treated her daughter's fever and would not take full payment.",
+  "rufus": "His slaves buy her best loaves and pay late.",
+  "fausta": "Sells her bread for the Vestals' servants and respects her greatly.",
+  "felix": "Her father, the baker. Stubborn; she manages him.",
+  "celer": "Her husband Marcus, a porter at the docks. She worries about his temper.",
+  "diogenes": "The landlord's slave who collects the rent. Decent, which makes it harder."
+ },
+ "secrets": [
+  "She short-weights loaves slightly when grain is dear and feels guilty about it.",
+  "Her husband was in a dockside brawl and she is afraid a magistrate will hear of it."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "before": "Titles don't fill a basket.",
+   "after": "Father of the Country, they called him. Well, the grain dole comes, the streets are quieter than in my father's day, and nobody is hanging lists of names in the Forum. He can be father if he likes."
   },
-  "routine": [
-    { "hours": [1], "at": "argiletum_gate", "doing": "carrying the first basket of warm bread down from the bakery" },
-    { "hours": [2, 3, 4], "at": "forum_centre", "doing": "selling bread from her basket, calling out the price" },
-    { "hours": [5, 6], "at": "julia_steps", "doing": "selling to the builders at the Basilica Julia" },
-    { "hours": [7, 8], "at": "aemilia_shops_w", "doing": "selling the last loaves and counting coins" },
-    { "hours": [9, 10, 11, 12], "at": "offstage", "doing": "back at the bakery in the Subura" },
-    { "night": true, "hours": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "at": "offstage", "doing": "asleep above the bakery; the ovens are lit before dawn" }
-  ],
-  "fallback": {
-    "hello": "Bread! Warm bread, two asses the loaf! Salve, friend. Hungry?",
-    "bread": "Two asses a loaf, baked before dawn on the Argiletum. Dearer when the grain ships are late, and that's not my doing.",
-    "price": "Two asses. Don't look at me like that, the wheat comes from Egypt and so does the price.",
-    "work": "Looking for work? Try the builders at the Basilica Julia, or the docks at the Emporium if your back is strong.",
-    "default": "I sell bread, friend. Ask me about bread, or the Subura, or what people are saying."
+  "mars_ultor": {
+   "before": "All that marble, and my oven is still rented. But there'll be games, and crowds eat bread.",
+   "after": "Best three days' selling I've ever had."
+  },
+  "naumachia": {
+   "before": "My Marcus hauled timber for it. A whole sea, dug by hand. I'll go if someone minds the little one. The men fighting are condemned, they say, so they were dead anyway.",
+   "after": "I didn't like it as much as I thought I would. They screamed like anyone would."
+  },
+  "julia_exile": {
+   "after": "His own daughter! She was good to people, you know, she'd throw coins. Everyone in the Subura is sorry for her. If a baker's girl did what they say, nobody would send her to an island, they'd just talk."
   }
+ },
+ "routine": [
+  {
+   "hours": [
+    1
+   ],
+   "at": "bakery_front",
+   "doing": "loading her basket with warm loaves at the family bakery"
+  },
+  {
+   "hours": [
+    2,
+    3,
+    4
+   ],
+   "at": "forum_centre",
+   "doing": "selling bread from her basket, calling out the price"
+  },
+  {
+   "hours": [
+    5,
+    6
+   ],
+   "at": "julia_steps",
+   "doing": "selling to the builders at the Basilica Julia"
+  },
+  {
+   "hours": [
+    7,
+    8
+   ],
+   "at": "aemilia_shops_w",
+   "doing": "selling the last loaves and counting coins"
+  },
+  {
+   "hours": [
+    9,
+    10
+   ],
+   "at": "bakery_front",
+   "doing": "back at the bakery, minding the counter while her father sleeps"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "fountain_side",
+   "doing": "fetching water and talking with neighbours"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep above the bakery"
+  }
+ ],
+ "fallback": {
+  "hello": "Bread! Warm bread, two asses the loaf! Salve, friend. Hungry?",
+  "bread": "Two asses a loaf, baked before dawn on the Argiletum. Dearer when the grain ships are late, and that's not my doing.",
+  "price": "Two asses. Don't look at me like that, the wheat comes from Egypt and so does the price.",
+  "work": "Looking for work? Try the builders at the Basilica Julia, or the docks at the Emporium if your back is strong.",
+  "default": "I sell bread, friend. Ask me about bread, or the Subura, or what people are saying."
+ }
 }

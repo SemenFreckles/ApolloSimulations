@@ -1,0 +1,120 @@
+{
+ "id": "agathangelus",
+ "name": "Lucius Cossutius Agathangelus",
+ "historical": false,
+ "origin": "Greek-born, trained in the marble yards of the Cossutii; freed at thirty",
+ "legalStatus": "freedperson",
+ "rank": "plebeian",
+ "trade": "Marble-mason (marmorarius), working on the rebuilding of the Basilica Julia",
+ "age": 35,
+ "languages": [
+  "Greek",
+  "Latin"
+ ],
+ "appearance": {
+  "garment": "dusty tunic, leather apron, mallet and chisels",
+  "color": "#9a9388",
+  "accent": "#e4dfd2"
+ },
+ "family": "Wife Cossutia Arescusa; a baby. His former owners, the Cossutii, are a family of marble contractors; he still works on their contracts.",
+ "beliefs": "Hercules of the quarrymen and Minerva of craftsmen. Leaves a chip of every job at a shrine.",
+ "personality": "Cheerful, exacting, proud of his eye. Talks about stone as others talk about wine. Has opinions about every building in the Forum and its faults.",
+ "speech": "Greek-accented workshop Latin, technical terms, measurements in feet and digits.",
+ "ambitions": "His own yard and his own slaves to train.",
+ "debts": "Owes his patron the usual service days; owes for a set of new chisels.",
+ "relationships": {
+  "vibia": "The bread-seller comes round the site at midday. Best loaves in the Forum.",
+  "anteros": "The warehouse manager at the docks releases the marble to his contractor.",
+  "egrilius": "A barge master who brings the Luna marble upriver.",
+  "philo": "A scribe who reads the contract terms to the masons who cannot.",
+  "bato": "One of the enslaved gang who drag the blocks. Agathangelus was once on that rope."
+ },
+ "secrets": [
+  "He is cutting a little Luna marble for a private client out of the basilica's stock.",
+  "He thinks the rebuilt basilica's foundations on the river side are not deep enough."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "We downed tools for the afternoon and the contractor gave wine. A father who builds this much is a father to every mason in Rome."
+  },
+  "mars_ultor": {
+   "before": "I worked two winters on its capitals. The Corinthian order, in Luna marble, with coloured stone from Africa and Asia on the floors. There is nothing like it. Go and look up."
+  },
+  "naumachia": {
+   "before": "I will go for the engineering. A basin eighteen hundred feet long, and they filled it by aqueduct."
+  },
+  "julia_exile": {
+   "after": "Work on the basilica goes on; it is to bear his grandsons' names. I notice no one says her name on site now, and she is their mother."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "julia_steps",
+   "doing": "dressing a marble block with a toothed chisel at the Basilica Julia site"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "forum_centre",
+   "doing": "eating bread in the open Forum"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10
+   ],
+   "at": "julia_steps",
+   "doing": "checking a column drum with a plumb line"
+  },
+  {
+   "hours": [
+    11
+   ],
+   "at": "mars_ultor_steps",
+   "doing": "in the Forum of Augustus, admiring his own capitals"
+  },
+  {
+   "hours": [
+    12
+   ],
+   "at": "offstage",
+   "doing": "gone home"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Mind the chips. Cossutius Agathangelus, mason. Come to see how a basilica is put back together?",
+  "marble": "Luna stone, from the mountains north of Pisa: white, fine grain, takes an edge. It comes by sea to Ostia and up the river on barges.",
+  "basilica": "Burned ten years back or so. We are rebuilding it bigger. It will carry the names of Gaius and Lucius Caesar when it is done, which will not be soon.",
+  "paint": "White? No. When the carving is done the painters come: blue, red, gold on the mouldings. Bare marble is unfinished marble.",
+  "default": "Ask me about stone. Or stand back, either one."
+ }
+}

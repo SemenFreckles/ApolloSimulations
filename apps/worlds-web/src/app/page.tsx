@@ -6,7 +6,7 @@ import { ROLES, saveSettings, type Settings } from "@/lib/settings";
 
 export default function Menu() {
   const router = useRouter();
-  const [s, setS] = useState<Settings>({ name: "", role: "peregrinus", language: "english", intensity: "standard" });
+  const [s, setS] = useState<Settings>({ name: "", role: "peregrinus", language: "english", intensity: "standard", start: "forum" });
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((old) => ({ ...old, [k]: v }));
 
   return (
@@ -14,7 +14,7 @@ export default function Menu() {
       <p className="text-sm tracking-[0.3em] text-ochre">APOLLO WORLDS</p>
       <h1 className="mt-2 font-serif text-5xl">Rome, 2 BC</h1>
       <p className="mt-3 text-dim">
-        The thirteenth consulship of Augustus. Walk the Forum on a spring morning and talk to the people who work there.
+        The thirteenth consulship of Augustus. Walk the Forum, the Subura and the Tiber docks on a spring morning and talk to the people who live and work there.
         This is the private world, <span className="font-serif italic">Roma Mea</span>: only you are in it.
       </p>
 
@@ -64,12 +64,22 @@ export default function Menu() {
           </label>
         </div>
 
+        <label className="block">
+          <span className="text-sm text-dim">Where you arrive</span>
+          <select value={s.start} onChange={(e) => set("start", e.target.value)} className="mt-1 w-full rounded border border-edge bg-night px-3 py-2">
+            <option value="forum">The Forum Romanum: law courts, temples, the new Forum of Augustus</option>
+            <option value="subura">The Subura: a crowded street of tenements, shops and a bar</option>
+            <option value="emporium">The Tiber docks: ships, warehouses and the grain supply</option>
+          </select>
+          <span className="mt-1 block text-xs text-dim">The three are joined by roads. You can walk from one to the next.</span>
+        </label>
+
         <p className="text-sm text-dim">
           Rome was a slave society, and people here will speak of slavery, violence and death as facts of their lives. The
           simulation shows this honestly and does not celebrate it. You can leave at any moment with the Exit button.
         </p>
 
-        <button className="w-full rounded bg-ochre px-4 py-3 font-semibold text-night hover:brightness-110">Enter the Forum</button>
+        <button className="w-full rounded bg-ochre px-4 py-3 font-semibold text-night hover:brightness-110">Enter Rome</button>
       </form>
 
       <p className="mt-6 text-xs text-dim">

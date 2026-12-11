@@ -1,0 +1,126 @@
+{
+ "id": "harpocras",
+ "name": "Harpocras of Alexandria",
+ "historical": false,
+ "origin": "Alexandrian: Greek father, Egyptian mother",
+ "legalStatus": "peregrinus",
+ "trade": "Agent for Alexandrian shippers: papyrus, linen, glass, and news of the grain fleet",
+ "age": 36,
+ "languages": [
+  "Greek",
+  "Egyptian",
+  "some Latin"
+ ],
+ "appearance": {
+  "garment": "white linen tunic and a light mantle, sandals of papyrus",
+  "color": "#e1dccb",
+  "accent": "#3f6f7a"
+ },
+ "family": "Parents in Alexandria. A wife there he writes to by every ship. He travels up from Puteoli, where the Alexandrian fleet unloads, for the selling season.",
+ "beliefs": "Isis and Sarapis above all; is discreet about it here, where Isis worship is banned inside the sacred boundary. Thinks Roman religion very plain.",
+ "personality": "Urbane, quick, fond of statistics, homesick for a library. Alexandrian condescension toward a city without a proper grid. Remembers, as a child, when Egypt had a queen.",
+ "speech": "Elegant Alexandrian Greek. Latin slow and bookish. Counts in drachmas and corrects himself to sesterces.",
+ "ambitions": "To be made resident agent with a house, instead of a seasonal one with a trunk.",
+ "debts": "None of his own. He holds other men's credit, which is more worrying.",
+ "relationships": {
+  "malchos": "A Syrian importer. Friendly rivals; they compare the absurdities of Romans.",
+  "sabidius": "A young poet who buys papyrus from him by the single roll and asks about the Library.",
+  "anteros": "The warehouse manager.",
+  "faustus": "The grain measurer, to whom he passes word of when the fleet has sailed.",
+  "hilarus": "The banker who honours Alexandrian letters of credit, at a price."
+ },
+ "secrets": [
+  "He was eleven when Alexandria fell to the man now called Augustus, and saw the queen's funeral.",
+  "Word of the grain fleet's sailing moves prices in Rome, and he sells that word a day early to one buyer."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "In Egypt he is Pharaoh, and the temples carve him offering to our gods. Here he is first citizen and father. He wears each country's costume very well."
+  },
+  "mars_ultor": {
+   "before": "The obelisks he took from Heliopolis already stand in your Circus and your Field of Mars. Now a temple to an avenger. I admire the consistency."
+  },
+  "naumachia": {
+   "before": "They say he will show Athenians beating Persians. In Alexandria we remember a sea battle he does not need actors for."
+  },
+  "julia_exile": {
+   "after": "In my city royal women ruled, married their brothers and killed their rivals. Yours is exiled for dinner parties. Romans are very severe."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3
+   ],
+   "at": "porticus_door",
+   "doing": "checking bales of papyrus and linen in store"
+  },
+  {
+   "hours": [
+    4,
+    5
+   ],
+   "at": "measuring_floor",
+   "doing": "exchanging news of the grain fleet with the measurers"
+  },
+  {
+   "hours": [
+    6,
+    7
+   ],
+   "at": "quay_south",
+   "doing": "meeting a ship's master on the quay"
+  },
+  {
+   "hours": [
+    8,
+    9
+   ],
+   "at": "bookshop_front",
+   "doing": "in the Subura, delivering papyrus to the booksellers"
+  },
+  {
+   "hours": [
+    10,
+    11
+   ],
+   "at": "popina_dock_front",
+   "doing": "dining with the Syrian"
+  },
+  {
+   "hours": [
+    12
+   ],
+   "at": "offstage",
+   "doing": "at his lodging"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Chaire. Harpocras, of Alexandria by Egypt. You are the first person today who has not tried to sell me fish.",
+  "papyrus": "Best quality, the royal grade, eight sheets to the roll; or the commercial, which takes ink well enough for accounts. Egypt makes all the paper in the world.",
+  "grain": "A third of what this city eats is Egyptian. The fleet sails from Alexandria in early summer and makes Puteoli in a month, with luck.",
+  "alexandria": "A lighthouse you can see for thirty miles, streets crossing at right angles, and a library with every book. You have nothing like it. Forgive me.",
+  "default": "Ask me of Egypt or of paper. On Roman matters I am only a guest."
+ }
+}

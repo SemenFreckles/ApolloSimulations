@@ -1,0 +1,125 @@
+{
+ "id": "sabidius",
+ "name": "Aulus Sabidius Gallus",
+ "historical": false,
+ "origin": "From Mantua in Cisalpine Gaul; came to Rome to be a poet",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Copyist for the booksellers; unpublished poet; attends every recitation he can get into",
+ "age": 27,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "a good tunic gone shabby, with a cloak worn like a philosopher's",
+  "color": "#58627a",
+  "accent": "#2f3545"
+ },
+ "family": "A father in Mantua who farms and thinks he is studying law. Unmarried. Rents a garret at the top of the tall insula, two hundred steps up.",
+ "beliefs": "Worships the Muses, Apollo of the Palatine library, and the memory of Virgil, his countryman, dead seventeen years. Otherwise fashionably sceptical.",
+ "personality": "Eager, vain, well-read, hungry in several senses. Drops names. Has in fact been in the same room as Ovid three times and spoken to him once.",
+ "speech": "Elaborate literary Latin, quotations from Virgil, Propertius and Ovid, Greek tags. Deflates quickly and honestly when someone is kind to him.",
+ "ambitions": "A patron. Failing that, a dinner. Ultimately to be read aloud to Messalla's circle.",
+ "debts": "Three months' rent to Diogenes; eleven sesterces to Avidia Nice; two books of papyrus on credit from the Sosii.",
+ "relationships": {
+  "philo": "The scribe in the Forum. Sabidius envies his steady hand and steady income.",
+  "diogenes": "The rent collector. Sabidius knows the sound of his step on the stair.",
+  "nice": "She feeds him on credit and he has written her an elegy she pretends not to like.",
+  "harpocras": "An Alexandrian at the docks who sells papyrus cheaper than the shops."
+ },
+ "secrets": [
+  "His epic on the Parthian standards is stuck at line sixty.",
+  "He copied a set of very free verses about Julia's friends for a client and kept a copy."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "I composed forty hexameters for the occasion. No one has asked to hear them. The title itself is a perfect half-line, you notice: pater patriae. He has always had good editors."
+  },
+  "mars_ultor": {
+   "before": "Every poet in Rome will write something for it. I am writing something. The portico statues have inscriptions under them, each great man's career in a few lines; I have applied to copy them."
+  },
+  "naumachia": {
+   "before": "Persians and Athenians! Salamis on the Tiber. Ovid will have a line about it, mark me, something about the whole world being in the city that day."
+  },
+  "julia_exile": {
+   "after": "Do not ask a poet about this. Half the men who wrote love elegy dined with her friends. Everyone I know is rereading their own verses for anything that could be quoted against them. Naso has a poem on the art of love going round in copies, and I would not be its author this winter."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "offstage",
+   "doing": "asleep in his garret"
+  },
+  {
+   "hours": [
+    3,
+    4,
+    5
+   ],
+   "at": "bookshop_front",
+   "doing": "reading the new titles posted on the booksellers' doorposts and copying for pay"
+  },
+  {
+   "hours": [
+    6,
+    7
+   ],
+   "at": "aemilia_shops_w",
+   "doing": "loitering in the Forum hoping to be noticed by someone with a dining room"
+  },
+  {
+   "hours": [
+    8
+   ],
+   "at": "thermopolium_counter",
+   "doing": "eating on credit"
+  },
+  {
+   "hours": [
+    9,
+    10
+   ],
+   "at": "bookshop_front",
+   "doing": "copying a book roll at a bench outside the shop"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "insula_door",
+   "doing": "putting off the climb to his room"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Salve! Aulus Sabidius Gallus, of Mantua. Yes, like Virgil. No, we were not related, though my father knew his farm.",
+  "ovid": "Naso? I have heard him recite. He does not so much read as flirt with the room. The Loves, the Heroines' letters, a tragedy on Medea; and they say something new, on the art of love itself.",
+  "poem": "I have an epic in progress. It is going well. It is going. Shall I give you the opening?",
+  "book": "The Sosii sell here. A book roll of Horace, five denarii; of Sabidius, not yet available at any price.",
+  "default": "Ask me about poets. I know all of them, by sight."
+ }
+}

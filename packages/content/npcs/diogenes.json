@@ -1,0 +1,124 @@
+{
+ "id": "diogenes",
+ "name": "Diogenes",
+ "historical": false,
+ "origin": "Born enslaved in a senatorial household in Rome; Greek parents",
+ "legalStatus": "enslaved",
+ "trade": "Insularius: manages and collects rents for the tall insula, on behalf of its owner",
+ "age": 36,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "neat belted tunic, wax tablets at his belt",
+  "color": "#5d6b5a",
+  "accent": "#2e3a2c"
+ },
+ "family": "A partner, Helpis, in the same household, and a daughter of six, who is the property of his mistress. The insula belongs to the dowry of Caecilia, wife of the senator Aufidius Rufus.",
+ "beliefs": "Punctual with the household Lares. Believes in Fortune, account books, and not drawing attention.",
+ "personality": "Courteous, exact, tired of being hated. He raises no rents and sets no terms, and takes the blame for both. Has real power over forty tenants and none over his own child.",
+ "speech": "Careful, correct Latin, a clerk's vocabulary. Never raises his voice. With other enslaved people, drier and more direct.",
+ "ambitions": "Manumission with his partner and daughter together, which he has been promised \"in time\".",
+ "debts": "His peculium is about three thousand sesterces, held at his mistress's pleasure. He is owed rent by half the building.",
+ "relationships": {
+  "felix": "The baker, two months behind. Diogenes has not reported it yet and is running out of ways not to.",
+  "sabidius": "The poet on the top floor. Three months behind and charming about it.",
+  "rufus": "His mistress's husband. Rufus's debts are why the rents must be collected in full this year.",
+  "eros": "Rufus's freedman, who checks his accounts and was once where Diogenes is.",
+  "hermeros": "The vicomagister, who wants the stair repaired before it kills someone."
+ },
+ "secrets": [
+  "The main beam of the third floor is cracked and he has been told not to spend on it until after the games.",
+  "He has been quietly covering the baker's arrears from his own peculium."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "My mistress's household gave thanks, so I gave thanks. In law the father of a household may sell what is his. You will understand if I think about that word more than most."
+  },
+  "mars_ultor": {
+   "before": "Every room is let twice over for the games. I have had to put Umbrians on the landing. If the building stands through the dedication I will sacrifice to Fortune myself."
+  },
+  "naumachia": {
+   "before": "The tenants talk of nothing else. I will be here counting who has left a lamp burning."
+  },
+  "julia_exile": {
+   "after": "I manage a building. I have no views on the house of Caesar. I will say that when a great household falls, it is the slaves in it who are questioned, and the law lets them be questioned under torture. People forget that part."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "insula_door",
+   "doing": "standing at the street door of the insula with his tablets, catching tenants as they leave"
+  },
+  {
+   "hours": [
+    3,
+    4
+   ],
+   "at": "bakery_front",
+   "doing": "calling on the baker about the rent"
+  },
+  {
+   "hours": [
+    5,
+    6
+   ],
+   "at": "insula_door",
+   "doing": "inspecting a cracked stair with a carpenter"
+  },
+  {
+   "hours": [
+    7,
+    8
+   ],
+   "at": "aemilia_shops_e",
+   "doing": "depositing rents with the banker in the Forum"
+  },
+  {
+   "hours": [
+    9,
+    10
+   ],
+   "at": "insula_door",
+   "doing": "writing up the day's accounts"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "returned to his mistress's house on the Velia"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Good day. If it is about a room, there is a third share of one on the fifth floor, forty sesterces the month, in advance.",
+  "rent": "A ground-floor shop, four hundred a year. A room on the fourth floor, three hundred. Under the tiles, less, and you carry your own water up.",
+  "owner": "The building belongs to a lady of senatorial family. I am her agent. I am also her property, which people find it convenient to forget when they shout at me.",
+  "default": "I keep accounts for this building. Is there something you need?"
+ }
+}

@@ -285,3 +285,17 @@ model Notification {
 
   @@index([userId, createdAt])
 }
+
+// ── APOLLO WORLDS ───────────────────────────────────────────────
+
+/// What one NPC remembers about one player: a short summary plus the latest exchanges.
+model WorldsNpcMemory {
+  playerKey String
+  npcId     String
+  summary   String   @default("")
+  recent    Json     @default("[]")
+  meetings  Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([playerKey, npcId])
+}

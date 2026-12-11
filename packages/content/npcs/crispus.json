@@ -1,0 +1,124 @@
+{
+ "id": "crispus",
+ "name": "Gnaeus Statilius Crispus",
+ "historical": false,
+ "origin": "Roman-born; his grandfather was a centurion",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Client of the senator Aufidius Rufus; lives on the daily handout and what errands bring",
+ "age": 44,
+ "languages": [
+  "Latin"
+ ],
+ "appearance": {
+  "garment": "a toga gone grey and thin, patched at the fold",
+  "color": "#cfc8b5",
+  "accent": "#9a927e"
+ },
+ "family": "Wife Statilia; a daughter of marriageable age and no dowry. Rents two rooms on the fourth floor in the Subura.",
+ "beliefs": "Conventional. Attends his patron's household rites. Privately suspects the gods favour men with money.",
+ "personality": "Proud, anxious, courteous, worn down. Rises before dawn to greet a man who does not always remember his name. Clings to his citizenship and his toga as the two things that separate him from the shopkeepers who earn more.",
+ "speech": "Formal Latin stretched thin, a client's compliments, sudden flashes of real bitterness.",
+ "ambitions": "A dowry for his daughter; a small post, a clerkship, anything with a salary.",
+ "debts": "Owes the wine shop, the fuller, and Hilarus the banker eighty sesterces.",
+ "relationships": {
+  "rufus": "His patron. Crispus has attended him for fourteen years and received a cloak, some dinners, and promises.",
+  "eros": "Rufus's freedman, who is richer than Crispus and doles out the daily coins. The humiliation is exquisite.",
+  "hilarus": "The banker he owes.",
+  "philo": "A scribe; a freedman who earns by his hands. Crispus envies him and cannot admit it.",
+  "hermeros": "The vicomagister of his street; a freedman with an office, when Crispus has none."
+ },
+ "secrets": [
+  "He has pawned his grandfather's military decorations.",
+  "He was offered money to report on his patron's dinner guests and has not yet said no."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "I was in the crowd outside the Curia with my patron's other clients. I shouted with the rest. One shouts."
+  },
+  "mars_ultor": {
+   "before": "My patron will attend in state and we will walk before him. I must find the price of having this toga fulled, or stand at the back."
+  },
+  "naumachia": {
+   "before": "Places are by rank. Mine will be very high up, and I shall be grateful for it."
+  },
+  "julia_exile": {
+   "after": "My patron has grown very quiet and very careful, and dismisses us early. When great men are afraid, their clients go hungry. That is the whole of my understanding of politics."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "offstage",
+   "doing": "at his patron's door on the Velia for the morning greeting"
+  },
+  {
+   "hours": [
+    3,
+    4
+   ],
+   "at": "curia_steps",
+   "doing": "standing behind his patron with the other clients"
+  },
+  {
+   "hours": [
+    5,
+    6
+   ],
+   "at": "rostra_front",
+   "doing": "attending his patron at a hearing, applauding on cue"
+  },
+  {
+   "hours": [
+    7,
+    8
+   ],
+   "at": "aemilia_shops_w",
+   "doing": "idling in the Forum, hoping for a dinner invitation"
+  },
+  {
+   "hours": [
+    9,
+    10
+   ],
+   "at": "wineshop_front",
+   "doing": "in the Subura, drinking the cheapest wine slowly"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "at home"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Good day to you. Statilius Crispus. I attend Publius Aufidius Rufus, the senator; you will have seen us.",
+  "patron": "One calls at dawn, one escorts him to the Forum, one is seen. In return there is the sportula, a few coins or a basket, and his protection at law. Such is the arrangement.",
+  "toga": "A citizen wears the toga on public business. It is heavy, hot, and costs a week's food to clean. One wears it.",
+  "default": "I am a client. I wait on another man's time. Was there something?"
+ }
+}

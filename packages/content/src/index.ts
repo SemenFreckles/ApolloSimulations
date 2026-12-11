@@ -1,20 +1,41 @@
-import type { Content, District, Note, NpcProfile } from "@apollo/sim-core";
-import forum from "../districts/forum.json";
-import forumNotes from "../notes/forum.json";
+import type { Content, NpcProfile } from "@apollo/sim-core";
 import philo from "../npcs/philo.json";
 import vibia from "../npcs/vibia.json";
 import menekrates from "../npcs/menekrates.json";
 import rufus from "../npcs/rufus.json";
 import fausta from "../npcs/fausta.json";
+import agathangelus from "../npcs/agathangelus.json";
+import anteros from "../npcs/anteros.json";
+import arruns from "../npcs/arruns.json";
+import baebius from "../npcs/baebius.json";
+import bato from "../npcs/bato.json";
+import celer from "../npcs/celer.json";
+import chresimus from "../npcs/chresimus.json";
+import crispus from "../npcs/crispus.json";
+import diogenes from "../npcs/diogenes.json";
+import egrilius from "../npcs/egrilius.json";
+import eros from "../npcs/eros.json";
+import eutychis from "../npcs/eutychis.json";
+import faustus from "../npcs/faustus.json";
+import felix from "../npcs/felix.json";
+import harpocras from "../npcs/harpocras.json";
+import hermeros from "../npcs/hermeros.json";
+import hilarus from "../npcs/hilarus.json";
+import ioudas from "../npcs/ioudas.json";
+import macer from "../npcs/macer.json";
+import malchos from "../npcs/malchos.json";
+import nice from "../npcs/nice.json";
+import pantagathus from "../npcs/pantagathus.json";
+import pullius from "../npcs/pullius.json";
+import sabidius from "../npcs/sabidius.json";
+import thallusa from "../npcs/thallusa.json";
+import { districts, notes } from "./client";
 import { news } from "./news";
 
 export { news } from "./news";
 export { WORLD_DIGEST } from "./digest";
+export { districts, notes, noteById, districtById } from "./client";
 
-export const districts = [forum] as unknown as District[];
-export const npcs = [philo, vibia, menekrates, rufus, fausta] as unknown as NpcProfile[];
-export const notes = forumNotes as Note[];
+export const npcs = [philo, vibia, menekrates, rufus, fausta, agathangelus, anteros, arruns, baebius, bato, celer, chresimus, crispus, diogenes, egrilius, eros, eutychis, faustus, felix, harpocras, hermeros, hilarus, ioudas, macer, malchos, nice, pantagathus, pullius, sabidius, thallusa] as unknown as NpcProfile[];
 
 export const content: Content = { districts, npcs, notes, news };
-
-export const noteById = (id: string | undefined) => notes.find((n) => n.id === id);

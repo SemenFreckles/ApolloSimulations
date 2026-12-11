@@ -1,50 +1,271 @@
 [
-  { "id": "rostra", "title": "Rostra Augusti", "certainty": "reconstructed", "sources": ["archaeology", "Cassius Dio 43.49", "coins"],
-    "text": "The speakers' platform at the west end of the Forum, moved here by Julius Caesar and finished by Augustus. Its front carried the bronze rams (rostra) of ships taken at Antium in 338 BC. The platform's core survives; its height and the arrangement of the rams are reconstructed." },
-  { "id": "curia", "title": "Curia Julia", "certainty": "reconstructed", "sources": ["archaeology", "Res Gestae 19", "coins of 28 BC"],
-    "text": "The Senate house begun by Caesar and dedicated by Augustus in 29 BC. The standing building is a rebuilding of about AD 300 on the same footprint, so the Augustan exterior shown here follows coin images: stuccoed walls, a porch and a statue of Victory on the gable." },
-  { "id": "basilica_aemilia", "title": "Basilica Paulli (Aemilia)", "certainty": "reconstructed", "sources": ["archaeology", "Cassius Dio 54.24"],
-    "text": "The great hall on the north side of the Forum, fronted by a row of shops (tabernae novae) used by bankers and money-changers. It burned in 14 BC and was rebuilt with Augustus's support, so in 2 BC it is nearly new. Paint colours are extrapolated from traces on comparable buildings." },
-  { "id": "basilica_julia", "title": "Basilica Julia (under reconstruction)", "certainty": "debated", "sources": ["Res Gestae 20", "archaeology"],
-    "text": "Caesar's basilica burned shortly after completion. Augustus says he began rebuilding it on a larger site in the name of his grandsons Gaius and Lucius; it was rededicated in AD 12. How far the work had progressed in 2 BC is unknown. It is shown as an active building site with the lower arcade standing: that state is our choice, not a recorded fact." },
-  { "id": "temple_saturn", "title": "Temple of Saturn", "certainty": "reconstructed", "sources": ["archaeology", "Suetonius, Augustus 29"],
-    "text": "One of the oldest temples in Rome and the state treasury (aerarium). The version standing in 2 BC was rebuilt by L. Munatius Plancus from 42 BC. The columns visible today belong to a later, fourth-century restoration." },
-  { "id": "temple_concord", "title": "Temple of Concord (rebuilding)", "certainty": "debated", "sources": ["Cassius Dio 55.8", "Suetonius, Tiberius 20"],
-    "text": "Tiberius undertook to rebuild this temple in 7 BC and dedicated it in AD 10. In 2 BC he is in retirement on Rhodes; whether work continued in his absence is not recorded. It is shown as a scaffolded site." },
-  { "id": "tabularium", "title": "Tabularium", "certainty": "attested", "sources": ["archaeology", "inscription CIL VI 1314"],
-    "text": "The massive arcaded building closing the west end of the Forum against the Capitoline, built in 78 BC under Q. Lutatius Catulus. It is traditionally identified as the state record office; that function is debated, but the structure itself survives beneath the Palazzo Senatorio." },
-  { "id": "temple_divus_julius", "title": "Temple of Divus Julius", "certainty": "reconstructed", "sources": ["archaeology", "coins", "Cassius Dio 51.19"],
-    "text": "Dedicated by Augustus in 29 BC on the spot where Caesar's body was burned. Its front platform served as a second rostra, decorated with rams from ships captured at Actium. Only the concrete core survives; the façade follows coin images." },
-  { "id": "arch_augustus", "title": "Arch of Augustus", "certainty": "debated", "sources": ["archaeology", "coins", "Cassius Dio 51.19 and 54.8"],
-    "text": "Foundations of a triple arch survive beside the Temple of Divus Julius. Sources mention an arch for Actium (29 BC) and one for the return of the standards from Parthia (19 BC). Whether these were one monument or two, and which stood here, is disputed. A single triple arch is shown." },
-  { "id": "temple_castor", "title": "Temple of Castor and Pollux", "certainty": "debated", "sources": ["archaeology", "Suetonius, Tiberius 20", "Cassius Dio 55.27"],
-    "text": "The three columns standing today belong to Tiberius's rebuilding, dedicated in AD 6. In 2 BC the temple was still the building of L. Caecilius Metellus (117 BC), possibly fire-damaged. Its appearance here is a simplified reconstruction of that earlier temple." },
-  { "id": "regia", "title": "Regia", "certainty": "reconstructed", "sources": ["archaeology", "Cassius Dio 48.42"],
-    "text": "The office of the pontifex maximus, a post Augustus has held since 12 BC. Rebuilt in marble by Cn. Domitius Calvinus in 36 BC. Its irregular plan is simplified here to a rectangle." },
-  { "id": "temple_vesta", "title": "Temple of Vesta", "certainty": "reconstructed", "sources": ["archaeology", "coins", "Ovid, Fasti 6"],
-    "text": "The round shrine holding the city's sacred fire, tended by the six Vestal Virgins. Men were not admitted to the inner sanctuary. The visible remains are from a rebuilding after AD 191; the Augustan form is taken from coins and reliefs." },
-  { "id": "atrium_vestae", "title": "House of the Vestals", "certainty": "extrapolated", "sources": ["archaeology"],
-    "text": "The Vestals' residence beside the temple. The large courtyard house visible today is later. The smaller Republican house that stood in 2 BC is poorly known, and its form here is approximate." },
-  { "id": "forum_caesar", "title": "Forum of Caesar and Temple of Venus Genetrix", "certainty": "reconstructed", "sources": ["archaeology", "Res Gestae 20", "Appian, Civil Wars 2.102"],
-    "text": "Caesar's forum, dedicated in 46 BC and completed by Augustus, with the temple of Venus the Ancestress at its head. Only the temple is modelled in this prototype; the colonnaded square around it is omitted." },
-  { "id": "mars_ultor", "title": "Temple of Mars Ultor", "certainty": "debated", "sources": ["archaeology", "Res Gestae 21", "Ovid, Fasti 5.545-598", "Cassius Dio 55.10 and 60.5"],
-    "text": "Vowed by the young Octavian before Philippi (42 BC) and dedicated in 2 BC. The day is disputed: Ovid places the festival on 12 May, while Dio implies 1 August. This simulation uses 12 May. Three columns and part of the cella wall survive." },
-  { "id": "forum_augustus", "title": "Forum of Augustus", "certainty": "reconstructed", "sources": ["archaeology", "Suetonius, Augustus 29 and 31", "inscriptions (elogia)"],
-    "text": "Built on land Augustus bought privately. Its porticoes held statues of Rome's great men with inscribed careers, and of Aeneas and Romulus in the two great exedrae. The exedrae and statue galleries are not modelled yet; the porticoes are simplified." },
-  { "id": "augustus_firewall", "title": "The great precinct wall", "certainty": "attested", "sources": ["archaeology"],
-    "text": "A wall of fire-resistant peperino and Gabine stone about 30 metres high still stands behind the temple. It screened the forum from the crowded Subura and from its fires." },
-  { "id": "city_fabric", "title": "Surrounding city blocks", "certainty": "extrapolated", "sources": ["comparison with excavated Roman housing"],
-    "text": "These blocks are placeholders for streets and housing that are not individually known. They are extrapolated and carry no archaeological authority." },
-  { "id": "lacus_curtius", "title": "Lacus Curtius", "certainty": "attested", "sources": ["archaeology", "Livy 7.6", "Suetonius, Augustus 57"],
-    "text": "A fenced, paved hollow in the Forum explained by several rival legends. Suetonius says people of every rank threw a coin into it each year for Augustus's health." },
-  { "id": "milliarium", "title": "Milliarium Aureum", "certainty": "reconstructed", "sources": ["Cassius Dio 54.8", "Plutarch, Galba 24"],
-    "text": "The Golden Milestone, set up by Augustus in 20 BC near the Temple of Saturn as the symbolic meeting point of the roads of Italy. Its exact position and appearance are uncertain." },
-  { "id": "sacred_trees", "title": "Fig, olive and vine", "certainty": "attested", "sources": ["Pliny, Natural History 15.78"],
-    "text": "Pliny records a fig tree, an olive and a vine growing in the middle of the Forum, the fig self-sown and the vine kept for its shade. Pliny wrote some decades after 2 BC; their presence at this date is assumed." },
-  { "id": "seasonal_hours", "title": "Roman hours", "certainty": "attested", "sources": ["Censorinus, De die natali 23", "sundials"],
-    "text": "Romans divided daylight into twelve hours whatever the season, so a summer hour was much longer than a winter one. Night was divided the same way and grouped into four watches. The clock shown uses hours computed for Rome's latitude." },
-  { "id": "dress", "title": "Clothing", "certainty": "attested", "sources": ["Suetonius, Augustus 40", "wall painting", "sculpture"],
-    "text": "Most people wore tunics and cloaks in undyed or dark wool. The toga was formal citizen dress, heavy and awkward. Augustus had to order that citizens wear it in the Forum, which shows that many did not. Only a few figures here wear one." },
-  { "id": "invented_people", "title": "The people you meet", "certainty": "invented", "sources": ["names and trades modelled on inscriptions"],
-    "text": "Ordinary residents in this simulation are invented. Their names, trades and circumstances follow patterns found in Roman inscriptions and texts, but no individual is a real recorded person unless a note says so." }
+ {
+  "id": "rostra",
+  "title": "Rostra Augusti",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Cassius Dio 43.49",
+   "coins"
+  ],
+  "text": "The speakers' platform at the west end of the Forum, moved here by Julius Caesar and finished by Augustus. Its front carried the bronze rams (rostra) of ships taken at Antium in 338 BC. The platform's core survives; its height and the arrangement of the rams are reconstructed."
+ },
+ {
+  "id": "curia",
+  "title": "Curia Julia",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Res Gestae 19",
+   "coins of 28 BC"
+  ],
+  "text": "The Senate house begun by Caesar and dedicated by Augustus in 29 BC. The standing building is a rebuilding of about AD 300 on the same footprint, so the Augustan exterior shown here follows coin images: stuccoed walls, a porch and a statue of Victory on the gable."
+ },
+ {
+  "id": "basilica_aemilia",
+  "title": "Basilica Paulli (Aemilia)",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Cassius Dio 54.24"
+  ],
+  "text": "The great hall on the north side of the Forum, fronted by a row of shops (tabernae novae) used by bankers and money-changers. It burned in 14 BC and was rebuilt with Augustus's support, so in 2 BC it is nearly new. Paint colours are extrapolated from traces on comparable buildings."
+ },
+ {
+  "id": "basilica_julia",
+  "title": "Basilica Julia (under reconstruction)",
+  "certainty": "debated",
+  "sources": [
+   "Res Gestae 20",
+   "archaeology"
+  ],
+  "text": "Caesar's basilica burned shortly after completion. Augustus says he began rebuilding it on a larger site in the name of his grandsons Gaius and Lucius; it was rededicated in AD 12. How far the work had progressed in 2 BC is unknown. It is shown as an active building site with the lower arcade standing: that state is our choice, not a recorded fact."
+ },
+ {
+  "id": "temple_saturn",
+  "title": "Temple of Saturn",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Suetonius, Augustus 29"
+  ],
+  "text": "One of the oldest temples in Rome and the state treasury (aerarium). The version standing in 2 BC was rebuilt by L. Munatius Plancus from 42 BC. The columns visible today belong to a later, fourth-century restoration."
+ },
+ {
+  "id": "temple_concord",
+  "title": "Temple of Concord (rebuilding)",
+  "certainty": "debated",
+  "sources": [
+   "Cassius Dio 55.8",
+   "Suetonius, Tiberius 20"
+  ],
+  "text": "Tiberius undertook to rebuild this temple in 7 BC and dedicated it in AD 10. In 2 BC he is in retirement on Rhodes; whether work continued in his absence is not recorded. It is shown as a scaffolded site."
+ },
+ {
+  "id": "tabularium",
+  "title": "Tabularium",
+  "certainty": "attested",
+  "sources": [
+   "archaeology",
+   "inscription CIL VI 1314"
+  ],
+  "text": "The massive arcaded building closing the west end of the Forum against the Capitoline, built in 78 BC under Q. Lutatius Catulus. It is traditionally identified as the state record office; that function is debated, but the structure itself survives beneath the Palazzo Senatorio."
+ },
+ {
+  "id": "temple_divus_julius",
+  "title": "Temple of Divus Julius",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "coins",
+   "Cassius Dio 51.19"
+  ],
+  "text": "Dedicated by Augustus in 29 BC on the spot where Caesar's body was burned. Its front platform served as a second rostra, decorated with rams from ships captured at Actium. Only the concrete core survives; the fa\u00e7ade follows coin images."
+ },
+ {
+  "id": "arch_augustus",
+  "title": "Arch of Augustus",
+  "certainty": "debated",
+  "sources": [
+   "archaeology",
+   "coins",
+   "Cassius Dio 51.19 and 54.8"
+  ],
+  "text": "Foundations of a triple arch survive beside the Temple of Divus Julius. Sources mention an arch for Actium (29 BC) and one for the return of the standards from Parthia (19 BC). Whether these were one monument or two, and which stood here, is disputed. A single triple arch is shown."
+ },
+ {
+  "id": "temple_castor",
+  "title": "Temple of Castor and Pollux",
+  "certainty": "debated",
+  "sources": [
+   "archaeology",
+   "Suetonius, Tiberius 20",
+   "Cassius Dio 55.27"
+  ],
+  "text": "The three columns standing today belong to Tiberius's rebuilding, dedicated in AD 6. In 2 BC the temple was still the building of L. Caecilius Metellus (117 BC), possibly fire-damaged. Its appearance here is a simplified reconstruction of that earlier temple."
+ },
+ {
+  "id": "regia",
+  "title": "Regia",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Cassius Dio 48.42"
+  ],
+  "text": "The office of the pontifex maximus, a post Augustus has held since 12 BC. Rebuilt in marble by Cn. Domitius Calvinus in 36 BC. Its irregular plan is simplified here to a rectangle."
+ },
+ {
+  "id": "temple_vesta",
+  "title": "Temple of Vesta",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "coins",
+   "Ovid, Fasti 6"
+  ],
+  "text": "The round shrine holding the city's sacred fire, tended by the six Vestal Virgins. Men were not admitted to the inner sanctuary. The visible remains are from a rebuilding after AD 191; the Augustan form is taken from coins and reliefs."
+ },
+ {
+  "id": "atrium_vestae",
+  "title": "House of the Vestals",
+  "certainty": "extrapolated",
+  "sources": [
+   "archaeology"
+  ],
+  "text": "The Vestals' residence beside the temple. The large courtyard house visible today is later. The smaller Republican house that stood in 2 BC is poorly known, and its form here is approximate."
+ },
+ {
+  "id": "forum_caesar",
+  "title": "Forum of Caesar and Temple of Venus Genetrix",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Res Gestae 20",
+   "Appian, Civil Wars 2.102"
+  ],
+  "text": "Caesar's forum, dedicated in 46 BC and completed by Augustus, with the temple of Venus the Ancestress at its head. Only the temple is modelled in this prototype; the colonnaded square around it is omitted."
+ },
+ {
+  "id": "mars_ultor",
+  "title": "Temple of Mars Ultor",
+  "certainty": "debated",
+  "sources": [
+   "archaeology",
+   "Res Gestae 21",
+   "Ovid, Fasti 5.545-598",
+   "Cassius Dio 55.10 and 60.5"
+  ],
+  "text": "Vowed by the young Octavian before Philippi (42 BC) and dedicated in 2 BC. The day is disputed: Ovid places the festival on 12 May, while Dio implies 1 August. This simulation uses 12 May. Three columns and part of the cella wall survive."
+ },
+ {
+  "id": "forum_augustus",
+  "title": "Forum of Augustus",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Suetonius, Augustus 29 and 31",
+   "inscriptions (elogia)"
+  ],
+  "text": "Built on land Augustus bought privately. Its porticoes held statues of Rome's great men with inscribed careers, and of Aeneas and Romulus in the two great exedrae. The exedrae and statue galleries are not modelled yet; the porticoes are simplified."
+ },
+ {
+  "id": "augustus_firewall",
+  "title": "The great precinct wall",
+  "certainty": "attested",
+  "sources": [
+   "archaeology"
+  ],
+  "text": "A wall of fire-resistant peperino and Gabine stone about 30 metres high still stands behind the temple. It screened the forum from the crowded Subura and from its fires."
+ },
+ {
+  "id": "city_fabric",
+  "title": "Surrounding city blocks",
+  "certainty": "extrapolated",
+  "sources": [
+   "comparison with excavated Roman housing"
+  ],
+  "text": "These blocks are placeholders for streets and housing that are not individually known. They are extrapolated and carry no archaeological authority."
+ },
+ {
+  "id": "lacus_curtius",
+  "title": "Lacus Curtius",
+  "certainty": "attested",
+  "sources": [
+   "archaeology",
+   "Livy 7.6",
+   "Suetonius, Augustus 57"
+  ],
+  "text": "A fenced, paved hollow in the Forum explained by several rival legends. Suetonius says people of every rank threw a coin into it each year for Augustus's health."
+ },
+ {
+  "id": "milliarium",
+  "title": "Milliarium Aureum",
+  "certainty": "reconstructed",
+  "sources": [
+   "Cassius Dio 54.8",
+   "Plutarch, Galba 24"
+  ],
+  "text": "The Golden Milestone, set up by Augustus in 20 BC near the Temple of Saturn as the symbolic meeting point of the roads of Italy. Its exact position and appearance are uncertain."
+ },
+ {
+  "id": "sacred_trees",
+  "title": "Fig, olive and vine",
+  "certainty": "attested",
+  "sources": [
+   "Pliny, Natural History 15.78"
+  ],
+  "text": "Pliny records a fig tree, an olive and a vine growing in the middle of the Forum, the fig self-sown and the vine kept for its shade. Pliny wrote some decades after 2 BC; their presence at this date is assumed."
+ },
+ {
+  "id": "seasonal_hours",
+  "title": "Roman hours",
+  "certainty": "attested",
+  "sources": [
+   "Censorinus, De die natali 23",
+   "sundials"
+  ],
+  "text": "Romans divided daylight into twelve hours whatever the season, so a summer hour was much longer than a winter one. Night was divided the same way and grouped into four watches. The clock shown uses hours computed for Rome's latitude."
+ },
+ {
+  "id": "dress",
+  "title": "Clothing",
+  "certainty": "attested",
+  "sources": [
+   "Suetonius, Augustus 40",
+   "wall painting",
+   "sculpture"
+  ],
+  "text": "Most people wore tunics and cloaks in undyed or dark wool. The toga was formal citizen dress, heavy and awkward. Augustus had to order that citizens wear it in the Forum, which shows that many did not. Only a few figures here wear one."
+ },
+ {
+  "id": "invented_people",
+  "title": "The people you meet",
+  "certainty": "invented",
+  "sources": [
+   "names and trades modelled on inscriptions"
+  ],
+  "text": "Ordinary residents in this simulation are invented. Their names, trades and circumstances follow patterns found in Roman inscriptions and texts, but no individual is a real recorded person unless a note says so."
+ },
+ {
+  "id": "capitoline",
+  "title": "The Capitoline and the Temple of Jupiter",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology (podium)",
+   "Dionysius of Halicarnassus 4.61",
+   "coins"
+  ],
+  "text": "The hill west of the Forum carried the temple of Jupiter Optimus Maximus, Juno and Minerva, the largest in the city. The building of 2 BC was the one rebuilt after the fire of 83 BC and dedicated in 69 BC. Its podium survives; the superstructure is reconstructed from descriptions and coins. It is shown here as a distant silhouette only."
+ },
+ {
+  "id": "palatine",
+  "title": "The Palatine",
+  "certainty": "reconstructed",
+  "sources": [
+   "archaeology",
+   "Suetonius, Augustus 72",
+   "Res Gestae 19"
+  ],
+  "text": "Augustus lived on the Palatine in a deliberately modest house beside the temple of Apollo he dedicated in 28 BC. Which excavated rooms belong to his house is disputed. The hill is shown as a backdrop with generic houses; nothing on it can be visited yet."
+ }
 ]

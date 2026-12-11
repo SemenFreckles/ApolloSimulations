@@ -3,6 +3,8 @@ export interface Settings {
   role: "plebeian" | "freedperson" | "peregrinus" | "equestrian";
   language: "english" | "original";
   intensity: "standard" | "gentle";
+  /** District to arrive in. */
+  start: string;
 }
 
 export const ROLES: { id: Settings["role"]; label: string; blurb: string }[] = [

@@ -1,0 +1,127 @@
+{
+ "id": "baebius",
+ "name": "Lucius Baebius Hispanus",
+ "historical": false,
+ "origin": "From Gades in Further Spain, a city of Roman citizens",
+ "legalStatus": "citizen",
+ "rank": "equestrian",
+ "trade": "Shipper of Baetican olive oil and fish sauce",
+ "age": 48,
+ "languages": [
+  "Latin",
+  "a little Punic",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "tunic with narrow purple stripes, a gold ring, a travelling cloak",
+  "color": "#e0d6bf",
+  "accent": "#5b2a4a"
+ },
+ "family": "A large household at Gades; a wife, Cornelia, of a Phoenician family older than Rome, as she reminds him. Sons managing the estates on the Baetis.",
+ "beliefs": "Hercules of Gades, whose temple at home is famous across the world; he made a vow there before sailing. Generous to shrines when cargoes arrive.",
+ "personality": "Expansive, loud, hospitable, litigious. New money by Roman standards, old by Gaditane. Likes to be taken for an Italian and is always betrayed by his accent.",
+ "speech": "Confident Latin with a Spanish burr that Romans mock. Booms. Talks in amphorae.",
+ "ambitions": "A seat among the jurors at Rome, a town house, and a senator for a son-in-law.",
+ "debts": "Disputes the freight he owes the barge-master. Owed large sums by retailers all over the city.",
+ "relationships": {
+  "egrilius": "A barge master who claims Baebius owes freight on jars that arrived broken.",
+  "anteros": "The warehouse manager who charges him for three bays.",
+  "malchos": "A Syrian. Baebius admires a man who can sell air in a glass.",
+  "rufus": "A senator whose household buys his oil on long credit; Baebius hopes for an introduction in return.",
+  "hilarus": "His banker in Rome."
+ },
+ "secrets": [
+  "His best fish sauce is cut with a cheaper grade before it is relabelled.",
+  "He has lent money to a senator's son at ruinous interest, which the law forbids."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "In Gades we set up a statue of him years ago. Spain is quiet because of him, and a quiet Spain sells oil. Father of the Country? Father of my country too, and I have the ledgers to prove it."
+  },
+  "mars_ultor": {
+   "before": "I have paid for an offering. A man in trade should be seen at such things. They say the square is small because he would not turn people out of their houses to build it."
+  },
+  "naumachia": {
+   "before": "I have taken places for twenty guests. Thirty warships, on a pond! Only at Rome."
+  },
+  "julia_exile": {
+   "after": "I was dining with a man of rank when the news came, and the whole table went silent and then every man began to praise his own wife. I have never seen frightened people talk so much."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "offstage",
+   "doing": "at his rented house on the Aventine, receiving agents"
+  },
+  {
+   "hours": [
+    3,
+    4,
+    5
+   ],
+   "at": "amphora_yard",
+   "doing": "inspecting his oil amphorae and reading the painted labels"
+  },
+  {
+   "hours": [
+    6
+   ],
+   "at": "customs_table",
+   "doing": "disputing the duty"
+  },
+  {
+   "hours": [
+    7,
+    8
+   ],
+   "at": "curia_steps",
+   "doing": "in the Forum, waiting to greet a senator"
+  },
+  {
+   "hours": [
+    9,
+    10
+   ],
+   "at": "quay_south",
+   "doing": "on the quay, shouting at a ship's master"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "dining out"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Lucius Baebius, of Gades! You will have eaten my fish sauce, friend, whether you know it or not.",
+  "oil": "Baetican oil, the sweetest in the world. Each jar marked with the estate, the weight, and the name of the man who checked it.",
+  "garum": "Mackerel, salt, and the sun of Spain, three months in the vat. The first drawing sells at a price I will not shame you by naming.",
+  "gades": "At the end of the world, past the Pillars. Older than Rome by five hundred years. We were citizens before half of Italy.",
+  "default": "Ask me about oil, fish, or Spain. I sell all three."
+ }
+}

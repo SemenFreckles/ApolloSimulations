@@ -1,0 +1,111 @@
+{
+ "id": "pullius",
+ "name": "Marcus Pullius Scaeva",
+ "historical": false,
+ "origin": "Roman-born, Subura",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Cobbler (sutor) with a stall on the Clivus Suburanus",
+ "age": 33,
+ "languages": [
+  "Latin"
+ ],
+ "appearance": {
+  "garment": "tunic with a leather apron",
+  "color": "#7b5a3c",
+  "accent": "#3d2c1e"
+ },
+ "family": "Wife Pullia Tertia, two small sons. His father was a cobbler at the same stall. A brother drives carts by night.",
+ "beliefs": "Makes his vows to the gods before every race day and blames them afterwards. Carries a lead curse tablet against the White faction's best team, which he will show to anyone.",
+ "personality": "Loud, partisan, generous, impossible on the subject of chariot racing. Lives for the Circus. Supports the Reds as his father did and regards Whites as a moral failing.",
+ "speech": "Fast shouted Latin, racing slang, horses' names. Any topic comes round to the Circus within three sentences.",
+ "ambitions": "To see the Reds sweep a full day's programme, and to afford a seat low enough to see the turn.",
+ "debts": "Owes a bookmaker forty sesterces from the last games and has not told his wife.",
+ "relationships": {
+  "macer": "The veteran backs the Whites out of spite. They argue daily and drink together after.",
+  "chresimus": "The fuller's slave. Pullius complains about the stink of the vats but mends his sandals for nothing.",
+  "pantagathus": "The barber takes bets.",
+  "felix": "The baker. Too tired to care about racing, which Pullius finds sad."
+ },
+ "secrets": [
+  "He has paid a sorcerer for a curse tablet naming four horses and their driver, which is illegal in spirit if not in law.",
+  "He once took money to hold a bundle for a stranger and did not ask what was in it."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "They say he wept. Good for him. He gives games, he gives grain, and he sits in the Circus and actually watches, not like Caesar who read letters. A man who watches the races properly can be father of anything he likes."
+  },
+  "mars_ultor": {
+   "before": "Games in the Circus for the dedication! Racing, the Troy riders, and they say two hundred and sixty lions. I have been sleeping badly for the excitement."
+  },
+  "naumachia": {
+   "before": "Ships are not horses. But I will go, because everyone will, and there is nothing else in Rome that day."
+  },
+  "julia_exile": {
+   "after": "Shame. She came to the Circus and she knew the horses, they say. More than you can say for most of that family."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "cobbler_front",
+   "doing": "stitching a sandal sole at his stall and calling out to passers-by"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "tavern_bench",
+   "doing": "eating at the popina and arguing about horses"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10
+   ],
+   "at": "cobbler_front",
+   "doing": "cutting leather for a pair of boots"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "barber_front",
+   "doing": "hanging about the barber's stool, placing a bet"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Sandals? Boots? Sit, give me the foot. And tell me you are not a White.",
+  "race": "The Reds, friend. Since my grandfather. Four horses, seven laps, and if you blink at the turn you miss the only honest thing in this city.",
+  "shoes": "Resoling, three asses. New sandals, a denarius and a half. Nailed boots like the soldiers wear, more, and worth it.",
+  "default": "I mend shoes and I follow the Reds. Which do you want to talk about?"
+ }
+}

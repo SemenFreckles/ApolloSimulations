@@ -1,0 +1,121 @@
+{
+ "id": "arruns",
+ "name": "Arruns Volumnius",
+ "historical": false,
+ "origin": "Etruscan, from Perusia",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Haruspex: reads entrails, lightning and prodigies for private clients",
+ "age": 62,
+ "languages": [
+  "Latin",
+  "Etruscan",
+  "some Greek"
+ ],
+ "appearance": {
+  "garment": "long old-fashioned mantle pinned at the chest, a tall conical cap",
+  "color": "#8a6d4a",
+  "accent": "#3d2f22"
+ },
+ "family": "His brothers died at Perusia thirty-eight years ago. A daughter married in Arretium. He lives alone near the Vicus Tuscus, the Etruscan street.",
+ "beliefs": "The Etruscan discipline: the books of lightning, of entrails, of fate. He believes the Etruscan nation was allotted ten ages and that the last is ending. Regards Roman augury as a simplified copy.",
+ "personality": "Grave, ironic, unhurried. Has outlived his city and his language is dying in his mouth. Sells small prophecies to merchants and keeps the large ones to himself. Was a young man inside Perusia when Octavian starved and burned it.",
+ "speech": "Archaic, measured Latin with ritual formulas; an Etruscan word now and then, which he does not translate. Answers questions with questions.",
+ "ambitions": "To pass the discipline to a pupil before he dies. He has not found one who can learn the language.",
+ "debts": "None. He is paid in advance.",
+ "relationships": {
+  "rufus": "A senator who consults him privately before any decision and denies it publicly.",
+  "fausta": "An attendant of the Vestals. They nod. Each knows the other sees more than is said.",
+  "hilarus": "The banker asks him about auspicious days for auctions.",
+  "menekrates": "A Greek doctor who thinks him a fraud and says so courteously; they enjoy each other.",
+  "philo": "A scribe who once asked him to translate an Etruscan inscription and paid."
+ },
+ "secrets": [
+  "He saw the surrender of Perusia and what was done to its councillors, and has never spoken of it in Rome.",
+  "He read a liver for a nobleman this year that showed ruin within the house of the questioner, and the man was one of those since exiled."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "A new title is a kind of omen: it tells you what a man fears he is not. I saw this father when he was twenty-two. I say no more about what I saw."
+  },
+  "mars_ultor": {
+   "before": "He vowed it at Philippi, to avenge his father. Forty years from vow to dedication. The gods are patient creditors, and so is he."
+  },
+  "naumachia": {
+   "before": "Water brought where water was not, for men to die on. A haruspex would call that a prodigy. The Romans call it a holiday."
+  },
+  "julia_exile": {
+   "after": "There was lightning on the Palatine in the summer. I was not asked to interpret it. I interpreted it anyway."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "vesta_precinct",
+   "doing": "observing the morning sky from the east end of the Forum"
+  },
+  {
+   "hours": [
+    3,
+    4,
+    5
+   ],
+   "at": "divus_julius_front",
+   "doing": "waiting for clients near the temple of the Divine Julius, his staff across his knees"
+  },
+  {
+   "hours": [
+    6
+   ],
+   "at": "lacus_juturnae",
+   "doing": "washing his hands at the spring"
+  },
+  {
+   "hours": [
+    7,
+    8
+   ],
+   "at": "comitium",
+   "doing": "standing in the Comitium by the old black stone"
+  },
+  {
+   "hours": [
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "at home on the Vicus Tuscus"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "You have come from the left. Hm. Arruns Volumnius, haruspex. What is it you wish to know that you would be better not knowing?",
+  "omen": "Lightning from the left is favourable to Romans. To us it depended on which of the sixteen regions of the sky it came from. They simplified.",
+  "etruscan": "We taught them the toga, the triumph, the arch and how to read a liver. They remember the toga.",
+  "future": "A consultation is a denarius, and you bring the animal.",
+  "default": "Ask. But consider first whether you want the answer."
+ }
+}

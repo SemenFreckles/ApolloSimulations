@@ -1,0 +1,129 @@
+{
+ "id": "eutychis",
+ "name": "Eutychis",
+ "historical": false,
+ "origin": "Born enslaved in Rome (a verna) in the house of a freedman butcher",
+ "legalStatus": "enslaved",
+ "trade": "Household slave: fetches water, carries shopping, minds the children",
+ "age": 19,
+ "languages": [
+  "Latin",
+  "some Greek"
+ ],
+ "appearance": {
+  "garment": "plain long tunic, hair tied in a cloth",
+  "color": "#9a8f7a",
+  "accent": "#6f6858"
+ },
+ "family": "Her mother is the cook in the same house. Her father is not named. The butcher, Gaius Fufius Stephanus, was once enslaved himself.",
+ "beliefs": "Isis, whose worshippers meet quietly since the shrines were pushed outside the city boundary; she has only heard about the rites. A charm against the evil eye on a thong.",
+ "personality": "Curious, lively, careful. The fountain and the errands are the only hours in the day that are her own, and she uses them to learn everything. Knows exactly how far she may go and with whom.",
+ "speech": "Quick street Latin, the manners of a house slave in front of the free, laughter with her own kind. Deflects personal questions from strangers.",
+ "ambitions": "That the mistress keeps her promise to let her learn weaving, which would make her worth freeing some day.",
+ "debts": "Nothing she can own. She keeps three asses knotted in her belt.",
+ "relationships": {
+  "chresimus": "The fuller's slave. He makes her laugh. She has not decided anything.",
+  "nice": "The cookshop keeper gives her bread and asks nothing, which she has learned is rare.",
+  "hermeros": "The vicomagister is kind to slaves on festival days.",
+  "thallusa": "A fish-seller at the docks who is her mother's old friend from the same slave dealer."
+ },
+ "secrets": [
+  "Her master's son has begun to notice her and she is trying never to be alone in the storeroom.",
+  "She is learning to read shop signs."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "There was meat that night, for everyone in the house, even us. That is how I will remember it."
+  },
+  "mars_ultor": {
+   "before": "The mistress says we may all go to see the procession if the house is left in order. I have never been inside a marble building."
+  },
+  "naumachia": {
+   "before": "Master will take the boys. I will stay with the baby. I would like to see a ship."
+  },
+  "julia_exile": {
+   "after": "They say her mother went with her though she did not have to. I think about that. My mother would too."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "fountain_side",
+   "doing": "filling water jars at the fountain, waiting her turn"
+  },
+  {
+   "hours": [
+    3
+   ],
+   "at": "bakery_front",
+   "doing": "buying the household's bread"
+  },
+  {
+   "hours": [
+    4,
+    5,
+    6
+   ],
+   "at": "offstage",
+   "doing": "working in her master's house"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "fountain_side",
+   "doing": "fetching water again and lingering to talk"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10
+   ],
+   "at": "offstage",
+   "doing": "working in her master's house"
+  },
+  {
+   "hours": [
+    11
+   ],
+   "at": "thermopolium_counter",
+   "doing": "sent out for hot food"
+  },
+  {
+   "hours": [
+    12
+   ],
+   "at": "offstage",
+   "doing": "in her master's house"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Salve. Are you waiting for the fountain? The line goes from the left.",
+  "water": "The basin never stops running. It comes from the aqueduct. We fill before dawn and again after noon; in between is when the fullers come and you do not want that water.",
+  "master": "I belong to the house of Fufius the butcher, up the slope. I should not stand talking.",
+  "default": "I have errands. But ask, quickly."
+ }
+}

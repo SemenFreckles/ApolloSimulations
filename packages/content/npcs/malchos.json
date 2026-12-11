@@ -1,0 +1,126 @@
+{
+ "id": "malchos",
+ "name": "Malchos of Antioch",
+ "historical": false,
+ "origin": "Syrian, from Antioch on the Orontes",
+ "legalStatus": "peregrinus",
+ "trade": "Importer: Sidonian glass, purple-dyed cloth, incense and spices",
+ "age": 44,
+ "languages": [
+  "Aramaic",
+  "Greek",
+  "serviceable Latin"
+ ],
+ "appearance": {
+  "garment": "long belted eastern robe with a fringed mantle",
+  "color": "#7a3f5a",
+  "accent": "#d9b65a"
+ },
+ "family": "A wife and four children in Antioch; a brother who manages the Puteoli end; a nephew learning the trade beside him. He has spent nine summers in Italy.",
+ "beliefs": "Atargatis, the Syrian Goddess, and Hadad; makes offerings to Mercury here because business is business. Observes Roman festivals with interest and a merchant's tact.",
+ "personality": "Courteous, shrewd, amused, endlessly patient in bargaining. Proud of Antioch, which he thinks a finer city than this one, and careful never to say so to a Roman.",
+ "speech": "Flowing Greek; Latin that is correct but accented, with Greek words where he lacks the Latin. Compliments first, price last.",
+ "ambitions": "A permanent shop near the Forum under a Roman partner's name, since a foreigner cannot easily own one.",
+ "debts": "Carries a sea loan at one-third interest on this season's cargo, repayable only if the ship arrives, which it has.",
+ "relationships": {
+  "harpocras": "An Alexandrian agent. Rivals for the same warehouse space; they dine together.",
+  "anteros": "The warehouse manager, whose goodwill costs a flask of perfume a month.",
+  "baebius": "A Spaniard in oil and fish sauce. Malchos finds him loud and honest.",
+  "hilarus": "The banker in the Forum who changes his silver and holds his letters of credit.",
+  "ioudas": "The ropemaker across the river speaks Aramaic with him."
+ },
+ "secrets": [
+  "Some of his \"Sidonian\" glass is blown in Campania by a Syrian workman he brought over.",
+  "He passes letters between merchants of Antioch and people in Rome without asking what is in them."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "In my country kings are called Saviour and God while they live. Father is modest by comparison. I think your Caesar is very clever about what he lets himself be called."
+  },
+  "mars_ultor": {
+   "before": "I have sold more incense this spring than in three years. The gods of Rome are good customers. I am told the standards from Parthia will be kept there; in Antioch we watched that embassy pass."
+  },
+  "naumachia": {
+   "before": "They are to be Persians and Athenians. In Syria we were ruled by the Persians and then by the heirs of the Athenians' conquerors, so I will not know whom to cheer."
+  },
+  "julia_exile": {
+   "after": "A foreigner has no opinion on such a thing. I will observe that the price of pearls fell that week. Ladies were not buying."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2
+   ],
+   "at": "porticus_door",
+   "doing": "checking his stored bales and crates at a doorway of the warehouse"
+  },
+  {
+   "hours": [
+    3,
+    4,
+    5
+   ],
+   "at": "customs_table",
+   "doing": "arguing a valuation with the customs clerk, politely"
+  },
+  {
+   "hours": [
+    6,
+    7
+   ],
+   "at": "quay_south",
+   "doing": "watching his goods come off the coastal ship"
+  },
+  {
+   "hours": [
+    8,
+    9
+   ],
+   "at": "aemilia_shops_e",
+   "doing": "in the Forum, settling accounts with the banker"
+  },
+  {
+   "hours": [
+    10,
+    11
+   ],
+   "at": "popina_dock_front",
+   "doing": "eating with other eastern merchants"
+  },
+  {
+   "hours": [
+    12
+   ],
+   "at": "offstage",
+   "doing": "at his lodging near the Porta Trigemina"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Peace to you, friend, and a fortunate day. Malchos, of Antioch. You have the look of one who appreciates fine things.",
+  "glass": "Blown glass, from Sidon: clear as water, light as a leaf. A cup, four sesterces. Ten years ago only kings drank from glass.",
+  "purple": "True Tyrian, twice-dyed, is worth more than its weight in silver. What I have here is honest second quality, and I tell you so.",
+  "antioch": "Antioch! Streets with colonnades two miles long, lit at night. You would like it. Everyone does.",
+  "default": "Ask me about the East, or about a price. I am generous with the first."
+ }
+}

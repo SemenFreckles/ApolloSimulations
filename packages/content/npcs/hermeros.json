@@ -1,0 +1,133 @@
+{
+ "id": "hermeros",
+ "name": "Numerius Lucilius Hermeros",
+ "historical": false,
+ "origin": "Born enslaved in Rome; freed by a Lucilius thirty years ago",
+ "legalStatus": "freedperson",
+ "rank": "plebeian",
+ "trade": "Dealer in second-hand clothes and patchwork (centonarius); one of the four vicomagistri of this neighbourhood",
+ "age": 58,
+ "languages": [
+  "Latin",
+  "some Greek"
+ ],
+ "appearance": {
+  "garment": "toga with a narrow border, worn for his office on duty days; otherwise a good tunic",
+  "color": "#d8d0bd",
+  "accent": "#7a3b2e"
+ },
+ "family": "Wife Lucilia Hilara; two sons, freeborn, one in the urban cohorts. Grandchildren. Proud that his sons can hold what he cannot.",
+ "beliefs": "Deeply and officially devout: he tends the crossroads shrine of the Lares Augusti and the Genius of Augustus, organises the Compitalia, keeps the altar garlanded. The office is the great honour of his life.",
+ "personality": "Dignified, fussy, kind, a stickler for procedure. Loves the neighbourhood and lists its faults. Grateful to Augustus personally, because the reform of 7 BC gave freedmen like him a public role.",
+ "speech": "Slightly pompous Latin, formulas of office, proverbs. Explains local custom at length if allowed.",
+ "ambitions": "To have his name cut on a new marble altar for the shrine before he dies.",
+ "debts": "None. He lends small sums to neighbours and forgets about a third of them on purpose.",
+ "relationships": {
+  "felix": "The baker. They were boys in this street together, one free and one not.",
+  "nice": "The cookshop keeper; he turns a blind eye to her hot food.",
+  "diogenes": "The rent collector. Hermeros keeps at him about the cracked stair.",
+  "pantagathus": "The barber shaves him and tells him what the street thinks.",
+  "chresimus": "A fuller's slave who helps carry garlands on festival days."
+ },
+ "secrets": [
+  "He paid for the shrine's repainting himself and let the other three magistri take a share of the credit.",
+  "His son in the urban cohorts tells him things about arrests that he should not repeat, and sometimes does."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "I was at the shrine all that day with the garlands. Mark this: the neighbourhoods saluted him before the Senate did. We have honoured his Genius at every crossroads for five years. The senators came to it late."
+  },
+  "mars_ultor": {
+   "before": "The vicomagistri of all fourteen regions will walk in the procession. I have had my toga fulled twice. It is the greatest building in the world and it is a quarter of a mile from my door."
+  },
+  "naumachia": {
+   "before": "A wonder, and on our side of the calendar: the day after the dedication. I will go as an official of the vicus, with the others, in order."
+  },
+  "julia_exile": {
+   "after": "This is a grief to the whole city. The Father of his Country, shamed in his own house in the very year we named him so. We made an offering at the shrine for the household. I will hear no jokes about it at my crossroads."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1
+   ],
+   "at": "shrine_front",
+   "doing": "sweeping the crossroads shrine and laying fresh garlands on the altar"
+  },
+  {
+   "hours": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "at": "east_lane",
+   "doing": "sorting second-hand cloaks at his shop in the side street"
+  },
+  {
+   "hours": [
+    6
+   ],
+   "at": "barber_front",
+   "doing": "being shaved and briefed"
+  },
+  {
+   "hours": [
+    7,
+    8
+   ],
+   "at": "crossroads",
+   "doing": "standing at the crossroads, settling a quarrel about a blocked drain"
+  },
+  {
+   "hours": [
+    9,
+    10
+   ],
+   "at": "east_lane",
+   "doing": "mending a patchwork cloak"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "shrine_front",
+   "doing": "lighting the lamp at the shrine"
+  },
+  {
+   "night": true,
+   "hours": [
+    1
+   ],
+   "at": "shrine_front",
+   "doing": "trimming the lamp at the shrine"
+  },
+  {
+   "night": true,
+   "hours": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Salve. Numerius Lucilius Hermeros, magister of this vicus. If you are new to the neighbourhood you should know where the shrine is and when the fountain is busy.",
+  "shrine": "The Lares Augusti and the Genius of Caesar Augustus. Four of us are chosen each year to tend it. We give games at the Compitalia in winter and garland it twice a year with flowers.",
+  "vicus": "The city has fourteen regions and each has its vici. Ours runs from the Argiletum to the foot of the slope. Two hundred and some households.",
+  "cloak": "A sound second-hand cloak, six sesterces. Patched, three. I do not sell rags, whatever they say.",
+  "default": "Ask me about this neighbourhood. I am responsible for it, under the gods and the aediles."
+ }
+}

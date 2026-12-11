@@ -1,0 +1,854 @@
+{
+ "id": "subura",
+ "name": "Subura",
+ "bounds": {
+  "minX": -50,
+  "maxX": 50,
+  "minZ": -82,
+  "maxZ": 82
+ },
+ "spawn": {
+  "x": 0,
+  "z": 74,
+  "heading": 3.1416
+ },
+ "buildings": [
+  {
+   "id": "ins_books",
+   "name": "Insula with booksellers' shops",
+   "kind": "insula",
+   "x": -12.0,
+   "z": 72.0,
+   "w": 18,
+   "d": 20,
+   "h": 17,
+   "facing": "e",
+   "noteId": "booksellers",
+   "text": [
+    "SOSII",
+    "LIBRI"
+   ]
+  },
+  {
+   "id": "pistrinum",
+   "name": "Bakery of the Vibii",
+   "kind": "bakery",
+   "x": -12.0,
+   "z": 52.0,
+   "w": 18,
+   "d": 20,
+   "h": 15,
+   "facing": "e",
+   "noteId": "pistrinum",
+   "text": [
+    "VIBIVS",
+    "PISTOR"
+   ]
+  },
+  {
+   "id": "ins_w2",
+   "name": "Insula",
+   "kind": "insula",
+   "x": -12.0,
+   "z": 32.0,
+   "w": 18,
+   "d": 20,
+   "h": 19,
+   "facing": "e",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_w1",
+   "name": "Insula with a wine shop",
+   "kind": "insula",
+   "x": -12.0,
+   "z": 12.25,
+   "w": 18,
+   "d": 19.5,
+   "h": 14,
+   "facing": "e",
+   "noteId": "taberna",
+   "text": [
+    "VINVM"
+   ]
+  },
+  {
+   "id": "fullonica",
+   "name": "Fullery",
+   "kind": "fullonica",
+   "x": -12.0,
+   "z": -13.25,
+   "w": 18,
+   "d": 21.5,
+   "h": 13,
+   "facing": "e",
+   "noteId": "fullonica",
+   "text": [
+    "FVLLO"
+   ]
+  },
+  {
+   "id": "ins_cobbler",
+   "name": "Insula with a cobbler's shop",
+   "kind": "insula",
+   "x": -12.0,
+   "z": -34.0,
+   "w": 18,
+   "d": 20,
+   "h": 18,
+   "facing": "e",
+   "noteId": "taberna",
+   "text": [
+    "SVTOR"
+   ]
+  },
+  {
+   "id": "ins_w5",
+   "name": "Insula",
+   "kind": "insula",
+   "x": -12.0,
+   "z": -54.0,
+   "w": 18,
+   "d": 20,
+   "h": 20,
+   "facing": "e",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_w6",
+   "name": "Insula",
+   "kind": "insula",
+   "x": -12.0,
+   "z": -73.0,
+   "w": 18,
+   "d": 18,
+   "h": 16,
+   "facing": "e",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_e4",
+   "name": "Insula",
+   "kind": "insula",
+   "x": 12.0,
+   "z": 73.0,
+   "w": 18,
+   "d": 18,
+   "h": 15,
+   "facing": "w",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_e3",
+   "name": "Insula",
+   "kind": "insula",
+   "x": 12.0,
+   "z": 54.0,
+   "w": 18,
+   "d": 20,
+   "h": 20,
+   "facing": "w",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_tall",
+   "name": "The tall insula",
+   "kind": "insula",
+   "x": 12.0,
+   "z": 34.0,
+   "w": 18,
+   "d": 20,
+   "h": 20.5,
+   "facing": "w",
+   "noteId": "insula_height",
+   "text": [
+    "INSVLA",
+    "LOCATVR"
+   ]
+  },
+  {
+   "id": "ins_e1",
+   "name": "Insula with shops",
+   "kind": "insula",
+   "x": 12.0,
+   "z": 13.25,
+   "w": 18,
+   "d": 21.5,
+   "h": 16,
+   "facing": "w",
+   "noteId": "taberna",
+   "text": [
+    "OLEVM"
+   ]
+  },
+  {
+   "id": "ins_n1",
+   "name": "Insula behind the crossroads",
+   "kind": "insula",
+   "x": 12.0,
+   "z": -22.0,
+   "w": 18,
+   "d": 20,
+   "h": 18,
+   "facing": "w",
+   "noteId": "insula"
+  },
+  {
+   "id": "thermopolium",
+   "name": "Popina of Avidia Nice",
+   "kind": "thermopolium",
+   "x": 25.0,
+   "z": -7.25,
+   "w": 18,
+   "d": 9.5,
+   "h": 11,
+   "facing": "w",
+   "noteId": "thermopolium",
+   "text": [
+    "CALDA"
+   ]
+  },
+  {
+   "id": "ins_barber",
+   "name": "Insula with a barber's shop",
+   "kind": "insula",
+   "x": 12.0,
+   "z": -42.0,
+   "w": 18,
+   "d": 20,
+   "h": 17,
+   "facing": "w",
+   "noteId": "tonsor",
+   "text": [
+    "TONSOR"
+   ]
+  },
+  {
+   "id": "ins_e7",
+   "name": "Insula",
+   "kind": "insula",
+   "x": 12.0,
+   "z": -60.0,
+   "w": 18,
+   "d": 16,
+   "h": 19,
+   "facing": "w",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_e8",
+   "name": "Insula",
+   "kind": "insula",
+   "x": 12.0,
+   "z": -75.0,
+   "w": 18,
+   "d": 14,
+   "h": 14,
+   "facing": "w",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_xnw",
+   "name": "Insula",
+   "kind": "insula",
+   "x": -35.5,
+   "z": -11.5,
+   "w": 29,
+   "d": 18.0,
+   "h": 16,
+   "facing": "s",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_xsw",
+   "name": "Insula",
+   "kind": "insula",
+   "x": -35.5,
+   "z": 11.5,
+   "w": 29,
+   "d": 18.0,
+   "h": 18,
+   "facing": "n",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_xne",
+   "name": "Insula",
+   "kind": "insula",
+   "x": 42.0,
+   "z": -8.25,
+   "w": 16,
+   "d": 11.5,
+   "h": 15,
+   "facing": "s",
+   "noteId": "insula"
+  },
+  {
+   "id": "ins_xse",
+   "name": "Insula",
+   "kind": "insula",
+   "x": 35.5,
+   "z": 11.5,
+   "w": 29,
+   "d": 18.0,
+   "h": 17,
+   "facing": "n",
+   "noteId": "insula"
+  },
+  {
+   "id": "back_nw",
+   "name": "Tenements",
+   "kind": "block",
+   "x": -35.5,
+   "z": -51.25,
+   "w": 29,
+   "d": 61.5,
+   "h": 12,
+   "noteId": "subura"
+  },
+  {
+   "id": "back_sw",
+   "name": "Tenements",
+   "kind": "block",
+   "x": -35.5,
+   "z": 51.25,
+   "w": 29,
+   "d": 61.5,
+   "h": 12,
+   "noteId": "subura"
+  },
+  {
+   "id": "back_ne",
+   "name": "Tenements",
+   "kind": "block",
+   "x": 35.5,
+   "z": -48.0,
+   "w": 29,
+   "d": 68,
+   "h": 12,
+   "noteId": "subura"
+  },
+  {
+   "id": "back_se",
+   "name": "Tenements",
+   "kind": "block",
+   "x": 35.5,
+   "z": 51.25,
+   "w": 29,
+   "d": 61.5,
+   "h": 12,
+   "noteId": "subura"
+  },
+  {
+   "id": "compitum",
+   "name": "Crossroads shrine of the Lares",
+   "kind": "shrine",
+   "x": 9.5,
+   "z": -11.3,
+   "w": 1.6,
+   "d": 1.2,
+   "h": 2.6,
+   "facing": "s",
+   "noteId": "compitum"
+  },
+  {
+   "id": "lacus",
+   "name": "Street fountain",
+   "kind": "fountain",
+   "x": 6,
+   "z": -4.6,
+   "w": 2,
+   "d": 2,
+   "r": 1.0,
+   "h": 0.9,
+   "noteId": "lacus"
+  },
+  {
+   "id": "laundry_w",
+   "name": "Cloth hung to dry",
+   "kind": "laundry",
+   "x": -24.0,
+   "z": 0.0,
+   "w": 32,
+   "d": 4.8,
+   "h": 7,
+   "noteId": "fullonica",
+   "solid": false,
+   "y": 5.5
+  },
+  {
+   "id": "graffiti_1",
+   "name": "Writing on the wall",
+   "kind": "graffiti",
+   "x": -3.0,
+   "z": 33.0,
+   "w": 0.12,
+   "d": 6,
+   "h": 1.3,
+   "facing": "e",
+   "noteId": "graffiti",
+   "solid": false,
+   "y": 1.1,
+   "text": [
+    "FVLLONES VLVLAMQVE CANO",
+    "NON ARMA VIRVMQVE"
+   ]
+  },
+  {
+   "id": "graffiti_2",
+   "name": "Writing on the wall",
+   "kind": "graffiti",
+   "x": 3.0,
+   "z": 11.5,
+   "w": 0.12,
+   "d": 7,
+   "h": 1.3,
+   "facing": "w",
+   "noteId": "graffiti",
+   "solid": false,
+   "y": 1.1,
+   "text": [
+    "ADMIROR TE PARIES NON CECIDISSE",
+    "QVI TOT SCRIPTORVM TAEDIA SVSTINEAS"
+   ]
+  },
+  {
+   "id": "graffiti_3",
+   "name": "Writing on the wall",
+   "kind": "graffiti",
+   "x": -3.0,
+   "z": -37.5,
+   "w": 0.12,
+   "d": 5,
+   "h": 1.3,
+   "facing": "e",
+   "noteId": "graffiti_factions",
+   "solid": false,
+   "y": 1.1,
+   "text": [
+    "RVSSATA VINCAT",
+    "SCORPVS HIC"
+   ]
+  },
+  {
+   "id": "graffiti_4",
+   "name": "Writing on the wall",
+   "kind": "graffiti",
+   "x": 24.5,
+   "z": 2.5,
+   "w": 5,
+   "d": 0.12,
+   "h": 1.3,
+   "facing": "n",
+   "noteId": "graffiti",
+   "solid": false,
+   "y": 1.1,
+   "text": [
+    "LVCRVM GAVDIVM"
+   ]
+  },
+  {
+   "id": "bk_esquiline",
+   "name": "The Esquiline rises to the north",
+   "kind": "hill",
+   "x": 0.0,
+   "z": -173.0,
+   "w": 280,
+   "d": 174,
+   "h": 26,
+   "noteId": "esquiline",
+   "solid": false,
+   "colors": {
+    "wall": "#7f7a5e"
+   }
+  },
+  {
+   "id": "bk_esq1",
+   "name": "Houses on the Esquiline",
+   "kind": "block",
+   "x": -40.0,
+   "z": -125.0,
+   "w": 40,
+   "d": 30,
+   "h": 10,
+   "noteId": "esquiline",
+   "solid": false,
+   "y": 26
+  },
+  {
+   "id": "bk_esq2",
+   "name": "Gardens of Maecenas",
+   "kind": "trees",
+   "x": 33.0,
+   "z": -123.0,
+   "w": 6,
+   "d": 6,
+   "h": 6,
+   "noteId": "esquiline",
+   "solid": false,
+   "y": 26
+  },
+  {
+   "id": "bk_firewall",
+   "name": "Firewall of the Forum of Augustus",
+   "kind": "wall",
+   "x": 0.0,
+   "z": 98.5,
+   "w": 120,
+   "d": 5,
+   "h": 30,
+   "noteId": "augustus_firewall",
+   "solid": false,
+   "colors": {
+    "wall": "#6f6659"
+   }
+  }
+ ],
+ "anchors": [
+  {
+   "id": "argiletum_south",
+   "x": 0,
+   "z": 80,
+   "label": "the Argiletum, toward the Forum",
+   "exit": true,
+   "to": "argiletum_gate",
+   "heading": 3.1416
+  },
+  {
+   "id": "clivus_north",
+   "x": 0,
+   "z": -80,
+   "label": "the Clivus Suburanus, toward the Esquiline",
+   "exit": true
+  },
+  {
+   "id": "vicus_west",
+   "x": -48,
+   "z": 0,
+   "label": "the side street, toward the Viminal",
+   "exit": true
+  },
+  {
+   "id": "vicus_east",
+   "x": 48,
+   "z": 0,
+   "label": "the side street, toward the Carinae",
+   "exit": true
+  },
+  {
+   "id": "bookshop_front",
+   "x": -2,
+   "z": 72,
+   "label": "outside the booksellers' shops on the Argiletum"
+  },
+  {
+   "id": "bakery_front",
+   "x": -2,
+   "z": 52,
+   "label": "at the counter of the Vibii bakery"
+  },
+  {
+   "id": "insula_door",
+   "x": 2,
+   "z": 34,
+   "label": "at the street door of the tall insula"
+  },
+  {
+   "id": "wineshop_front",
+   "x": -2,
+   "z": 12,
+   "label": "outside the wine shop"
+  },
+  {
+   "id": "crossroads",
+   "x": 0,
+   "z": 0,
+   "label": "at the crossroads"
+  },
+  {
+   "id": "fountain_side",
+   "x": 8,
+   "z": -4.6,
+   "label": "at the street fountain"
+  },
+  {
+   "id": "shrine_front",
+   "x": 9.5,
+   "z": -9.2,
+   "label": "before the crossroads shrine"
+  },
+  {
+   "id": "thermopolium_counter",
+   "x": 14.6,
+   "z": -7,
+   "label": "at the counter of the popina"
+  },
+  {
+   "id": "tavern_bench",
+   "x": 13.5,
+   "z": -4,
+   "label": "on the bench outside the popina"
+  },
+  {
+   "id": "fullonica_front",
+   "x": -2,
+   "z": -14,
+   "label": "at the front of the fullery"
+  },
+  {
+   "id": "cobbler_front",
+   "x": -2,
+   "z": -33,
+   "label": "at the cobbler's stall"
+  },
+  {
+   "id": "barber_front",
+   "x": 2,
+   "z": -46,
+   "label": "at the barber's stool in the street"
+  },
+  {
+   "id": "clivus_upper",
+   "x": 0,
+   "z": -66,
+   "label": "on the slope of the Clivus Suburanus"
+  },
+  {
+   "id": "laundry_lane",
+   "x": -24,
+   "z": 0,
+   "label": "in the side street under the drying cloth"
+  },
+  {
+   "id": "east_lane",
+   "x": 30,
+   "z": 0,
+   "label": "in the side street"
+  },
+  {
+   "id": "s_s72",
+   "x": 0,
+   "z": 72
+  },
+  {
+   "id": "s_s52",
+   "x": 0,
+   "z": 52
+  },
+  {
+   "id": "s_s34",
+   "x": 0,
+   "z": 34
+  },
+  {
+   "id": "s_s12",
+   "x": 0,
+   "z": 12
+  },
+  {
+   "id": "s_n7",
+   "x": 0,
+   "z": -6.8
+  },
+  {
+   "id": "s_n14",
+   "x": 0,
+   "z": -14
+  },
+  {
+   "id": "s_n33",
+   "x": 0,
+   "z": -33
+  },
+  {
+   "id": "s_n46",
+   "x": 0,
+   "z": -46
+  },
+  {
+   "id": "s_sq",
+   "x": 9.5,
+   "z": -6.8
+  }
+ ],
+ "paths": [
+  [
+   "argiletum_south",
+   "s_s72"
+  ],
+  [
+   "s_s72",
+   "s_s52"
+  ],
+  [
+   "s_s52",
+   "s_s34"
+  ],
+  [
+   "s_s34",
+   "s_s12"
+  ],
+  [
+   "s_s12",
+   "crossroads"
+  ],
+  [
+   "crossroads",
+   "s_n7"
+  ],
+  [
+   "s_n7",
+   "s_n14"
+  ],
+  [
+   "s_n14",
+   "s_n33"
+  ],
+  [
+   "s_n33",
+   "s_n46"
+  ],
+  [
+   "s_n46",
+   "clivus_upper"
+  ],
+  [
+   "clivus_upper",
+   "clivus_north"
+  ],
+  [
+   "s_s72",
+   "bookshop_front"
+  ],
+  [
+   "s_s52",
+   "bakery_front"
+  ],
+  [
+   "s_s34",
+   "insula_door"
+  ],
+  [
+   "s_s12",
+   "wineshop_front"
+  ],
+  [
+   "s_n7",
+   "s_sq"
+  ],
+  [
+   "s_sq",
+   "fountain_side"
+  ],
+  [
+   "s_sq",
+   "shrine_front"
+  ],
+  [
+   "s_sq",
+   "thermopolium_counter"
+  ],
+  [
+   "s_sq",
+   "tavern_bench"
+  ],
+  [
+   "s_n14",
+   "fullonica_front"
+  ],
+  [
+   "s_n33",
+   "cobbler_front"
+  ],
+  [
+   "s_n46",
+   "barber_front"
+  ],
+  [
+   "crossroads",
+   "laundry_lane"
+  ],
+  [
+   "laundry_lane",
+   "vicus_west"
+  ],
+  [
+   "crossroads",
+   "east_lane"
+  ],
+  [
+   "east_lane",
+   "vicus_east"
+  ]
+ ],
+ "dressing": {
+  "ground": {
+   "color": "#5d5852",
+   "patches": [
+    {
+     "x": 9.5,
+     "z": -7.2,
+     "w": 13,
+     "d": 9.5,
+     "color": "#6e675d"
+    }
+   ]
+  },
+  "crowd": [
+   {
+    "minX": -2,
+    "maxX": 2,
+    "minZ": -78,
+    "maxZ": 78,
+    "n": 34
+   },
+   {
+    "minX": -46,
+    "maxX": 46,
+    "minZ": -1.7,
+    "maxZ": 1.7,
+    "n": 12
+   }
+  ],
+  "torches": [
+   [
+    15.4,
+    -10.5
+   ],
+   [
+    10.9,
+    -10.4
+   ]
+  ],
+  "sound": {
+   "bed": "subura",
+   "emitters": [
+    {
+     "kind": "fountain",
+     "x": 6,
+     "z": -4.6
+    },
+    {
+     "kind": "tavern",
+     "x": 16,
+     "z": -7
+    },
+    {
+     "kind": "hammer",
+     "x": -3,
+     "z": -33
+    },
+    {
+     "kind": "mill",
+     "x": -3,
+     "z": 52
+    },
+    {
+     "kind": "stamping",
+     "x": -3,
+     "z": -14
+    }
+   ]
+  }
+ }
+}

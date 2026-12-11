@@ -44,10 +44,49 @@ describe("content", () => {
     }
   });
 
+  it("has thirty people, each known to the others by a real id", () => {
+    expect(content.npcs).toHaveLength(30);
+    const ids = new Set(content.npcs.map((n) => n.id));
+    expect(ids.size).toBe(30);
+    for (const npc of content.npcs) for (const other of Object.keys(npc.relationships)) expect(ids.has(other), `${npc.id} knows ${other}`).toBe(true);
+    expect(content.npcs.filter((n) => n.guide).map((n) => n.id)).toEqual(["philo"]);
+  });
+
+  it("keeps every path segment clear of walls and joins every anchor to the network", () => {
+    for (const d of content.districts) {
+      const byId = new Map(d.anchors.map((a) => [a.id, a]));
+      const linked = new Set(d.paths.flat());
+      for (const a of d.anchors) expect(linked.has(a.id), `${d.id}: ${a.id} is on a path`).toBe(true);
+      for (const [from, to] of d.paths) {
+        const a = byId.get(from)!;
+        const b = byId.get(to)!;
+        expect(a && b, `${d.id}: ${from}-${to}`).toBeTruthy();
+        const steps = Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) * 2);
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          expect(insideSolid(d, a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, 0.3), `${d.id}: ${from}-${to} at ${t.toFixed(2)}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("connects the districts by roads that lead somewhere open", () => {
+    const all = new Map(content.districts.flatMap((d) => d.anchors.map((a) => [a.id, { a, d }] as const)));
+    for (const d of content.districts) {
+      for (const a of d.anchors.filter((x) => x.to)) {
+        const dest = all.get(a.to!)!;
+        expect(dest, `${a.id} -> ${a.to}`).toBeDefined();
+        expect(dest.a.to).toBe(a.id);
+        const h = dest.a.heading!;
+        expect(insideSolid(dest.d, dest.a.x + Math.sin(h) * 5, dest.a.z + Math.cos(h) * 5)).toBe(false);
+      }
+    }
+  });
+
   it("links every building note and keeps anchors and spawn out of walls", () => {
     const noteIds = new Set(content.notes.map((n) => n.id));
     for (const d of content.districts) {
-      for (const b of d.buildings) expect(noteIds.has(b.noteId!), `${b.id} note`).toBe(true);
+      for (const b of d.buildings.filter((x) => x.kind !== "none")) expect(noteIds.has(b.noteId!), `${d.id}/${b.id} note`).toBe(true);
       for (const a of d.anchors) expect(insideSolid(d, a.x, a.z), `anchor ${a.id}`).toBe(false);
       expect(insideSolid(d, d.spawn.x, d.spawn.z)).toBe(false);
     }
@@ -95,14 +134,17 @@ describe("World", () => {
     w.apply({ type: "join", playerId: "p", name: "Marcus", role: "plebeian" });
     const start = { ...w.state.players.p! };
     w.step(0.1);
-    expect(w.apply({ type: "move", playerId: "p", x: start.x - 0.4, z: start.z, heading: 0 })).toEqual([]);
-    expect(w.apply({ type: "move", playerId: "p", x: start.x - 60, z: start.z, heading: 0 })[0]).toMatchObject({ type: "rejected" });
-    const curia = w.district.buildings.find((b) => b.id === "curia")!;
+    const move = (x: number, z: number) => w.apply({ type: "move", playerId: "p", district: "forum", x, z, heading: 0 });
+    expect(move(start.x - 0.4, start.z)).toEqual([]);
+    expect(move(start.x - 60, start.z)[0]).toMatchObject({ type: "rejected" });
+    const curia = w.home.buildings.find((b) => b.id === "curia")!;
     w.state.players.p!.x = curia.x;
     w.state.players.p!.z = curia.z + curia.d / 2 + 1;
     w.step(0.1);
-    expect(w.apply({ type: "move", playerId: "p", x: curia.x, z: curia.z, heading: 0 })[0]).toMatchObject({ type: "rejected" });
-    expect(w.apply({ type: "move", playerId: "p", x: 9999, z: 0, heading: 0 })[0]).toMatchObject({ type: "rejected" });
+    expect(move(curia.x, curia.z)[0]).toMatchObject({ type: "rejected" });
+    expect(move(9999, 0)[0]).toMatchObject({ type: "rejected" });
+    // A move addressed to a district the player is not in is ignored.
+    expect(w.apply({ type: "move", playerId: "p", district: "subura", x: 0, z: 0, heading: 0 })).toEqual([]);
   });
 
   it("restores a snapshot exactly", () => {
@@ -117,7 +159,64 @@ describe("World", () => {
   it("only reports NPCs near a point", () => {
     const w = morning();
     const v = w.state.npcs.vibia!;
-    expect(w.npcsNear(v.x + 2, v.z, 6).map((n) => n.id)).toContain("vibia");
-    expect(w.npcsNear(v.x + 60, v.z + 60, 6).map((n) => n.id)).not.toContain("vibia");
+    expect(w.npcsNear(v.district, v.x + 2, v.z, 6).map((n) => n.id)).toContain("vibia");
+    expect(w.npcsNear(v.district, v.x + 60, v.z + 60, 6).map((n) => n.id)).not.toContain("vibia");
+    expect(w.npcsNear("emporium", v.x, v.z, 6).map((n) => n.id)).not.toContain("vibia");
+  });
+
+  it("carries a player along a road into the next district and back", () => {
+    const w = morning();
+    w.apply({ type: "join", playerId: "p", name: "Marcus", role: "plebeian" });
+    const p = w.state.players.p!;
+    const gate = w.anchor("argiletum_gate")!;
+    Object.assign(p, { x: gate.x, z: gate.z + 4 });
+    w.step(0.5);
+    const out = w.apply({ type: "move", playerId: "p", district: "forum", x: gate.x, z: gate.z + 1.5, heading: Math.PI });
+    expect(out[0]).toMatchObject({ type: "playerTravelled", district: "subura" });
+    expect(p.district).toBe("subura");
+    expect(insideSolid(w.district("subura"), p.x, p.z)).toBe(false);
+    // Arrival is outside the travel radius, so the player is not bounced straight back.
+    w.step(0.5);
+    expect(w.apply({ type: "move", playerId: "p", district: "subura", x: p.x, z: p.z - 0.5, heading: Math.PI })).toEqual([]);
+    expect(p.district).toBe("subura");
+  });
+
+  it("walks an NPC between districts along the streets, never through walls", () => {
+    const w = morning();
+    w.apply({ type: "setTime", timeScale: 120 });
+    const seen = new Set<string>();
+    for (let i = 0; i < 6000; i++) {
+      w.step(0.1);
+      const v = w.state.npcs.vibia!;
+      if (!v.present) continue;
+      seen.add(v.district);
+      expect(insideSolid(w.district(v.district), v.x, v.z, 0), `vibia in ${v.district} at ${v.x.toFixed(1)},${v.z.toFixed(1)}`).toBe(false);
+    }
+    expect([...seen].sort()).toEqual(["forum", "subura"]);
+  });
+
+  it("lets the guide follow one player across districts and go back to his day when dismissed", () => {
+    const w = morning();
+    w.apply({ type: "join", playerId: "p", name: "Marcus", role: "plebeian" });
+    const p = w.state.players.p!;
+    const philo = w.state.npcs.philo!;
+    // Too far away to be asked.
+    Object.assign(p, { x: philo.x + 40, z: philo.z });
+    w.apply({ type: "guide", playerId: "p", npcId: "philo", on: true });
+    expect(philo.following).toBeNull();
+    Object.assign(p, { x: philo.x + 3, z: philo.z });
+    w.apply({ type: "guide", playerId: "p", npcId: "philo", on: true });
+    expect(philo.following).toBe("p");
+    // Only people marked as guides can be asked.
+    w.apply({ type: "guide", playerId: "p", npcId: "vibia", on: true });
+    expect(w.state.npcs.vibia!.following).toBeNull();
+    Object.assign(p, { district: "emporium", x: -5, z: -60 });
+    for (let i = 0; i < 20; i++) w.step(0.1);
+    expect(philo.district).toBe("emporium");
+    expect(Math.hypot(philo.x - p.x, philo.z - p.z)).toBeLessThan(4);
+    w.apply({ type: "guide", playerId: "p", npcId: "philo", on: false });
+    expect(philo.following).toBeNull();
+    for (let i = 0; i < 3000; i++) w.step(0.1);
+    expect(philo.district).not.toBe("emporium");
   });
 });

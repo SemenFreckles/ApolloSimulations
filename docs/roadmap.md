@@ -5,29 +5,38 @@
 | | Scope | Status |
 |---|---|---|
 | **M1** | Walkable Forum, day/night on Roman seasonal hours, 5 talking NPCs, private mode | **Done** |
-| **M2** | Subura street and Tiber docks, ~30 NPCs with routines and persistent memory, Historian's Notes everywhere, Guide, language toggle complete, soundscapes | Next |
-| **M3** | Private-mode controls: skip to next event, saves, branching timeline browser, Witness / Live / Diverge / Study | |
+| **M2** | Subura street and Tiber docks joined to the Forum by road, 30 NPCs with routines and persistent per-player memory, Historian's Notes for everything, Guide, language toggle, soundscapes | **Done** |
+| **M3** | Private-mode controls: skip to next event, saves, branching timeline browser, Witness / Live / Diverge / Study | Next |
 | **M4** | Public mode: multiplayer, character creation, economy loop, scripted spine events, safety tools | |
 
-## Specified but not yet built (stubbed or absent in M1)
+## Specified but not yet built (stubbed or absent after M2)
 
 World
-- Subura and Emporium districts; walking between districts (the Forum's three exits exist as anchors).
-- Ambient soundscape per district and positional audio.
-- Simulated crowds. M1 passers-by are renderer scenery only.
+- The districts are joined at their roads, not by continuous streets: walking out along the
+  Argiletum or the Vicus Tuscus places you where that road comes out. The streets between
+  (and the Velabrum, Forum Boarium and Porta Trigemina on the way to the docks) are not modelled.
+- Sound is synthesised in the browser (filtered noise and tones) as a placeholder for recorded
+  ambience. Named people have no voices; positional audio covers workshops, fountains, the
+  mill, the tavern and the river, not speech.
+- Simulated crowds. Passers-by are renderer scenery only.
+- The Emporium is one stretch of quay; the Subura is one street, a cross street and a small square.
 - Interiors. All buildings are solid; none can be entered.
 - Weather and seasons beyond day length.
 
 People
-- 25 more named NPCs; historical figures (Augustus, Livia, Ovid, Livy) at scheduled events.
-- Persistent memory in PostgreSQL. M1 memory lives in the server process and is lost on restart.
-- Ambient NPC-to-NPC chatter (the fast model is wired up, used so far only for memory summaries).
+- Historical figures (Augustus, Livia, Ovid, Livy) at scheduled public events: deferred to the
+  spine events of M4 (and to playing or meeting them in M3's private controls). None appear yet.
+- NPC-to-NPC conversation. People near you say things aloud (overheard lines, fast model), but
+  they do not yet talk to each other or pass news between themselves.
 - NPC actions with consequences (the reply's `action` and `mood` are displayed, not simulated).
-- The Guide following the player; in M1 Philo is a guide only in what he will explain.
+  Nothing can be bought, carried or given.
+- Memory is keyed by an anonymous browser key, not an account. Clearing site data makes you a stranger.
+- The Guide appears behind you when called from anywhere (a private-world comfort setting). The
+  simulation core also supports the stricter rule (ask him face to face) for the public mode.
 - Greek or Latin *input* from the player is accepted as text but there is no speech input.
 
 Private mode (Roma Mea)
-- In-world scribe setup scene; M1 uses a menu page.
+- In-world scribe setup scene; a menu page is used instead.
 - Start date selection (31 BC to AD 14; the clock supports it, the UI does not), playing a historical figure.
 - Skip to next event, saves, branches, timeline browser, Diverge consequences, Study mode.
 - Invited companions (the room allows 8 seats; there is no invite flow).
@@ -43,7 +52,10 @@ Safety
 
 Platform
 - Authentication and linking to APOLLO accounts; saves need it.
-- Database (Drizzle/Prisma + PostgreSQL) and Redis: not needed until M2 persistence and M4 scale.
+- PostgreSQL holds NPC memory when it is available (Prisma model `WorldsNpcMemory`); otherwise a
+  local JSON file is used. The migration was written by hand and has not been run against a live
+  database in the build environment: `npm run db:deploy` is the first real test of it.
+- Redis: not needed until M4 scale.
 - Deployment recipe for the Colyseus server.
 
 ## Historical points flagged as uncertain
@@ -60,7 +72,18 @@ These are shown in the Historian's Notes; listed here so they are not silently a
 - **Rostra**: height and arrangement of the ships' rams are reconstructed.
 - **Building colours** are plausible, not documented, for individual buildings; that Roman architecture was painted is certain.
 - **Positions and footprints** follow the standard archaeological plans, simplified to rectangles and rounded to the metre. The Forum of Augustus's hemicycles are omitted in M1.
-- **All ordinary people** (Philo, Vibia, Menekrates, Rufus, Fausta) are invented. Their names, trades, prices and circumstances are typical for their status, not attested individuals. Prices (bread about 2 asses) are extrapolated from Pompeian and literary evidence a few decades later.
+- **All ordinary people** (all 30) are invented. Their names, trades, prices and circumstances are typical for their status, not attested individuals. Prices (bread about 2 asses) are extrapolated from Pompeian and literary evidence a few decades later.
+- **Booksellers on the Argiletum** are attested by Martial, about ninety years later. Placing one there in 2 BC is an extrapolation.
+- **Graffiti** texts are adapted from Pompeii and Herculaneum (buried AD 79). Nothing comparable survives from the Subura itself.
+- **Racing factions**: Reds and Whites are thought to be the oldest; when Greens and Blues became prominent is debated. People here mention factions sparingly.
+- **Thermopolium / popina**: the counter with sunken jars is drawn from Pompeii, Herculaneum and Ostia. "Thermopolium" is a rare literary word; Romans more likely said *popina* or *caupona*.
+- **Insula height**: Augustus limited street-front height to 70 Roman feet (Strabo); the date of the rule within his reign is not known. Blocks are drawn at 4 to 6 storeys.
+- **Porticus Aemilia**: the great vaulted building behind the Emporium is traditionally the Porticus Aemilia (193 / 174 BC); some scholars identify it as the *Navalia*, ship sheds. It is drawn as a warehouse and the note says so.
+- **Quay and cranes**: the Augustan quay is reconstructed from later (mainly Trajanic) remains. Treadwheel cranes are known from Vitruvius and reliefs; their use at this quay is an inference.
+- **River shipping**: seagoing grain ships unloaded at Puteoli or the Tiber mouth; cargo came up to Rome in towed barges. One small coastal ship is shown at the quay, which is plausible but not attested for this stretch.
+- **Grain dole**: Augustus fixed the number of recipients at about 200,000 in 2 BC (*Res Gestae* 15, Dio); the month is unknown, so people speak of a recount "this year".
+- **Ovid's *Ars Amatoria***: books 1–2 are usually dated to about 2 BC–AD 1 from internal references. The bookseller treats it as new; that is a scholarly inference.
+- **Languages on the docks** (Greek, Aramaic, Punic, Egyptian speakers) are typical of the trade; the individuals are invented. Only Latin and Greek are rendered in the original; other speakers use Latin or Greek with the visitor.
 - **Seasonal hours** use a simple solar model (no equation of time, no refraction); good to a few minutes.
 
 ## Upgrade path: photoreal and VR
@@ -81,5 +104,8 @@ The simulation, content and agent layer do not change. What changes is the clien
    text-to-speech with period pronunciation for replies.
 4. **Voice.** Speech in and out sits in the client and the agent layer's edge; the NPC reply
    schema already separates the original-language line from the English one.
-5. **Scale.** Move per-NPC memory to PostgreSQL, put Redis behind Colyseus presence for
+5. **Sound.** Replace the synthesised soundscape (`apps/worlds-web/src/lib/audio.ts`) with
+   recorded ambience and voiced lines. The district data already says which bed plays where and
+   where each positional source stands (`dressing.sound`).
+6. **Scale.** Put Redis behind Colyseus presence for
    multiple server processes, and shard public districts into rooms.

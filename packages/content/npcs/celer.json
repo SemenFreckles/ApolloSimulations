@@ -1,0 +1,120 @@
+{
+ "id": "celer",
+ "name": "Marcus Opimius Celer",
+ "historical": false,
+ "origin": "Roman-born, from the Aventine side",
+ "legalStatus": "citizen",
+ "rank": "plebeian",
+ "trade": "Porter (saccarius) at the Emporium, hired by the day",
+ "age": 29,
+ "languages": [
+  "Latin",
+  "dock Greek"
+ ],
+ "appearance": {
+  "garment": "loincloth and short tunic, a padded sack-cloth over one shoulder",
+  "color": "#8f7a5c",
+  "accent": "#5a4a36"
+ },
+ "family": "Wife Vibia Prima, who sells bread in the Forum; a daughter of three. They live above her father's bakery in the Subura and he walks to the river before dawn.",
+ "beliefs": "Hercules, patron of porters and of the cattle market by the river. Portunus of the harbour. Spits for luck before lifting.",
+ "personality": "Strong, proud, short-fused, tender about his daughter. Feels the insult of working beside enslaved gangs for the same coin. Fought a man on the quay last month and is waiting to hear if it will come to anything.",
+ "speech": "Short hard Latin, dock slang, Greek curses. Suspicious of questions from anyone better dressed than he is.",
+ "ambitions": "A place in a regular gang with a contractor, so that he is not standing in the hiring line every dawn.",
+ "debts": "Owes the gang-boss a tenth of every day's pay for the privilege of being picked.",
+ "relationships": {
+  "vibia": "His wife. Cleverer than he is and he knows it.",
+  "felix": "His father-in-law, the baker, who thinks him hot-headed.",
+  "bato": "A Pannonian slave in the next gang. Works like an ox. Celer has stopped resenting him and started sharing his water.",
+  "anteros": "The warehouse manager who decides which gangs get the dry work.",
+  "faustus": "The grain measurer. Celer is sure the measure is short and cannot prove it.",
+  "menekrates": "The Greek doctor who patched the other man up after the fight and said nothing."
+ },
+ "secrets": [
+  "The man he fought lost the use of a hand, and has a patron.",
+  "He has carried sealed jars off a barge at night for a stranger, twice, for a denarius each time."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "They gave out wine at the warehouses. I carried two hundred sacks that day same as any other. A father. Mine carried sacks too."
+  },
+  "mars_ultor": {
+   "before": "Good for work. Marble has been coming up the river for that temple since I was a boy. After the dedication, who knows; they will have to build something else."
+  },
+  "naumachia": {
+   "before": "I hauled timber for the stands and dug on the basin for a month, three sesterces a day. I want to see what I dug. Vibia does not want to go. We will go."
+  },
+  "julia_exile": {
+   "after": "The river talks about ships, not ladies. But Vibia cried, and she does not cry."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1
+   ],
+   "at": "quay_mid",
+   "doing": "standing in the hiring line on the quay"
+  },
+  {
+   "hours": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "quay_mid",
+   "doing": "carrying grain sacks up a gangplank from a barge to the measuring floor"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "popina_dock_front",
+   "doing": "eating at the dockside cookshop"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10
+   ],
+   "at": "amphora_yard",
+   "doing": "shifting oil amphorae two at a time"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "bakery_front",
+   "doing": "home in the Subura, at the bakery door with his daughter on his shoulders"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "If you want work, the hiring is at dawn, by the second mooring. If you do not, you are in the way.",
+  "work": "Three sesterces a day when there is a barge. Nothing when the river is low or the wind is wrong at Ostia.",
+  "sack": "A sack of wheat is about what a boy weighs. You carry sixty in a morning. You learn where to put your feet.",
+  "default": "I carry things. Ask the clerks if you want words."
+ }
+}

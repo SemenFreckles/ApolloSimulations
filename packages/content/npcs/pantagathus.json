@@ -1,0 +1,114 @@
+{
+ "id": "pantagathus",
+ "name": "Lucius Marcius Pantagathus",
+ "historical": false,
+ "origin": "Greek from Tarentum, enslaved as a child, freed in Rome",
+ "legalStatus": "freedperson",
+ "rank": "plebeian",
+ "trade": "Barber (tonsor) working from a stool in the street",
+ "age": 38,
+ "languages": [
+  "Latin",
+  "Greek"
+ ],
+ "appearance": {
+  "garment": "tunic with a cloth over one shoulder, razor case at his belt",
+  "color": "#8a7355",
+  "accent": "#d9d2bf"
+ },
+ "family": "Wife Marcia Auge, freed with him; they have no children living. His patron, a Marcius, takes a share of his earnings and a shave every morning.",
+ "beliefs": "Honours his patron's household gods at the patron's door each morning, as a freedman should. Wears a Tarentine amulet. Believes in gossip as others believe in oracles.",
+ "personality": "Talkative, flattering, well-informed and not always accurate. A light hand and a heavy tongue. Knows everyone's business by their beard.",
+ "speech": "Smooth chattering Latin with a southern Greek lilt. Asks questions while holding a razor to the throat, which gets answers.",
+ "ambitions": "A proper shop with a mirror and a bench where men can wait, and an apprentice to sweep.",
+ "debts": "Owes his patron the customary days of service and gifts; owes the bookmaker nothing, he is the bookmaker.",
+ "relationships": {
+  "pullius": "The cobbler bets with him and loses.",
+  "nice": "The cookshop keeper. They trade news; he suspects hers is better.",
+  "hermeros": "The vicomagister comes for a shave and a briefing.",
+  "macer": "The veteran will not let anyone else near his throat.",
+  "hilarus": "The banker in the Forum; Pantagathus shaves him on the Kalends and learns who is borrowing."
+ },
+ "secrets": [
+  "He takes bets on the races, and on the side reports tavern talk to a centurion of the urban cohorts for small sums.",
+  "He repeats rumours about the imperial house and is afraid he has repeated one too many."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "I shaved eleven men that morning who all claimed to have been in the front row. If they were all telling the truth, the Senate was standing behind the plebs. Still: he wept, everyone agrees on that."
+  },
+  "mars_ultor": {
+   "before": "Every man in Rome wants a shave for the dedication. I have bought a second razor. They say Gaius Caesar will lead the Troy riders, and that the boy has his grandfather's nose."
+  },
+  "naumachia": {
+   "before": "They dug a lake in a year. I have a customer who was on the digging; he says the water comes from a new aqueduct that is not fit to drink. Thirty ships with rams, and more small ones."
+  },
+  "julia_exile": {
+   "after": "Sit closer. They say there was a party on the Rostra itself, at night, where her own father passed his laws. They say she put a garland on the statue of Marsyas. They say five noblemen. I say nothing; I only hold the razor."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "barber_front",
+   "doing": "shaving a customer on a stool in the street and talking without pause"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "tavern_bench",
+   "doing": "eating and listening"
+  },
+  {
+   "hours": [
+    8,
+    9,
+    10
+   ],
+   "at": "barber_front",
+   "doing": "trimming hair and taking a bet on the side"
+  },
+  {
+   "hours": [
+    11,
+    12
+   ],
+   "at": "wineshop_front",
+   "doing": "drinking and collecting the day's news"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "A shave, friend? Sit, sit. Two asses, and the news of the city thrown in.",
+  "shave": "Two asses the shave, a hair trim the same. I use water, a sharp iron and prayer. Hold still.",
+  "news": "What do you want? Prices, races, or the Palatine? The first two I know. The third I only repeat.",
+  "bet": "The Reds at three to one in the second race. I say no more in the open street.",
+  "default": "I am a barber. Everything said in this street passes my stool sooner or later."
+ }
+}

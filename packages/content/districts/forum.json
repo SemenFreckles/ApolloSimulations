@@ -1,49 +1,820 @@
 {
-  "id": "forum",
-  "name": "Forum Romanum",
-  "bounds": { "minX": -112, "maxX": 134, "minZ": -200, "maxZ": 80 },
-  "spawn": { "x": 44, "z": 4, "heading": -1.5708 },
-  "buildings": [
-    { "id": "rostra", "name": "Rostra Augusti", "kind": "rostra", "x": -70, "z": 0, "w": 12, "d": 24, "h": 3.5, "facing": "e", "noteId": "rostra" },
-    { "id": "curia", "name": "Curia Julia", "kind": "curia", "x": -42, "z": -48, "w": 18, "d": 26, "h": 21, "facing": "s", "noteId": "curia" },
-    { "id": "basilica_aemilia", "name": "Basilica Paulli (Aemilia)", "kind": "basilica", "x": 22, "z": -44, "w": 90, "d": 28, "h": 15, "facing": "s", "noteId": "basilica_aemilia" },
-    { "id": "basilica_julia", "name": "Basilica Julia", "kind": "basilica", "x": -8, "z": 52, "w": 101, "d": 49, "h": 9, "facing": "n", "state": "under_construction", "noteId": "basilica_julia" },
-    { "id": "temple_saturn", "name": "Temple of Saturn", "kind": "temple", "x": -90, "z": 36, "w": 40, "d": 22, "h": 15, "facing": "e", "colors": { "pediment": "#7a2f25" }, "noteId": "temple_saturn" },
-    { "id": "temple_concord", "name": "Temple of Concord (rebuilding)", "kind": "site", "x": -98, "z": -24, "w": 20, "d": 34, "h": 8, "state": "under_construction", "noteId": "temple_concord" },
-    { "id": "tabularium", "name": "Tabularium", "kind": "tabularium", "x": -119, "z": -4, "w": 12, "d": 84, "h": 24, "facing": "e", "noteId": "tabularium" },
-    { "id": "temple_divus_julius", "name": "Temple of Divus Julius", "kind": "temple", "x": 80, "z": 0, "w": 30, "d": 26, "h": 15, "facing": "w", "colors": { "pediment": "#2f4f7a" }, "noteId": "temple_divus_julius" },
-    { "id": "arch_augustus", "name": "Arch of Augustus", "kind": "arch", "x": 72, "z": 23, "w": 6, "d": 17, "h": 14, "facing": "w", "noteId": "arch_augustus" },
-    { "id": "temple_castor", "name": "Temple of Castor and Pollux", "kind": "temple", "x": 62, "z": 54, "w": 30, "d": 46, "h": 16, "facing": "n", "colors": { "pediment": "#7a2f25" }, "noteId": "temple_castor" },
-    { "id": "regia", "name": "Regia", "kind": "house", "x": 104, "z": 8, "w": 18, "d": 12, "h": 7, "noteId": "regia" },
-    { "id": "temple_vesta", "name": "Temple of Vesta", "kind": "round_temple", "x": 102, "z": 34, "w": 15, "d": 15, "r": 7.5, "h": 11, "noteId": "temple_vesta" },
-    { "id": "atrium_vestae", "name": "House of the Vestals", "kind": "house", "x": 122, "z": 56, "w": 22, "d": 26, "h": 8, "noteId": "atrium_vestae" },
-    { "id": "temple_venus_genetrix", "name": "Temple of Venus Genetrix (Forum of Caesar)", "kind": "temple", "x": -62, "z": -125, "w": 24, "d": 36, "h": 15, "facing": "s", "colors": { "pediment": "#2f4f7a" }, "noteId": "forum_caesar" },
-    { "id": "mars_ultor", "name": "Temple of Mars Ultor", "kind": "temple", "x": 40, "z": -168, "w": 36, "d": 48, "h": 22, "facing": "s", "colors": { "pediment": "#2f4f7a", "wall": "#e6dfd0" }, "noteId": "mars_ultor" },
-    { "id": "augustus_portico_w", "name": "Forum of Augustus, west portico", "kind": "portico", "x": 4, "z": -140, "w": 12, "d": 90, "h": 11, "facing": "e", "noteId": "forum_augustus" },
-    { "id": "augustus_portico_e", "name": "Forum of Augustus, east portico", "kind": "portico", "x": 76, "z": -140, "w": 12, "d": 90, "h": 11, "facing": "w", "noteId": "forum_augustus" },
-    { "id": "augustus_firewall", "name": "Precinct wall of the Forum of Augustus", "kind": "wall", "x": 40, "z": -196, "w": 110, "d": 5, "h": 30, "colors": { "wall": "#6f6659" }, "noteId": "augustus_firewall" },
-    { "id": "fabric_ne", "name": "City blocks toward the Subura", "kind": "block", "x": 112, "z": -110, "w": 40, "d": 150, "h": 16, "noteId": "city_fabric" },
-    { "id": "fabric_n", "name": "Shops and houses behind the Basilica Paulli", "kind": "block", "x": 40, "z": -76, "w": 84, "d": 22, "h": 12, "noteId": "city_fabric" },
-    { "id": "fabric_nw", "name": "Slope of the Arx", "kind": "block", "x": -98, "z": -120, "w": 26, "d": 150, "h": 14, "noteId": "city_fabric" },
-    { "id": "fabric_s", "name": "Houses on the Palatine slope", "kind": "block", "x": 104, "z": 73, "w": 14, "d": 12, "h": 12, "noteId": "city_fabric" },
-    { "id": "lacus_curtius", "name": "Lacus Curtius", "kind": "monument", "x": -12, "z": 6, "w": 8, "d": 6, "h": 0.8, "solid": false, "noteId": "lacus_curtius" },
-    { "id": "milliarium", "name": "Milliarium Aureum", "kind": "column", "x": -76, "z": 17, "w": 1.6, "d": 1.6, "h": 3.2, "colors": { "wall": "#c9a23a" }, "noteId": "milliarium" },
-    { "id": "sacred_trees", "name": "Fig, olive and vine", "kind": "trees", "x": 8, "z": -6, "w": 6, "d": 6, "h": 5, "solid": false, "noteId": "sacred_trees" }
+ "id": "forum",
+ "name": "Forum Romanum",
+ "bounds": {
+  "minX": -112,
+  "maxX": 134,
+  "minZ": -200,
+  "maxZ": 80
+ },
+ "spawn": {
+  "x": 44,
+  "z": 4,
+  "heading": -1.5708
+ },
+ "buildings": [
+  {
+   "id": "rostra",
+   "name": "Rostra Augusti",
+   "kind": "rostra",
+   "x": -70,
+   "z": 0,
+   "w": 12,
+   "d": 24,
+   "h": 3.5,
+   "facing": "e",
+   "noteId": "rostra"
+  },
+  {
+   "id": "curia",
+   "name": "Curia Julia",
+   "kind": "curia",
+   "x": -42,
+   "z": -48,
+   "w": 18,
+   "d": 26,
+   "h": 21,
+   "facing": "s",
+   "noteId": "curia"
+  },
+  {
+   "id": "basilica_aemilia",
+   "name": "Basilica Paulli (Aemilia)",
+   "kind": "basilica",
+   "x": 22,
+   "z": -44,
+   "w": 90,
+   "d": 28,
+   "h": 15,
+   "facing": "s",
+   "noteId": "basilica_aemilia"
+  },
+  {
+   "id": "basilica_julia",
+   "name": "Basilica Julia",
+   "kind": "basilica",
+   "x": -8,
+   "z": 52,
+   "w": 101,
+   "d": 49,
+   "h": 9,
+   "facing": "n",
+   "state": "under_construction",
+   "noteId": "basilica_julia"
+  },
+  {
+   "id": "temple_saturn",
+   "name": "Temple of Saturn",
+   "kind": "temple",
+   "x": -90,
+   "z": 36,
+   "w": 40,
+   "d": 22,
+   "h": 15,
+   "facing": "e",
+   "colors": {
+    "pediment": "#7a2f25"
+   },
+   "noteId": "temple_saturn"
+  },
+  {
+   "id": "temple_concord",
+   "name": "Temple of Concord (rebuilding)",
+   "kind": "site",
+   "x": -98,
+   "z": -24,
+   "w": 20,
+   "d": 34,
+   "h": 8,
+   "state": "under_construction",
+   "noteId": "temple_concord"
+  },
+  {
+   "id": "tabularium",
+   "name": "Tabularium",
+   "kind": "tabularium",
+   "x": -119,
+   "z": -4,
+   "w": 12,
+   "d": 84,
+   "h": 24,
+   "facing": "e",
+   "noteId": "tabularium"
+  },
+  {
+   "id": "temple_divus_julius",
+   "name": "Temple of Divus Julius",
+   "kind": "temple",
+   "x": 80,
+   "z": 0,
+   "w": 30,
+   "d": 26,
+   "h": 15,
+   "facing": "w",
+   "colors": {
+    "pediment": "#2f4f7a"
+   },
+   "noteId": "temple_divus_julius"
+  },
+  {
+   "id": "arch_augustus",
+   "name": "Arch of Augustus",
+   "kind": "arch",
+   "x": 72,
+   "z": 23,
+   "w": 6,
+   "d": 17,
+   "h": 14,
+   "facing": "w",
+   "noteId": "arch_augustus",
+   "solid": false
+  },
+  {
+   "id": "temple_castor",
+   "name": "Temple of Castor and Pollux",
+   "kind": "temple",
+   "x": 62,
+   "z": 54,
+   "w": 30,
+   "d": 46,
+   "h": 16,
+   "facing": "n",
+   "colors": {
+    "pediment": "#7a2f25"
+   },
+   "noteId": "temple_castor"
+  },
+  {
+   "id": "regia",
+   "name": "Regia",
+   "kind": "house",
+   "x": 104,
+   "z": 8,
+   "w": 18,
+   "d": 12,
+   "h": 7,
+   "noteId": "regia"
+  },
+  {
+   "id": "temple_vesta",
+   "name": "Temple of Vesta",
+   "kind": "round_temple",
+   "x": 102,
+   "z": 34,
+   "w": 15,
+   "d": 15,
+   "r": 7.5,
+   "h": 11,
+   "noteId": "temple_vesta"
+  },
+  {
+   "id": "atrium_vestae",
+   "name": "House of the Vestals",
+   "kind": "house",
+   "x": 122,
+   "z": 56,
+   "w": 22,
+   "d": 26,
+   "h": 8,
+   "noteId": "atrium_vestae"
+  },
+  {
+   "id": "temple_venus_genetrix",
+   "name": "Temple of Venus Genetrix (Forum of Caesar)",
+   "kind": "temple",
+   "x": -62,
+   "z": -125,
+   "w": 24,
+   "d": 36,
+   "h": 15,
+   "facing": "s",
+   "colors": {
+    "pediment": "#2f4f7a"
+   },
+   "noteId": "forum_caesar"
+  },
+  {
+   "id": "mars_ultor",
+   "name": "Temple of Mars Ultor",
+   "kind": "temple",
+   "x": 40,
+   "z": -168,
+   "w": 36,
+   "d": 48,
+   "h": 22,
+   "facing": "s",
+   "colors": {
+    "pediment": "#2f4f7a",
+    "wall": "#e6dfd0"
+   },
+   "noteId": "mars_ultor"
+  },
+  {
+   "id": "augustus_portico_w",
+   "name": "Forum of Augustus, west portico",
+   "kind": "portico",
+   "x": 4,
+   "z": -140,
+   "w": 12,
+   "d": 90,
+   "h": 11,
+   "facing": "e",
+   "noteId": "forum_augustus"
+  },
+  {
+   "id": "augustus_portico_e",
+   "name": "Forum of Augustus, east portico",
+   "kind": "portico",
+   "x": 76,
+   "z": -140,
+   "w": 12,
+   "d": 90,
+   "h": 11,
+   "facing": "w",
+   "noteId": "forum_augustus"
+  },
+  {
+   "id": "augustus_firewall",
+   "name": "Precinct wall of the Forum of Augustus",
+   "kind": "wall",
+   "x": 40,
+   "z": -196,
+   "w": 110,
+   "d": 5,
+   "h": 30,
+   "colors": {
+    "wall": "#6f6659"
+   },
+   "noteId": "augustus_firewall"
+  },
+  {
+   "id": "fabric_ne",
+   "name": "City blocks toward the Subura",
+   "kind": "block",
+   "x": 112,
+   "z": -110,
+   "w": 40,
+   "d": 150,
+   "h": 16,
+   "noteId": "city_fabric"
+  },
+  {
+   "id": "fabric_n",
+   "name": "Shops and houses behind the Basilica Paulli",
+   "kind": "block",
+   "x": 40,
+   "z": -76,
+   "w": 84,
+   "d": 22,
+   "h": 12,
+   "noteId": "city_fabric"
+  },
+  {
+   "id": "fabric_nw",
+   "name": "Slope of the Arx",
+   "kind": "block",
+   "x": -98,
+   "z": -120,
+   "w": 26,
+   "d": 150,
+   "h": 14,
+   "noteId": "city_fabric"
+  },
+  {
+   "id": "fabric_s",
+   "name": "Houses on the Palatine slope",
+   "kind": "block",
+   "x": 104,
+   "z": 73,
+   "w": 14,
+   "d": 12,
+   "h": 12,
+   "noteId": "city_fabric"
+  },
+  {
+   "id": "lacus_curtius",
+   "name": "Lacus Curtius",
+   "kind": "monument",
+   "x": -12,
+   "z": 6,
+   "w": 8,
+   "d": 6,
+   "h": 0.8,
+   "solid": false,
+   "noteId": "lacus_curtius"
+  },
+  {
+   "id": "milliarium",
+   "name": "Milliarium Aureum",
+   "kind": "column",
+   "x": -76,
+   "z": 17,
+   "w": 1.6,
+   "d": 1.6,
+   "h": 3.2,
+   "colors": {
+    "wall": "#c9a23a"
+   },
+   "noteId": "milliarium"
+  },
+  {
+   "id": "sacred_trees",
+   "name": "Fig, olive and vine",
+   "kind": "trees",
+   "x": 8,
+   "z": -6,
+   "w": 6,
+   "d": 6,
+   "h": 5,
+   "solid": false,
+   "noteId": "sacred_trees"
+  },
+  {
+   "id": "arch_pier_n",
+   "name": "Arch pier",
+   "kind": "none",
+   "x": 72.0,
+   "z": 17.25,
+   "w": 6,
+   "d": 5.5,
+   "h": 14
+  },
+  {
+   "id": "arch_pier_s",
+   "name": "Arch pier",
+   "kind": "none",
+   "x": 72.0,
+   "z": 28.75,
+   "w": 6,
+   "d": 5.5,
+   "h": 14
+  },
+  {
+   "id": "bk_capitoline",
+   "name": "Capitoline hill",
+   "kind": "hill",
+   "x": -185.0,
+   "z": -10.0,
+   "w": 120,
+   "d": 260,
+   "h": 28,
+   "noteId": "capitoline",
+   "solid": false,
+   "colors": {
+    "wall": "#7d7a5c"
+   }
+  },
+  {
+   "id": "bk_jupiter",
+   "name": "Temple of Jupiter Optimus Maximus",
+   "kind": "temple",
+   "x": -170.0,
+   "z": 60.0,
+   "w": 50,
+   "d": 56,
+   "h": 30,
+   "facing": "s",
+   "noteId": "capitoline",
+   "solid": false,
+   "y": 28,
+   "colors": {
+    "pediment": "#7a2f25"
+   }
+  },
+  {
+   "id": "bk_palatine",
+   "name": "Palatine hill",
+   "kind": "hill",
+   "x": 40.0,
+   "z": 160.0,
+   "w": 320,
+   "d": 140,
+   "h": 20,
+   "noteId": "palatine",
+   "solid": false,
+   "colors": {
+    "wall": "#84805e"
+   }
+  },
+  {
+   "id": "bk_pal1",
+   "name": "Houses on the Palatine",
+   "kind": "house",
+   "x": -40.0,
+   "z": 121.0,
+   "w": 24,
+   "d": 18,
+   "h": 8,
+   "noteId": "palatine",
+   "solid": false,
+   "y": 20
+  },
+  {
+   "id": "bk_pal2",
+   "name": "Houses on the Palatine",
+   "kind": "house",
+   "x": 11.0,
+   "z": 133.0,
+   "w": 26,
+   "d": 18,
+   "h": 8,
+   "noteId": "palatine",
+   "solid": false,
+   "y": 20
+  },
+  {
+   "id": "bk_pal3",
+   "name": "House of Augustus",
+   "kind": "house",
+   "x": 70.0,
+   "z": 122.0,
+   "w": 30,
+   "d": 20,
+   "h": 9,
+   "noteId": "palatine",
+   "solid": false,
+   "y": 20
+  },
+  {
+   "id": "bk_pal4",
+   "name": "Temple of Apollo Palatinus",
+   "kind": "temple",
+   "x": 112.0,
+   "z": 138.0,
+   "w": 24,
+   "d": 36,
+   "h": 18,
+   "facing": "s",
+   "noteId": "palatine",
+   "solid": false,
+   "y": 20,
+   "colors": {
+    "pediment": "#2f4f7a"
+   }
+  }
+ ],
+ "anchors": [
+  {
+   "id": "rostra_front",
+   "x": -58,
+   "z": 0,
+   "label": "in front of the Rostra"
+  },
+  {
+   "id": "curia_steps",
+   "x": -42,
+   "z": -31,
+   "label": "on the steps of the Curia"
+  },
+  {
+   "id": "comitium",
+   "x": -55,
+   "z": -20,
+   "label": "in the Comitium"
+  },
+  {
+   "id": "aemilia_shops_w",
+   "x": -8,
+   "z": -26,
+   "label": "by the shops in front of the Basilica Paulli"
+  },
+  {
+   "id": "aemilia_shops_e",
+   "x": 42,
+   "z": -26,
+   "label": "by the money-changers' tables at the Basilica Paulli"
+  },
+  {
+   "id": "julia_steps",
+   "x": -8,
+   "z": 24,
+   "label": "at the building site of the Basilica Julia"
+  },
+  {
+   "id": "divus_julius_front",
+   "x": 58,
+   "z": -2,
+   "label": "before the Temple of Divus Julius"
+  },
+  {
+   "id": "vesta_precinct",
+   "x": 91,
+   "z": 28,
+   "label": "outside the Temple of Vesta"
+  },
+  {
+   "id": "lacus_juturnae",
+   "x": 84,
+   "z": 40,
+   "label": "at the spring of Juturna"
+  },
+  {
+   "id": "forum_centre",
+   "x": 12,
+   "z": 2,
+   "label": "in the open Forum"
+  },
+  {
+   "id": "mars_ultor_steps",
+   "x": 40,
+   "z": -138,
+   "label": "in the Forum of Augustus"
+  },
+  {
+   "id": "argiletum_gate",
+   "x": -28,
+   "z": -66,
+   "exit": true,
+   "label": "the Argiletum, toward the Subura",
+   "to": "argiletum_south",
+   "heading": 0
+  },
+  {
+   "id": "vicus_tuscus_gate",
+   "x": 44.5,
+   "z": 78,
+   "exit": true,
+   "label": "the Vicus Tuscus, toward the Tiber",
+   "to": "emporium_north",
+   "heading": 3.1416
+  },
+  {
+   "id": "sacra_via_gate",
+   "x": 132,
+   "z": 20,
+   "exit": true,
+   "label": "the Sacra Via, toward the Velia"
+  },
+  {
+   "id": "f_arg_s",
+   "x": -28,
+   "z": -28
+  },
+  {
+   "id": "f_arg_n",
+   "x": -28,
+   "z": -62
+  },
+  {
+   "id": "f_fa1",
+   "x": -12,
+   "z": -78
+  },
+  {
+   "id": "f_fa2",
+   "x": -12,
+   "z": -91
+  },
+  {
+   "id": "f_fa3",
+   "x": 40,
+   "z": -91
+  },
+  {
+   "id": "f_vt_top",
+   "x": 44.5,
+   "z": 24
+  },
+  {
+   "id": "f_arch_w",
+   "x": 62,
+   "z": 23
+  },
+  {
+   "id": "f_arch_e",
+   "x": 80,
+   "z": 23
+  },
+  {
+   "id": "f_sv_mid",
+   "x": 115,
+   "z": 20
+  }
+ ],
+ "paths": [
+  [
+   "forum_centre",
+   "rostra_front"
   ],
-  "anchors": [
-    { "id": "rostra_front", "x": -58, "z": 0, "label": "in front of the Rostra" },
-    { "id": "curia_steps", "x": -42, "z": -31, "label": "on the steps of the Curia" },
-    { "id": "comitium", "x": -55, "z": -20, "label": "in the Comitium" },
-    { "id": "aemilia_shops_w", "x": -8, "z": -26, "label": "by the shops in front of the Basilica Paulli" },
-    { "id": "aemilia_shops_e", "x": 42, "z": -26, "label": "by the money-changers' tables at the Basilica Paulli" },
-    { "id": "julia_steps", "x": -8, "z": 24, "label": "at the building site of the Basilica Julia" },
-    { "id": "divus_julius_front", "x": 58, "z": -2, "label": "before the Temple of Divus Julius" },
-    { "id": "vesta_precinct", "x": 91, "z": 28, "label": "outside the Temple of Vesta" },
-    { "id": "lacus_juturnae", "x": 84, "z": 40, "label": "at the spring of Juturna" },
-    { "id": "forum_centre", "x": 12, "z": 2, "label": "in the open Forum" },
-    { "id": "mars_ultor_steps", "x": 40, "z": -138, "label": "in the Forum of Augustus" },
-    { "id": "argiletum_gate", "x": -28, "z": -66, "exit": true, "label": "the Argiletum, toward the Subura" },
-    { "id": "vicus_tuscus_gate", "x": 44.5, "z": 78, "exit": true, "label": "the Vicus Tuscus, toward the Tiber" },
-    { "id": "sacra_via_gate", "x": 132, "z": 20, "exit": true, "label": "the Sacra Via, toward the Velia" }
+  [
+   "forum_centre",
+   "comitium"
+  ],
+  [
+   "forum_centre",
+   "curia_steps"
+  ],
+  [
+   "forum_centre",
+   "aemilia_shops_w"
+  ],
+  [
+   "forum_centre",
+   "aemilia_shops_e"
+  ],
+  [
+   "forum_centre",
+   "julia_steps"
+  ],
+  [
+   "forum_centre",
+   "divus_julius_front"
+  ],
+  [
+   "forum_centre",
+   "f_vt_top"
+  ],
+  [
+   "forum_centre",
+   "f_arch_w"
+  ],
+  [
+   "forum_centre",
+   "f_arg_s"
+  ],
+  [
+   "rostra_front",
+   "comitium"
+  ],
+  [
+   "comitium",
+   "curia_steps"
+  ],
+  [
+   "curia_steps",
+   "f_arg_s"
+  ],
+  [
+   "f_arg_s",
+   "aemilia_shops_w"
+  ],
+  [
+   "aemilia_shops_w",
+   "aemilia_shops_e"
+  ],
+  [
+   "aemilia_shops_e",
+   "divus_julius_front"
+  ],
+  [
+   "divus_julius_front",
+   "f_arch_w"
+  ],
+  [
+   "f_arch_w",
+   "f_vt_top"
+  ],
+  [
+   "f_vt_top",
+   "julia_steps"
+  ],
+  [
+   "julia_steps",
+   "rostra_front"
+  ],
+  [
+   "f_arch_w",
+   "f_arch_e"
+  ],
+  [
+   "f_arch_e",
+   "vesta_precinct"
+  ],
+  [
+   "vesta_precinct",
+   "lacus_juturnae"
+  ],
+  [
+   "vesta_precinct",
+   "f_sv_mid"
+  ],
+  [
+   "f_sv_mid",
+   "sacra_via_gate"
+  ],
+  [
+   "f_vt_top",
+   "vicus_tuscus_gate"
+  ],
+  [
+   "f_arg_s",
+   "f_arg_n"
+  ],
+  [
+   "f_arg_n",
+   "argiletum_gate"
+  ],
+  [
+   "f_arg_n",
+   "f_fa1"
+  ],
+  [
+   "f_fa1",
+   "f_fa2"
+  ],
+  [
+   "f_fa2",
+   "f_fa3"
+  ],
+  [
+   "f_fa3",
+   "mars_ultor_steps"
   ]
+ ],
+ "dressing": {
+  "ground": {
+   "color": "#8d7f66",
+   "patches": [
+    {
+     "x": 2,
+     "z": -1,
+     "w": 150,
+     "d": 62,
+     "color": "#cfc6b0"
+    },
+    {
+     "x": 40,
+     "z": -140,
+     "w": 60,
+     "d": 96,
+     "color": "#ddd5c6"
+    },
+    {
+     "x": 105,
+     "z": 20,
+     "w": 58,
+     "d": 7,
+     "color": "#5f5a55"
+    },
+    {
+     "x": 44.5,
+     "z": 52,
+     "w": 4.5,
+     "d": 56,
+     "color": "#5f5a55"
+    },
+    {
+     "x": -28,
+     "z": -47,
+     "w": 10,
+     "d": 40,
+     "color": "#5f5a55"
+    }
+   ]
+  },
+  "crowd": [
+   {
+    "minX": -56,
+    "maxX": 64,
+    "minZ": -24,
+    "maxZ": 22,
+    "n": 46
+   },
+   {
+    "minX": 14,
+    "maxX": 66,
+    "minZ": -138,
+    "maxZ": -98,
+    "n": 12
+   }
+  ],
+  "torches": [
+   [
+    -58,
+    6
+   ],
+   [
+    -42,
+    -30
+   ],
+   [
+    91,
+    30
+   ],
+   [
+    20,
+    -24
+   ]
+  ],
+  "sound": {
+   "bed": "forum",
+   "emitters": [
+    {
+     "kind": "hammer",
+     "x": -8,
+     "z": 32
+    },
+    {
+     "kind": "hammer",
+     "x": 24,
+     "z": 36
+    },
+    {
+     "kind": "spring",
+     "x": 84,
+     "z": 43
+    }
+   ]
+  }
+ }
 }

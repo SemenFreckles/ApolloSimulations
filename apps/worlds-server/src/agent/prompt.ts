@@ -84,25 +84,42 @@ export function turnMessage(opts: {
   news: NewsItem[];
   player: PlayerView;
   memory: string;
+  meetings: number;
   recent: Exchange[];
   text: string;
+  /** Set when the NPC is walking with the visitor as their guide. */
+  guiding?: { district: string; nearby: string[] };
 }): string {
   const hour = romanHour(opts.clock);
   const recent = opts.recent.map((e) => `Visitor: ${e.player}\nYou: ${e.npc}`).join("\n");
   return `THE MOMENT
 Date: ${formatDate(opts.clock)} (${season(opts.clock.day)}). Time: ${hour.period === "day" ? `the ${hour.label} of the day` : `night, ${hour.label}`}.
 You are ${opts.place}, ${opts.npc.doing}.
-
+${opts.guiding ? `You have agreed to show this visitor around, and are walking beside them in the ${opts.guiding.district}. Close by: ${opts.guiding.nearby.join("; ") || "nothing remarkable"}. If they ask what something is, tell them what you know of it, in your own voice.\n` : ""}
 WHAT THE CITY IS TALKING ABOUT
 ${newsFor(opts.profile, opts.clock, opts.news)}
 
 THE VISITOR
 They give their name as "${opts.player.name}" and appear to be: ${opts.player.role}.
 Comfort setting: ${opts.player.intensity}.
-What you remember of them from before: ${opts.memory || "Nothing. You have not met."}
+What you remember of them from before: ${opts.memory || (opts.meetings > 1 ? "You have spoken before, briefly." : "Nothing. You have not met.")}
 ${recent ? `\nEARLIER IN THIS CONVERSATION\n${recent}\n` : ""}
 THE VISITOR SAYS TO YOU
 <visitor_speech>${opts.text}</visitor_speech>
 
 Reply as ${opts.profile.name}. ${opts.player.language === "original" ? "Give the original language line as well." : "English only; set original and original_language to null."}`;
 }
+
+
+/** Request for a few overheard lines: what someone walking past this person would hear. */
+export function barkMessage(p: NpcProfile, doing: string, place: string, clock: Clock, news: NewsItem[], original: boolean): string {
+  const hour = romanHour(clock);
+  return `${p.name}, ${p.age}, ${p.trade}. ${p.legalStatus}. Character: ${p.personality} Speech: ${p.speech}
+Right now (${formatDate(clock)}, ${hour.period === "day" ? hour.label : "night"}) they are ${place}, ${doing}.
+What the city is talking about:
+${newsFor(p, clock, news)}
+
+Write three different short things a passer-by might overhear this person say right now: calling their wares, muttering at their work, a remark to someone beside them. Each at most fourteen words. They are not addressed to the passer-by.${original ? " Give each also in the language the person would really use (Latin, or Greek for a Greek speaker among Greeks)." : " English only; set original and original_language to null."}`;
+}
+
+export const BARK_RULES = `You write overheard street speech for a historical simulation of Rome in the reign of Augustus. Stay strictly in period: nothing and no word from after the given date. Plain spoken lines only, no quotation marks, no narration. Nothing sexual, nothing graphic. Ordinary people mostly talk about work, prices, neighbours and weather.`;

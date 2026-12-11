@@ -1,0 +1,626 @@
+{
+ "id": "emporium",
+ "name": "Emporium",
+ "bounds": {
+  "minX": -29,
+  "maxX": 19.4,
+  "minZ": -110,
+  "maxZ": 110
+ },
+ "spawn": {
+  "x": -5,
+  "z": -100,
+  "heading": 0
+ },
+ "buildings": [
+  {
+   "id": "porticus_aemilia",
+   "name": "Porticus Aemilia",
+   "kind": "warehouse",
+   "x": 50.0,
+   "z": 0.0,
+   "w": 60,
+   "d": 220,
+   "h": 13,
+   "facing": "w",
+   "noteId": "porticus_aemilia"
+  },
+  {
+   "id": "amphorae_1",
+   "name": "Stacked amphorae",
+   "kind": "amphorae",
+   "x": 12.0,
+   "z": 24.0,
+   "w": 6,
+   "d": 5.0,
+   "h": 2.2,
+   "noteId": "amphorae"
+  },
+  {
+   "id": "amphorae_2",
+   "name": "Stacked amphorae",
+   "kind": "amphorae",
+   "x": 12.0,
+   "z": 36.0,
+   "w": 6,
+   "d": 5.0,
+   "h": 2.6,
+   "noteId": "amphorae"
+  },
+  {
+   "id": "sacks",
+   "name": "Grain sacks",
+   "kind": "sacks",
+   "x": 14.0,
+   "z": -40.0,
+   "w": 5.0,
+   "d": 8,
+   "h": 1.8,
+   "noteId": "annona"
+  },
+  {
+   "id": "marble_1",
+   "name": "Marble blocks",
+   "kind": "marble",
+   "x": 12.0,
+   "z": 66.0,
+   "w": 6,
+   "d": 4,
+   "h": 1.6,
+   "noteId": "marmorata"
+  },
+  {
+   "id": "marble_2",
+   "name": "Marble column drums",
+   "kind": "marble",
+   "x": 13.0,
+   "z": 76.0,
+   "w": 5.0,
+   "d": 5.0,
+   "h": 2.0,
+   "noteId": "marmorata"
+  },
+  {
+   "id": "crane_n",
+   "name": "Crane",
+   "kind": "crane",
+   "x": -28.0,
+   "z": -35.0,
+   "w": 1.6,
+   "d": 1.6,
+   "h": 9,
+   "facing": "w",
+   "noteId": "crane"
+  },
+  {
+   "id": "crane_s",
+   "name": "Crane",
+   "kind": "crane",
+   "x": -28.0,
+   "z": 62.0,
+   "w": 1.6,
+   "d": 1.6,
+   "h": 9,
+   "facing": "w",
+   "noteId": "crane"
+  },
+  {
+   "id": "timber",
+   "name": "Stacked timber",
+   "kind": "timber",
+   "x": -22.0,
+   "z": 20.0,
+   "w": 3.0,
+   "d": 10,
+   "h": 1.5,
+   "noteId": "emporium"
+  },
+  {
+   "id": "customs",
+   "name": "Customs table",
+   "kind": "stall",
+   "x": 4.0,
+   "z": -92.0,
+   "w": 3.0,
+   "d": 3.0,
+   "h": 2.6,
+   "facing": "w",
+   "noteId": "portorium",
+   "text": [
+    "PORTORIVM"
+   ]
+  },
+  {
+   "id": "popina_dock",
+   "name": "Dockside cookshop",
+   "kind": "stall",
+   "x": 15.0,
+   "z": -85.0,
+   "w": 6,
+   "d": 6,
+   "h": 3,
+   "facing": "w",
+   "noteId": "popina"
+  },
+  {
+   "id": "fish_stall",
+   "name": "Fish stall",
+   "kind": "stall",
+   "x": -20.0,
+   "z": -85.0,
+   "w": 4,
+   "d": 3.0,
+   "h": 2.4,
+   "facing": "s",
+   "noteId": "fish"
+  },
+  {
+   "id": "rope_stall",
+   "name": "Ropemaker's and sailmaker's booth",
+   "kind": "stall",
+   "x": -18.0,
+   "z": 88.0,
+   "w": 5.0,
+   "d": 4,
+   "h": 2.6,
+   "facing": "n",
+   "noteId": "ropes"
+  },
+  {
+   "id": "barge_1",
+   "name": "River barge (navis codicaria)",
+   "kind": "barge",
+   "x": -34.25,
+   "z": -60.0,
+   "w": 6.5,
+   "d": 20,
+   "h": 2.2,
+   "noteId": "codicariae",
+   "solid": false
+  },
+  {
+   "id": "barge_2",
+   "name": "River barge (navis codicaria)",
+   "kind": "barge",
+   "x": -34.25,
+   "z": -11.0,
+   "w": 6.5,
+   "d": 20,
+   "h": 2.2,
+   "noteId": "codicariae",
+   "solid": false
+  },
+  {
+   "id": "ship_1",
+   "name": "Coastal merchant ship",
+   "kind": "ship",
+   "x": -35.5,
+   "z": 51.0,
+   "w": 9,
+   "d": 26,
+   "h": 3.2,
+   "noteId": "merchant_ship",
+   "solid": false
+  },
+  {
+   "id": "boat_1",
+   "name": "Skiff",
+   "kind": "barge",
+   "x": -32.75,
+   "z": 92.0,
+   "w": 2.5,
+   "d": 8,
+   "h": 1,
+   "noteId": "tiber",
+   "solid": false
+  },
+  {
+   "id": "bk_bridge",
+   "name": "Pons Sublicius",
+   "kind": "bridge",
+   "x": -110.0,
+   "z": -232.0,
+   "w": 160,
+   "d": 8,
+   "h": 7,
+   "noteId": "pons_sublicius",
+   "solid": false
+  },
+  {
+   "id": "bk_trans1",
+   "name": "Transtiberim",
+   "kind": "block",
+   "x": -212.5,
+   "z": -105.0,
+   "w": 35,
+   "d": 90,
+   "h": 9,
+   "noteId": "transtiberim",
+   "solid": false
+  },
+  {
+   "id": "bk_trans2",
+   "name": "Transtiberim",
+   "kind": "block",
+   "x": -217.5,
+   "z": 20.0,
+   "w": 35,
+   "d": 120,
+   "h": 8,
+   "noteId": "transtiberim",
+   "solid": false
+  },
+  {
+   "id": "bk_janiculum",
+   "name": "The Janiculum",
+   "kind": "hill",
+   "x": -330.0,
+   "z": 0.0,
+   "w": 180,
+   "d": 520,
+   "h": 30,
+   "noteId": "transtiberim",
+   "solid": false,
+   "colors": {
+    "wall": "#75795a"
+   }
+  },
+  {
+   "id": "bk_aventine",
+   "name": "The Aventine",
+   "kind": "hill",
+   "x": 172.0,
+   "z": 0.0,
+   "w": 176,
+   "d": 400,
+   "h": 34,
+   "noteId": "aventine",
+   "solid": false,
+   "colors": {
+    "wall": "#7f7a5e"
+   }
+  },
+  {
+   "id": "bk_av1",
+   "name": "Temple of Diana on the Aventine",
+   "kind": "temple",
+   "x": 132.0,
+   "z": -22.0,
+   "w": 24,
+   "d": 36,
+   "h": 16,
+   "facing": "w",
+   "solid": false,
+   "y": 34,
+   "noteId": "aventine",
+   "colors": {
+    "pediment": "#7a2f25"
+   }
+  },
+  {
+   "id": "bk_north",
+   "name": "Warehouses toward the Forum Boarium",
+   "kind": "block",
+   "x": -4.5,
+   "z": -132.0,
+   "w": 49,
+   "d": 36,
+   "h": 10,
+   "noteId": "emporium",
+   "solid": false
+  },
+  {
+   "id": "bk_south",
+   "name": "Warehouses",
+   "kind": "block",
+   "x": -4.5,
+   "z": 132.0,
+   "w": 49,
+   "d": 36,
+   "h": 10,
+   "noteId": "horrea",
+   "solid": false
+  }
+ ],
+ "anchors": [
+  {
+   "id": "emporium_north",
+   "x": -5,
+   "z": -108,
+   "label": "the road north, toward the Porta Trigemina and the Forum",
+   "exit": true,
+   "to": "vicus_tuscus_gate",
+   "heading": 0
+  },
+  {
+   "id": "emporium_south",
+   "x": -5,
+   "z": 108,
+   "label": "the road south along the river",
+   "exit": true
+  },
+  {
+   "id": "customs_table",
+   "x": 0.5,
+   "z": -92,
+   "label": "at the customs table"
+  },
+  {
+   "id": "fish_stall_front",
+   "x": -20,
+   "z": -81.5,
+   "label": "at the fish stall"
+  },
+  {
+   "id": "popina_dock_front",
+   "x": 10,
+   "z": -85,
+   "label": "at the dockside cookshop"
+  },
+  {
+   "id": "quay_north",
+   "x": -26,
+   "z": -60,
+   "label": "on the quay beside a moored barge"
+  },
+  {
+   "id": "quay_mid",
+   "x": -26,
+   "z": -10,
+   "label": "on the quay beside a barge unloading grain"
+  },
+  {
+   "id": "quay_south",
+   "x": -26,
+   "z": 50,
+   "label": "on the quay beside the coastal ship"
+  },
+  {
+   "id": "measuring_floor",
+   "x": 8,
+   "z": -40,
+   "label": "at the grain-measuring floor"
+  },
+  {
+   "id": "porticus_door",
+   "x": 17,
+   "z": -10,
+   "label": "at a doorway of the Porticus Aemilia"
+  },
+  {
+   "id": "amphora_yard",
+   "x": 6,
+   "z": 30,
+   "label": "among the stacked amphorae"
+  },
+  {
+   "id": "marble_yard",
+   "x": 6,
+   "z": 70,
+   "label": "at the marble wharf"
+  },
+  {
+   "id": "ropewalk",
+   "x": -18,
+   "z": 84.5,
+   "label": "at the ropemaker's booth"
+  },
+  {
+   "id": "e_c92",
+   "x": -5,
+   "z": -92
+  },
+  {
+   "id": "e_c82",
+   "x": -5,
+   "z": -82
+  },
+  {
+   "id": "e_c60",
+   "x": -5,
+   "z": -60
+  },
+  {
+   "id": "e_c40",
+   "x": -5,
+   "z": -40
+  },
+  {
+   "id": "e_c10",
+   "x": -5,
+   "z": -10
+  },
+  {
+   "id": "e_c30",
+   "x": -5,
+   "z": 30
+  },
+  {
+   "id": "e_c50",
+   "x": -5,
+   "z": 50
+  },
+  {
+   "id": "e_c70",
+   "x": -5,
+   "z": 70
+  },
+  {
+   "id": "e_c84",
+   "x": -5,
+   "z": 84
+  }
+ ],
+ "paths": [
+  [
+   "emporium_north",
+   "e_c92"
+  ],
+  [
+   "e_c92",
+   "e_c82"
+  ],
+  [
+   "e_c82",
+   "e_c60"
+  ],
+  [
+   "e_c60",
+   "e_c40"
+  ],
+  [
+   "e_c40",
+   "e_c10"
+  ],
+  [
+   "e_c10",
+   "e_c30"
+  ],
+  [
+   "e_c30",
+   "e_c50"
+  ],
+  [
+   "e_c50",
+   "e_c70"
+  ],
+  [
+   "e_c70",
+   "e_c84"
+  ],
+  [
+   "e_c84",
+   "emporium_south"
+  ],
+  [
+   "e_c92",
+   "customs_table"
+  ],
+  [
+   "e_c82",
+   "fish_stall_front"
+  ],
+  [
+   "e_c82",
+   "popina_dock_front"
+  ],
+  [
+   "e_c60",
+   "quay_north"
+  ],
+  [
+   "e_c40",
+   "measuring_floor"
+  ],
+  [
+   "e_c10",
+   "quay_mid"
+  ],
+  [
+   "e_c10",
+   "porticus_door"
+  ],
+  [
+   "e_c30",
+   "amphora_yard"
+  ],
+  [
+   "e_c50",
+   "quay_south"
+  ],
+  [
+   "e_c70",
+   "marble_yard"
+  ],
+  [
+   "e_c84",
+   "ropewalk"
+  ],
+  [
+   "quay_north",
+   "quay_mid"
+  ],
+  [
+   "quay_mid",
+   "quay_south"
+  ]
+ ],
+ "dressing": {
+  "ground": {
+   "color": "#a39577",
+   "patches": [
+    {
+     "x": -26,
+     "z": 0,
+     "w": 8,
+     "d": 232,
+     "color": "#cbc2ad"
+    },
+    {
+     "x": -135,
+     "z": 0,
+     "w": 210,
+     "d": 600,
+     "color": "#7d9088",
+     "water": true
+    },
+    {
+     "x": -320,
+     "z": 0,
+     "w": 160,
+     "d": 600,
+     "color": "#7d7a5c"
+    }
+   ]
+  },
+  "crowd": [
+   {
+    "minX": -19,
+    "maxX": 6,
+    "minZ": -76,
+    "maxZ": 80,
+    "n": 40
+   }
+  ],
+  "torches": [
+   [
+    -25,
+    -12
+   ],
+   [
+    10.5,
+    -83
+   ]
+  ],
+  "sound": {
+   "bed": "docks",
+   "emitters": [
+    {
+     "kind": "water",
+     "x": -31,
+     "z": -30
+    },
+    {
+     "kind": "water",
+     "x": -31,
+     "z": 45
+    },
+    {
+     "kind": "creak",
+     "x": -34,
+     "z": -10
+    },
+    {
+     "kind": "hammer",
+     "x": -28,
+     "z": 62
+    },
+    {
+     "kind": "tavern",
+     "x": 12,
+     "z": -85
+    }
+   ]
+  }
+ }
+}

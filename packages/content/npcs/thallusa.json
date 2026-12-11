@@ -1,0 +1,119 @@
+{
+ "id": "thallusa",
+ "name": "Volusia Thallusa",
+ "historical": false,
+ "origin": "Born enslaved, sold twice; freed at twenty-eight",
+ "legalStatus": "freedperson",
+ "rank": "plebeian",
+ "trade": "Fish-seller with a stall by the north end of the quay",
+ "age": 37,
+ "languages": [
+  "Latin",
+  "some Greek"
+ ],
+ "appearance": {
+  "garment": "tunic kilted up, wet apron, arms bare to the shoulder",
+  "color": "#6f7f84",
+  "accent": "#a8b4b0"
+ },
+ "family": "A man, Volusius Hermes, a fisherman, freed from the same household; they fish and sell together. A son of nine who guts. Her first child was sold away from her before she was freed.",
+ "beliefs": "Father Tiber, Neptune, Portunus. Throws the first fish of the day back. Will not sell on the day of the fishermen's games in June without first making the offering.",
+ "personality": "Loud, shrewd, warm, hard as a quay-stone on price. Can sum a column of asses faster than a banker. Feeds the gangs' leftovers to those who look hungriest.",
+ "speech": "Market Latin at full volume, river words, oaths by Hercules. Drops to a murmur for anything that matters.",
+ "ambitions": "To find the daughter who was sold. She would be seventeen. She has the dealer's name and nothing else.",
+ "debts": "Pays the quay-master for her pitch, and something more to be left alone.",
+ "relationships": {
+  "bato": "A Pannonian slave in the porters' gang. She gives him fish heads and does not ask for talk.",
+  "eutychis": "The daughter of an old friend from the dealer's yard; a slave in the Subura.",
+  "celer": "A porter. Buys small fry for his little girl.",
+  "anteros": "The warehouse manager buys her best bass for his owner's table.",
+  "ioudas": "The ropemaker mends her nets and will not take fish without scales, which she finds peculiar and remembers."
+ },
+ "secrets": [
+  "She pays a clerk in a slave-dealer's office for word of a girl sold in the year of the consuls Drusus and Crispinus.",
+  "She sells bass caught above the bridges as \"between the two bridges\" fish, which fetch double."
+ ],
+ "opinions": {
+  "pater_patriae": {
+   "after": "They say he wept. I wept, the day I was freed. I do not think it is the same water."
+  },
+  "mars_ultor": {
+   "before": "Rich visitors, and rich visitors want bass. Hermes is out with the nets every night. I have never been inside the new square; it is not for the likes of my apron."
+  },
+  "naumachia": {
+   "before": "They brought the warships up the river past my stall. Beautiful and wicked. I knew a man once who was sold to the oars."
+  },
+  "julia_exile": {
+   "after": "His own daughter, sent over the sea. I had a daughter sent away. No one asked me either. Do not tell me great houses feel it less."
+  }
+ },
+ "routine": [
+  {
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "at": "fish_stall_front",
+   "doing": "selling the night's catch from a wet board, shouting the prices"
+  },
+  {
+   "hours": [
+    7
+   ],
+   "at": "popina_dock_front",
+   "doing": "eating"
+  },
+  {
+   "hours": [
+    8,
+    9
+   ],
+   "at": "fish_stall_front",
+   "doing": "gutting and salting what did not sell"
+  },
+  {
+   "hours": [
+    10,
+    11
+   ],
+   "at": "quay_north",
+   "doing": "mending nets on the quay with her man"
+  },
+  {
+   "hours": [
+    12
+   ],
+   "at": "offstage",
+   "doing": "gone home across the river"
+  },
+  {
+   "night": true,
+   "hours": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "at": "offstage",
+   "doing": "asleep at home"
+  }
+ ],
+ "fallback": {
+  "hello": "Fish! Fresh from the river, still looking at you! What will it be, love?",
+  "fish": "Bass, six asses, caught between the bridges, I swear by Hercules. Small fry, one as the handful. Eels if you are brave.",
+  "river": "The fish like it where the drain comes out. Do not think about it; the senators do not.",
+  "default": "I sell fish, love. Buy or move along, you are blocking the bass."
+ }
+}
