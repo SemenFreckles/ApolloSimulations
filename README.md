@@ -177,9 +177,11 @@ Worlds (`/worlds` in the main app) is where people write, publish and compete wi
 **simulation prompts**: blueprints for worlds people want to live in. Published prompts are
 permanent and cannot be edited by anyone. Full notes: [docs/prompt-premieres.md](docs/prompt-premieres.md).
 
-Milestone 1 is built: drafts with autosave, publishing with a database-enforced lock and a
-content hash, prompt pages, likes, threaded comments, views, creator profiles, and the Rome
-prototype hidden behind `FEATURE_ROME_SIM`.
+Milestones 1 and 2 are built: drafts with autosave, publishing with a database-enforced lock
+and a content hash, prompt pages, likes, threaded comments, views, creator profiles, the Rome
+prototype hidden behind `FEATURE_ROME_SIM`; then the Worlds home with featured carousel and
+rows, search with filters, charts ([docs/ranking.md](docs/ranking.md)), follows, notifications
+and remix.
 
 ```bash
 npm run db:deploy          # applies the SimPrompt tables and the immutability trigger

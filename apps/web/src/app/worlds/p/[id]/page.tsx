@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@apollo/db";
 import { toggleFollow } from "@/app/actions";
-import { adminRemovePrompt, adminRestorePrompt, deletePrompt, setPromptComments } from "@/app/worlds/actions";
+import { adminRemovePrompt, adminRestorePrompt, adminSetFeatured, deletePrompt, remixPrompt, setPromptComments } from "@/app/worlds/actions";
 import { AgeGate } from "@/components/AgeGate";
 import { Avatar } from "@/components/Avatar";
 import { OriginalBadge } from "@/components/OriginalBadge";
@@ -131,6 +131,7 @@ export default async function PromptPage({ params, searchParams }: Props) {
       {live && (
         <div className="mt-6 flex flex-wrap items-center gap-2">
           <PromptLike promptId={id} liked={!!liked} count={p.likeCount} signedIn={!!viewer} />
+          {viewer ? <form action={remixPrompt.bind(null, id)}><SubmitButton className="btn" pendingText="Opening...">Remix</SubmitButton></form> : <Link href="/signin" className="btn">Remix</Link>}
           <ShareButton title={p.title} />
           {!isCreator && <ReportButton targetType="PROMPT" targetId={id} signedIn={!!viewer} />}
         </div>
@@ -155,6 +156,7 @@ export default async function PromptPage({ params, searchParams }: Props) {
                 </details>
               </>
             )}
+            {isAdmin && live && <form action={adminSetFeatured.bind(null, id, !p.featured)}><SubmitButton className="btn btn-sm">{p.featured ? "Remove from featured" : "Feature on Worlds home"}</SubmitButton></form>}
             {isAdmin && live && (
               <form action={adminRemovePrompt.bind(null, id)} className="flex flex-wrap items-center gap-2">
                 <input name="reason" required maxLength={300} placeholder="Reason for removal" aria-label="Reason for removal" className="input h-8 w-56 py-0 text-xs" />

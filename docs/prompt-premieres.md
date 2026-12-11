@@ -9,8 +9,8 @@ simulations. The Rome 2 BC prototype is still in the codebase, hidden behind a f
 | | Scope | State |
 |---|---|---|
 | M1 | Rome hidden behind a flag; drafts; publishing with immutability; prompt pages; likes; comments; profiles | **built** |
-| M2 | Worlds home with rows, search, charts (`docs/ranking.md`), follows feed and notifications, remix | next |
-| M3 | Guided builder, "Help me expand this", starter templates | |
+| M2 | Worlds home with rows, search, charts ([ranking.md](ranking.md)), follows and notifications, remix | **built** |
+| M3 | Guided builder, "Help me expand this", starter templates | next |
 | M4 | Monthly Premiere, Versus and Most Wanted, anti-gaming, pre-publish classifier, moderation queue and audit log | |
 
 ## Where things live
@@ -25,7 +25,9 @@ simulations. The Rome 2 BC prototype is still in the codebase, hidden behind a f
 | `packages/config/src/rome.ts` | `FEATURE_ROME_SIM` and the signed admin pass |
 | `apps/web/src/app/worlds/` | Hub, editor, publish preview, prompt page, server actions |
 
-Routes: `/worlds`, `/worlds/new`, `/worlds/drafts`, `/worlds/drafts/[id]`,
+| `packages/db/src/simrank.ts` | Chart queries and the Trending formula (documented in `docs/ranking.md`) |
+
+Routes: `/worlds`, `/worlds/search`, `/worlds/charts/[chart]`, `/worlds/charts/how`, `/worlds/new`, `/worlds/drafts`, `/worlds/drafts/[id]`,
 `/worlds/drafts/[id]/publish`, `/worlds/p/[id]`, `/worlds/rome` (admins), and a Worlds
 section on `/@username`.
 
@@ -85,6 +87,24 @@ What can still change: `status` (`LIVE`, `DELETED` by the creator, `REMOVED` by 
 - **Mature** prompts are left out of every list unless the visitor is signed in and has
   confirmed they are 18 or older, and the page itself asks for the same.
 - Reports on prompts and their comments go to the existing moderation queue.
+
+## Discovery, follows and remix (M2)
+
+- **Home:** a carousel of featured prompts (admins feature a prompt from its page), then rows
+  for creators you follow, Trending, Top This Week, New, Most Discussed and each genre.
+- **Charts:** Trending, Top This Week, Top This Month, Top of All Time and Most Discussed, each
+  filterable by genre. Formulas are in [ranking.md](ranking.md) and, in plain words, at
+  `/worlds/charts/how`.
+- **Search:** matches title, logline, tags, era, place and creator; filters for genre, rating,
+  who it is meant for and publication date; sort by likes, newest or comments.
+- **Follows and notifications:** following a creator puts their prompts first on your home and
+  notifies you when they publish. Creators are notified of comments, replies, like milestones,
+  remixes of their prompts and moderator removal.
+- **Remix:** starts a private draft copied from a published prompt. It cannot be published
+  while its text is identical to the original. Once published it is a separate prompt whose
+  `parentId` (a locked column) credits the original permanently; the original lists its
+  remixes. A remix that is deleted or removed stops counting. If the original is later taken
+  down, the remix stays and says its source is no longer available.
 
 ## Example content
 

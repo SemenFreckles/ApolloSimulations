@@ -132,11 +132,19 @@ describe.skipIf(!reachable)("a published prompt cannot be changed by any path", 
   });
 
   it("credits a remix to its original for good", async () => {
-    const draft = await db.simPromptDraft.create({ data: { ownerId: admin, ...fields, title: "Test world, remixed", remixOfId: promptId } });
+    const copy = await db.simPromptDraft.create({ data: { ownerId: admin, ...fields, remixOfId: promptId } });
+    await expect(publishDraft(db, copy.id, admin)).rejects.toThrow(/word for word/);
+    await db.simPromptDraft.delete({ where: { id: copy.id } });
+    const draft = await db.simPromptDraft.create({ data: { ownerId: admin, ...fields, title: "Test world, remixed", body: BODY + "\n\nNow it is winter.", remixOfId: promptId } });
     const remix = await publishDraft(db, draft.id, admin);
     expect(remix.parentId).toBe(promptId);
     expect((await db.simPrompt.findUniqueOrThrow({ where: { id: promptId } })).remixCount).toBe(1);
     expect(await db.notification.count({ where: { userId: creator, type: "PROMPT_REMIXED", promptId: remix.id } })).toBe(1);
+    // Taking the remix down and bringing it back moves the original's count with it.
+    await removePromptForPolicy(db, remix.id, "test");
+    expect((await db.simPrompt.findUniqueOrThrow({ where: { id: promptId } })).remixCount).toBe(0);
+    await restorePrompt(db, remix.id);
+    expect((await db.simPrompt.findUniqueOrThrow({ where: { id: promptId } })).remixCount).toBe(1);
     await expect(db.simPrompt.update({ where: { id: remix.id }, data: { parentId: null } })).rejects.toThrow(/immutable/);
     await expect(db.$executeRawUnsafe(`UPDATE "SimPrompt" SET "parentId" = NULL WHERE "id" = $1`, remix.id)).rejects.toThrow(/immutable/);
   });

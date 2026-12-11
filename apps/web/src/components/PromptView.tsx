@@ -15,12 +15,12 @@ export function PromptFacts({ p, linked = false }: { p: PromptViewData; linked?:
   const genre = simGenre(p.genre);
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      {linked ? <Link href={`/worlds?genre=${genre.id}`} className="chip">{genre.label}</Link> : <span className="chip">{genre.label}</span>}
+      {linked ? <Link href={`/worlds/search?genre=${genre.id}`} className="chip">{genre.label}</Link> : <span className="chip">{genre.label}</span>}
       {p.era && <span className="chip" title="Era / time">{p.era}</span>}
       {p.place && <span className="chip" title="Place">{p.place}</span>}
       {mode && <span className="chip" title={mode.blurb}>{mode.label === "Both" ? "Public or private" : `${mode.label} world`}</span>}
       <span className={`chip ${p.rating === "MATURE" ? "border-danger/50 text-danger" : ""}`}>{RATING[p.rating]}</span>
-      {p.tags.map((t) => <span key={t} className="text-dim">#{t}</span>)}
+      {p.tags.map((t) => linked ? <Link key={t} href={`/worlds/search?q=${encodeURIComponent(t)}`} className="text-dim hover:text-ink">#{t}</Link> : <span key={t} className="text-dim">#{t}</span>)}
     </div>
   );
 }

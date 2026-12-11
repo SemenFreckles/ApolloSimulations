@@ -104,7 +104,7 @@ export function DraftEditor({ draftId, initial, initialCover, remixOf }: { draft
         {(message || problem) && <p className={`w-full text-xs ${message ? "text-danger" : "text-dim"}`}>{message || `${problem} to publish.`}</p>}
       </div>
 
-      {remixOf && <p className="card mb-6 p-4 text-sm text-dim">Remix of <a href={`/worlds/p/${remixOf.id}`} className="text-sun hover:underline">{remixOf.title}</a>. When you publish, your prompt will credit and link the original permanently.</p>}
+      {remixOf && <p className="card mb-6 p-4 text-sm text-dim">Remix of <a href={`/worlds/p/${remixOf.id}`} className="text-sun hover:underline">{remixOf.title}</a>. It starts as a copy: change it to make it yours. When you publish, your prompt will credit and link the original permanently.</p>}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-5">

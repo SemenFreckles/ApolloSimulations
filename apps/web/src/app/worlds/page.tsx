@@ -1,24 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SIM_GENRES } from "@apollo/config";
-import { PromptGrid } from "@/components/PromptCard";
+import { prisma } from "@apollo/db";
+import { FeaturedCarousel } from "@/components/FeaturedCarousel";
 import { PromptCover } from "@/components/PromptCover";
+import { PromptRow } from "@/components/PromptRow";
 import { compact } from "@/lib/format";
 import { getViewer } from "@/lib/session";
-import { listPrompts, matureOk } from "@/lib/worlds";
+import { chartPrompts, listPrompts, matureOk } from "@/lib/worlds";
 
 export const metadata: Metadata = { title: "Worlds", description: "Write, publish and compete with simulation prompts: blueprints for worlds people want to live in." };
 
-export default async function WorldsHub({ searchParams }: { searchParams: Promise<{ genre?: string }> }) {
+export default async function WorldsHome() {
   const viewer = await getViewer();
   const mature = await matureOk(viewer);
-  const wanted = (await searchParams).genre;
-  const genre = SIM_GENRES.find((g) => g.id === wanted);
-  const [featured, prompts] = await Promise.all([
-    genre ? [] : listPrompts(mature, { featured: true }, [{ publishedAt: "desc" }], 1),
-    listPrompts(mature, genre ? { genre: genre.id } : {}, [{ publishedAt: "desc" }], 48),
+  const followed = viewer ? (await prisma.follow.findMany({ where: { followerId: viewer.id }, select: { followingId: true } })).map((f) => f.followingId) : [];
+  const [featured, trending, week, fresh, discussed, following, ...genres] = await Promise.all([
+    listPrompts(mature, { featured: true }, [{ publishedAt: "desc" }], 6),
+    chartPrompts("trending", mature, { take: 12 }),
+    chartPrompts("top-week", mature, { take: 12 }),
+    listPrompts(mature, {}, [{ publishedAt: "desc" }], 12),
+    chartPrompts("most-discussed", mature, { take: 12 }),
+    followed.length ? listPrompts(mature, { creatorId: { in: followed } }, [{ publishedAt: "desc" }], 12) : [],
+    ...SIM_GENRES.map((g) => chartPrompts("trending", mature, { genre: g.id, take: 12 })),
   ]);
-  const hero = featured[0];
+  const cards = (rows: Awaited<ReturnType<typeof chartPrompts>>) => rows.map((r) => r.prompt);
+  const empty = fresh.length === 0;
+
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -32,27 +40,27 @@ export default async function WorldsHub({ searchParams }: { searchParams: Promis
         </div>
       </div>
 
-      {hero && (
-        <Link href={`/worlds/p/${hero.id}`} className="group mt-8 grid overflow-hidden rounded-3xl border border-line bg-panel transition hover:border-sun/50 md:grid-cols-[1.25fr_1fr]">
-          <PromptCover {...hero} rounded="" className="aspect-[16/9] h-full md:aspect-auto md:min-h-72" />
-          <div className="flex flex-col justify-center p-6 sm:p-8">
-            <span className="badge w-fit text-sun">Featured</span>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-balance">{hero.title}</h2>
-            <p className="mt-2 line-clamp-4 text-dim">{hero.logline}</p>
-            <p className="mt-4 text-sm text-dim">by @{hero.creator.profile?.username} · {compact(hero.likeCount)} {hero.likeCount === 1 ? "like" : "likes"}</p>
-            <span className="btn btn-primary mt-6 w-fit">Read the prompt</span>
-          </div>
-        </Link>
+      <form action="/worlds/search" className="mt-6 flex gap-2">
+        <input name="q" type="search" placeholder="Search worlds by title, tag, era, place or creator" aria-label="Search worlds" className="input h-11 rounded-full py-0" />
+        <button className="btn h-11">Search</button>
+      </form>
+
+      {featured.length > 0 && (
+        <FeaturedCarousel
+          slides={featured.map((p) => ({
+            id: p.id, title: p.title, logline: p.logline, by: p.creator.profile?.username ?? "", likes: `${compact(p.likeCount)} ${p.likeCount === 1 ? "like" : "likes"}`,
+            cover: <PromptCover {...p} rounded="" className="aspect-[16/9] h-full md:aspect-auto md:min-h-72" />,
+          }))}
+        />
       )}
 
-      <nav className="mt-10 flex gap-2 overflow-x-auto pb-2" aria-label="Genres">
-        <Link href="/worlds" className={`chip shrink-0 ${genre ? "" : "chip-on"}`}>All</Link>
-        {SIM_GENRES.map((g) => <Link key={g.id} href={`/worlds?genre=${g.id}`} className={`chip shrink-0 ${genre?.id === g.id ? "chip-on" : ""}`}>{g.label}</Link>)}
-      </nav>
-      <section className="mt-6">
-        <h2 className="section-title mb-5">{genre ? genre.label : "New"}</h2>
-        <PromptGrid prompts={prompts} empty={genre ? "No worlds in this genre yet. Write the first." : "No worlds yet. Write the first."} />
-      </section>
+      {empty && <p className="card mt-10 p-12 text-center text-dim">No worlds yet. Write the first.</p>}
+      <PromptRow title="From creators you follow" prompts={following} />
+      <PromptRow title="Trending" href="/worlds/charts/trending" prompts={cards(trending)} ranked />
+      <PromptRow title="Top This Week" href="/worlds/charts/top-week" prompts={cards(week)} ranked />
+      <PromptRow title="New" href="/worlds/search?sort=new" prompts={fresh} />
+      <PromptRow title="Most Discussed" href="/worlds/charts/most-discussed" prompts={cards(discussed)} ranked />
+      {SIM_GENRES.map((g, i) => <PromptRow key={g.id} title={g.label} href={`/worlds/charts/trending?genre=${g.id}`} prompts={cards(genres[i]!)} />)}
     </div>
   );
 }

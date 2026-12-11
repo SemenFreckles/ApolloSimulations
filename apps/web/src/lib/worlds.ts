@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { prisma, type Prisma } from "@apollo/db";
+import { chart, prisma, type ChartId, type Prisma, type SimGenre } from "@apollo/db";
 import type { Viewer } from "./session";
 
 /** Mature prompts are shown only to signed-in people who have confirmed they are 18 or older. */
@@ -22,4 +22,11 @@ export type PromptCardData = Prisma.SimPromptGetPayload<{ select: typeof promptC
 
 export function listPrompts(mature: boolean, where: Prisma.SimPromptWhereInput, orderBy: Prisma.SimPromptOrderByWithRelationInput[], take = 24) {
   return prisma.simPrompt.findMany({ where: { AND: [visibleWhere(mature), where] }, orderBy, take, select: promptCard });
+}
+
+/** A chart as cards, in chart order, each with the number it was ranked by. */
+export async function chartPrompts(id: ChartId, mature: boolean, opts: { genre?: SimGenre; take?: number } = {}) {
+  const rows = await chart(prisma, id, { mature, ...opts });
+  const cards = new Map((await prisma.simPrompt.findMany({ where: { id: { in: rows.map((r) => r.id) } }, select: promptCard })).map((c) => [c.id, c]));
+  return rows.flatMap((r) => (cards.has(r.id) ? [{ prompt: cards.get(r.id)!, score: r.score }] : []));
 }

@@ -13,6 +13,7 @@ import { rateLimit } from "@apollo/infra";
 import type { FormState } from "@/app/actions";
 import { storeImage } from "@/lib/images";
 import { getViewer, requireAdmin, requireViewer, type Viewer } from "@/lib/session";
+import { matureOk } from "@/lib/worlds";
 
 const LIKE_MILESTONES = [1, 10, 50, 100, 500, 1000, 5000, 10000];
 const UNVERIFIED = "Confirm your email address first. Likes, comments and publishing need a verified account.";
@@ -25,6 +26,18 @@ export async function createDraft() {
   const viewer = await requireViewer();
   if ((await prisma.simPromptDraft.count({ where: { ownerId: viewer.id } })) >= SIM_LIMITS.draftsPerUser) redirect("/worlds/drafts?full=1");
   const draft = await prisma.simPromptDraft.create({ data: { ownerId: viewer.id } });
+  redirect(`/worlds/drafts/${draft.id}`);
+}
+
+/** Starts a private draft from a published prompt. Publishing it credits the original for good. */
+export async function remixPrompt(promptId: string) {
+  const viewer = await requireViewer();
+  const source = await prisma.simPrompt.findUnique({ where: { id: promptId } });
+  if (!source || source.status !== "LIVE") redirect("/worlds");
+  if (source.rating === "MATURE" && !(await matureOk(viewer))) redirect(promptPath(promptId));
+  if ((await prisma.simPromptDraft.count({ where: { ownerId: viewer.id } })) >= SIM_LIMITS.draftsPerUser) redirect("/worlds/drafts?full=1");
+  const { title, logline, body, genre, tags, era, place, mode, rating } = source;
+  const draft = await prisma.simPromptDraft.create({ data: { ownerId: viewer.id, remixOfId: source.id, title, logline, body, genre, tags, era, place, mode, rating } });
   redirect(`/worlds/drafts/${draft.id}`);
 }
 
@@ -265,6 +278,13 @@ export async function adminRemovePrompt(promptId: string, form: FormData) {
 export async function adminRestorePrompt(promptId: string) {
   await requireAdmin();
   await restorePrompt(prisma, promptId);
+  revalidatePath("/worlds", "layout");
+}
+
+/** Puts a prompt in, or takes it out of, the hero carousel on the Worlds home. */
+export async function adminSetFeatured(promptId: string, featured: boolean) {
+  await requireAdmin();
+  await prisma.simPrompt.updateMany({ where: { id: promptId, status: "LIVE" }, data: { featured } });
   revalidatePath("/worlds", "layout");
 }
 

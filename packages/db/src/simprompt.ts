@@ -87,9 +87,12 @@ export async function publishPrompt(db: PrismaClient | Prisma.TransactionClient,
   if (problem) throw new PublishError(problem);
   let parentId: string | null = null;
   if (input.parentId) {
-    const parent = await db.simPrompt.findUnique({ where: { id: input.parentId }, select: { id: true, status: true, creatorId: true } });
+    const parent = await db.simPrompt.findUnique({ where: { id: input.parentId }, select: { id: true, status: true, body: true } });
     // A remix of something that has since been taken down is published as an original.
-    if (parent && parent.status === "LIVE") parentId = parent.id;
+    if (parent && parent.status === "LIVE") {
+      if (parent.body === fields.body) throw new PublishError("This is still word for word the prompt you are remixing. Change it to make it yours before publishing.");
+      parentId = parent.id;
+    }
   }
   const prompt = await db.simPrompt.create({
     data: {
@@ -122,9 +125,16 @@ export async function publishDraft(db: PrismaClient, draftId: string, ownerId: s
   return prompt;
 }
 
+/** An original's remix count covers only remixes people can still see. */
+async function countAsRemix(db: PrismaClient, promptId: string, by: 1 | -1): Promise<void> {
+  const prompt = await db.simPrompt.findUnique({ where: { id: promptId }, select: { parentId: true } });
+  if (prompt?.parentId) await db.simPrompt.update({ where: { id: prompt.parentId }, data: { remixCount: { increment: by } } });
+}
+
 /** A creator removes their own prompt. It disappears for everyone, with its likes and comments; the row is kept. */
 export async function softDeletePrompt(db: PrismaClient, promptId: string, actorId: string): Promise<boolean> {
   const done = await db.simPrompt.updateMany({ where: { id: promptId, creatorId: actorId, status: "LIVE" }, data: { status: "DELETED" } });
+  if (done.count === 1) await countAsRemix(db, promptId, -1);
   return done.count === 1;
 }
 
@@ -132,11 +142,13 @@ export async function softDeletePrompt(db: PrismaClient, promptId: string, actor
 export async function removePromptForPolicy(db: PrismaClient, promptId: string, reason: string): Promise<SimPrompt | null> {
   const prompt = await db.simPrompt.findUnique({ where: { id: promptId } });
   if (!prompt || prompt.status === "DELETED") return null;
+  if (prompt.status === "LIVE") await countAsRemix(db, promptId, -1);
   return db.simPrompt.update({ where: { id: promptId }, data: { status: "REMOVED", statusReason: reason.slice(0, 300), featured: false } });
 }
 
 export async function restorePrompt(db: PrismaClient, promptId: string): Promise<void> {
-  await db.simPrompt.updateMany({ where: { id: promptId, status: "REMOVED" }, data: { status: "LIVE", statusReason: "" } });
+  const done = await db.simPrompt.updateMany({ where: { id: promptId, status: "REMOVED" }, data: { status: "LIVE", statusReason: "" } });
+  if (done.count === 1) await countAsRemix(db, promptId, 1);
 }
 
 export async function setCommentsEnabled(db: PrismaClient, promptId: string, creatorId: string, enabled: boolean): Promise<void> {
