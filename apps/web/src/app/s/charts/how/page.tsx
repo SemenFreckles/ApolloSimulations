@@ -39,6 +39,15 @@ export default async function HowChartsWork() {
       <h2 className="mt-10 text-xl font-semibold">Most Discussed</h2>
       <p className="mt-3">Different people who commented in the last 7 days, with the same rules for who counts.</p>
 
+      <h2 className="mt-10 text-xl font-semibold">Most Wanted</h2>
+      <p className="mt-3">Every prompt has a &quot;Notify me when enterable&quot; button. Pressing it asks us to tell you if that world ever becomes a simulation you can step into. Most Wanted ranks prompts by how many people have asked.</p>
+      <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-dim">
+        <li>One request per account per prompt. Taking it back stops it counting.</li>
+        <li>You cannot ask for your own prompt.</li>
+        <li>The count is public and is shown on the prompt&apos;s page.</li>
+        <li>Ties go to the prompt with more likes, then to the one published first.</li>
+      </ul>
+
       {versus && <>
       <h2 className="mt-10 text-xl font-semibold">Versus Ranking</h2>
       <p className="mt-3">Built from <Link href="/s/versus" className="text-sun hover:underline">Versus</Link>, where you are shown two worlds and pick the one you would rather live in. Each pick is a match, scored the way chess ratings are.</p>

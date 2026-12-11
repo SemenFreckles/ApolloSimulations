@@ -5,6 +5,7 @@ import { featureOn } from "@/lib/flags";
 import { prisma } from "@apollo/db";
 import { GameGrid } from "@/components/GameCard";
 import { listGames, listedWhere, cardSelect } from "@/lib/queries";
+import { Landing } from "@/components/Landing";
 import { getViewer } from "@/lib/session";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -19,7 +20,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<{ genre?: string }> }) {
   const viewer = await getViewer();
   // With the game platform switched off, the prompt hub is the home page.
-  if (!featureOn("GAME_UPLOADS", viewer)) redirect(ROUTES.hub);
+  if (!featureOn("GAME_UPLOADS", viewer)) {
+    if (viewer) redirect(ROUTES.hub);
+    return <Landing />;
+  }
   const { genre } = await searchParams;
   const activeGenre = (GENRES as readonly string[]).includes(genre ?? "") ? genre! : null;
 

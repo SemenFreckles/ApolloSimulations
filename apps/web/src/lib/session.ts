@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { LEGAL_DOCS, LEGAL_MUST_ACCEPT, type LegalDocId } from "@apollo/config";
+import { LEGAL_DOCS, LEGAL_MUST_ACCEPT, flagDefault, type LegalDocId } from "@apollo/config";
 import { prisma } from "@apollo/db";
 
 /** The signed-in user with their profile, read fresh so bans, role and flag changes apply at once. */
@@ -16,7 +16,9 @@ export const getViewer = cache(async () => {
   if (!user || user.status === "BANNED" || !user.profile) return null;
   /** Legal documents whose current version this account has not agreed to yet. */
   const toAccept: LegalDocId[] = LEGAL_MUST_ACCEPT.filter((d) => !user.acceptances.some((a) => a.doc === d && a.version === LEGAL_DOCS[d].version));
-  return { ...user, profile: user.profile, toAccept, needsOnboarding: toAccept.length > 0 || !user.birthDate };
+  /** While signup is by invite only, an account that has not used an invite code yet. Admins are let in. */
+  const needsInvite = !flagDefault("PUBLIC_SIGNUP") && !user.accessAt && user.role !== "ADMIN";
+  return { ...user, profile: user.profile, toAccept, needsInvite, needsOnboarding: toAccept.length > 0 || !user.birthDate || needsInvite };
 });
 
 export type Viewer = NonNullable<Awaited<ReturnType<typeof getViewer>>>;

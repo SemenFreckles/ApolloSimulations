@@ -23,12 +23,13 @@ export default async function HubPage() {
   const heroId = premiere ? await heroWinner(prisma, now) : null;
   const mature = await matureOk(viewer);
   const followed = viewer ? (await prisma.follow.findMany({ where: { followerId: viewer.id }, select: { followingId: true } })).map((f) => f.followingId) : [];
-  const [featured, trending, week, fresh, discussed, wanted, following, ...genres] = await Promise.all([
+  const [featured, trending, week, fresh, discussed, wanted, versusTop, following, ...genres] = await Promise.all([
     listPrompts(mature, { OR: [{ featured: true }, { id: heroId ?? "" }] }, [{ publishedAt: "desc" }], 7).then((rows) => [...rows.filter((r) => r.id === heroId), ...rows.filter((r) => r.id !== heroId)].slice(0, 6)),
     chartPrompts("trending", mature, { take: 12 }),
     chartPrompts("top-week", mature, { take: 12 }),
     listPrompts(mature, {}, [{ publishedAt: "desc" }], 12),
     chartPrompts("most-discussed", mature, { take: 12 }),
+    chartPrompts("most-wanted", mature, { take: 12 }),
     versus ? chartPrompts("versus-ranking", mature, { take: 12 }) : [],
     followed.length ? listPrompts(mature, { creatorId: { in: followed } }, [{ publishedAt: "desc" }], 12) : [],
     ...SIM_GENRES.map((g) => chartPrompts("trending", mature, { genre: g.id, take: 12 })),
@@ -84,7 +85,8 @@ export default async function HubPage() {
       <PromptRow title="Trending" href="/s/charts/trending" prompts={cards(trending)} ranked />
       <PromptRow title="Top This Week" href="/s/charts/top-week" prompts={cards(week)} ranked />
       <PromptRow title="New" href="/s/search?sort=new" prompts={fresh} />
-      <PromptRow title="Versus Ranking" href="/s/charts/versus-ranking" prompts={cards(wanted)} ranked />
+      <PromptRow title="Most Wanted" href="/s/charts/most-wanted" prompts={cards(wanted)} ranked />
+      <PromptRow title="Versus Ranking" href="/s/charts/versus-ranking" prompts={cards(versusTop)} ranked />
       <PromptRow title="Most Discussed" href="/s/charts/most-discussed" prompts={cards(discussed)} ranked />
       {SIM_GENRES.map((g, i) => <PromptRow key={g.id} title={g.label} href={`/s/charts/trending?genre=${g.id}`} prompts={cards(genres[i]!)} />)}
     </div>

@@ -1,10 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { LEGAL_DOCS, LEGAL_MUST_ACCEPT, MIN_AGE, ageOn } from "@apollo/config";
-import { logAction, prisma } from "@apollo/db";
+import { INVITE_PROBLEMS, logAction, prisma, redeemInvite } from "@apollo/db";
+import { INVITE_COOKIE } from "@/lib/beta";
 import { rateLimit } from "@apollo/infra";
 import { signOut } from "@/auth";
 import { getViewer, requireAdmin } from "@/lib/session";
@@ -18,7 +19,9 @@ import type { FormState } from "./actions";
 export async function completeWelcome(_prev: FormState, form: FormData): Promise<FormState> {
   const viewer = await getViewer();
   if (!viewer) redirect("/signin");
-  if (form.get("agree") !== "on") return { error: "Tick the box to agree before continuing." };
+  if (viewer.toAccept.length && form.get("agree") !== "on") return { error: "Tick the box to agree before continuing." };
+  const inviteCode = String(form.get("invite") ?? "").trim();
+  if (viewer.needsInvite && !inviteCode) return { error: "Enter your invite code." };
 
   if (!viewer.birthDate) {
     const y = Number(form.get("year")), m = Number(form.get("month")), d = Number(form.get("day"));
@@ -33,14 +36,33 @@ export async function completeWelcome(_prev: FormState, form: FormData): Promise
       await signOut({ redirectTo: "/signin?age=1" });
       return {};
     }
+    // The invite is spent only once the date of birth is known to be acceptable.
+    if (viewer.needsInvite) {
+      const used = await useInvite(viewer.id, inviteCode);
+      if (used) return used;
+    }
     await prisma.user.update({ where: { id: viewer.id }, data: { birthDate: birth } });
+  } else if (viewer.needsInvite) {
+    const used = await useInvite(viewer.id, inviteCode);
+    if (used) return used;
   }
+  // Signup is open: note when the account was let in, so closing signup later does not lock it out.
+  if (!viewer.accessAt && !viewer.needsInvite) await prisma.user.updateMany({ where: { id: viewer.id, accessAt: null }, data: { accessAt: new Date() } });
   await prisma.legalAcceptance.createMany({
     data: LEGAL_MUST_ACCEPT.map((doc) => ({ userId: viewer.id, doc, version: LEGAL_DOCS[doc].version })),
     skipDuplicates: true,
   });
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+/** Spends an invite code on the account. Returns the message to show if it cannot be used. */
+async function useInvite(userId: string, code: string): Promise<FormState | null> {
+  if (!(await rateLimit(`invite:${userId}`, 10, 3600))) return { error: "Too many attempts. Try again in an hour." };
+  const res = await redeemInvite(prisma, userId, code);
+  if (!res.ok) return { error: INVITE_PROBLEMS[res.problem] };
+  (await cookies()).delete(INVITE_COOKIE);
+  return null;
 }
 
 /** A copyright takedown notice from the public form. Stored for the admin queue; nothing is removed automatically. */

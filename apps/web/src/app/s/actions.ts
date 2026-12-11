@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { FLAGS, isFlagKey, LIMITS, SIM_LIMITS, SIM_SECTIONS, SIM_TEMPLATES, composeSections, emptySections, leftoverNotes, readSections, type Sections } from "@apollo/config";
 import {
   PremiereError, Prisma, PublishError, VersusError, approveHeldPrompt, castVote, checkLikePattern, checkVotePattern, enterContest, logAction,
-  normalizeFields, pinComment, prisma, publishDraft, publishProblem, raiseFlag, recordMatch, removePromptForPolicy, restorePrompt,
+  normalizeFields, pinComment, prisma, publishDraft, publishProblem, raiseFlag, recordMatch, removePromptForPolicy, restorePrompt, toggleInterest,
   setCommentsEnabled, softDeletePrompt, withdrawEntry, contestPhase, contestWindow,
 } from "@apollo/db";
 import { rateLimit, rateRefund, redis } from "@apollo/infra";
@@ -192,6 +192,21 @@ export async function pinPromptComment(promptId: string, commentId: string | nul
 }
 
 // ── Likes and views ─────────────────────────────────────────────
+
+/** "Notify me when enterable": one per account per prompt, not on your own prompt. */
+export async function toggleEnterInterest(promptId: string): Promise<{ wanted?: boolean; error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Sign in to ask for this." };
+  if (viewer.needsOnboarding) return { error: "Finish setting up your account first." };
+  if (!verified(viewer)) return { error: UNVERIFIED };
+  if (!(await rateLimit(`want:${viewer.id}`, 30, 60))) return { error: "Slow down a little." };
+  const prompt = await prisma.simPrompt.findUnique({ where: { id: promptId }, select: { creatorId: true, status: true, slug: true } });
+  if (!prompt || prompt.status !== "LIVE") return { error: "This prompt is no longer available." };
+  if (prompt.creatorId === viewer.id) return { error: "This is your own prompt." };
+  const res = await toggleInterest(prisma, viewer.id, promptId);
+  revalidatePath(`/s/${prompt.slug}`);
+  return { wanted: res.wanted };
+}
 
 export async function togglePromptLike(promptId: string): Promise<{ liked?: boolean; error?: string }> {
   const viewer = await getViewer();

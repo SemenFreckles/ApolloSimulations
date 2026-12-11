@@ -6,10 +6,16 @@ import { SubmitButton } from "./SubmitButton";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-export function WelcomeForm({ askBirthDate, thisYear, docs }: { askBirthDate: boolean; thisYear: number; docs: { title: string; path: string; version: string }[] }) {
+export function WelcomeForm({ askInvite, invite, askBirthDate, thisYear, docs }: { askInvite: boolean; invite: string; askBirthDate: boolean; thisYear: number; docs: { title: string; path: string; version: string }[] }) {
   const [state, action] = useActionState<FormState, FormData>(completeWelcome, {});
   return (
     <form action={action} className="card mt-8 space-y-5 p-6">
+      {askInvite && (
+        <div>
+          <label className="label" htmlFor="w-invite">Invite code</label>
+          <input id="w-invite" name="invite" required defaultValue={invite} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="XXXX-XXXX-XXXX" maxLength={20} className="input font-mono uppercase tracking-wider" />
+        </div>
+      )}
       {askBirthDate && (
         <fieldset>
           <legend className="label">Date of birth</legend>
@@ -20,16 +26,16 @@ export function WelcomeForm({ askBirthDate, thisYear, docs }: { askBirthDate: bo
           </div>
         </fieldset>
       )}
-      <label className="flex cursor-pointer items-start gap-3 text-sm">
+      {docs.length > 0 && <label className="flex cursor-pointer items-start gap-3 text-sm">
         <input type="checkbox" name="agree" required className="mt-0.5 h-4 w-4 accent-(--color-sun)" />
         <span>
           I have read and agree to the{" "}
           {docs.map((d, i) => <span key={d.path}>{i > 0 && " and the "}<a href={d.path} target="_blank" className="text-sun hover:underline">{d.title}</a></span>)}
-          {docs.length === 0 && "terms"}.
+.
         </span>
-      </label>
+      </label>}
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
-      <SubmitButton className="btn btn-primary w-full" pendingText="Saving...">Agree and continue</SubmitButton>
+      <SubmitButton className="btn btn-primary w-full" pendingText="Saving...">{docs.length > 0 ? "Agree and continue" : "Continue"}</SubmitButton>
     </form>
   );
 }

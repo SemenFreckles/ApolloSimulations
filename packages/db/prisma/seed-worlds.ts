@@ -10,10 +10,11 @@ import { ELO, contestWindow, eloUpdate, finalizeContest, monthKey, monthLabel, p
  *   npm run db:unseed:worlds   removes every demo account and example prompt again
  *
  * It also adds a finished Monthly Premiere for last month, an open one for this month, and
- * a few hundred Versus judgements from the demo readers, so the Hall of Fame and the Most
- * Wanted chart are not empty.
+ * a few hundred Versus judgements from the demo readers, so the Hall of Fame and the Versus
+ * Ranking chart are not empty. Demo readers also ask to enter the example worlds (Most Wanted).
  *
- * Everything removable is marked: example prompts have isSeed = true, demo accounts use
+ * Everything removable is marked: example prompts have isSeed = true, demo accounts have
+ * isDemo = true (the site labels them "Demo account") and use
  * the @seed.apollo.local email domain, and example Premieres have ids starting "seed-contest-". The official @apollo account and its Rome prompt are
  * real launch content and are kept by unseed.
  */
@@ -249,10 +250,15 @@ const COMMENTS = [
 
 const days = (n: number) => new Date(Date.now() - n * 86400_000 - 3600_000);
 
+/** Demo accounts are marked so the site can label them and `db:unseed` can find them. The official account is not one. */
 async function user(email: string, username: string, displayName: string, bio = "") {
+  const isDemo = email.endsWith(`@${SEED_DOMAIN}`);
   const existing = await prisma.profile.findUnique({ where: { username } });
-  if (existing) return existing.userId;
-  return (await prisma.user.create({ data: { email, name: displayName, emailVerified: new Date(), profile: { create: { username, displayName, bio } } } })).id;
+  if (existing) {
+    if (isDemo) await prisma.user.updateMany({ where: { id: existing.userId, isDemo: false }, data: { isDemo: true } });
+    return existing.userId;
+  }
+  return (await prisma.user.create({ data: { email, name: displayName, emailVerified: new Date(), isDemo, accessAt: new Date(), profile: { create: { username, displayName, bio } } } })).id;
 }
 
 async function seed() {
@@ -307,6 +313,7 @@ async function seed() {
     const pinnedCommentId = n % 5 === 0 ? first : null;
     await prisma.simPrompt.update({ where: { id: prompt.id }, data: { likeCount: likers.length, commentCount, viewCount: s.views, pinnedCommentId } });
   }
+  await seedInterest();
   console.log(`Seeded ${made} example prompts (${seeds.length - made} already present) from ${creators.length} demo creators, with ${audience.length} demo readers.`);
   await seedCompetition(fans);
   console.log(`Sign in with the dev login as: ${creators.map((c) => c.username).join(", ")}, ${audience[0]}, or ${OFFICIAL_USERNAME}.`);
@@ -368,7 +375,7 @@ async function seedCompetition(fans: string[]) {
         played++;
       }
     }
-    console.log(`Seeded ${played} Versus judgements for the Most Wanted chart.`);
+    console.log(`Seeded ${played} Versus judgements for the Versus Ranking chart.`);
   }
 }
 
@@ -386,13 +393,24 @@ async function replayVersus() {
   await prisma.eloRating.createMany({ data: [...table].filter(([id]) => live.has(id)).map(([promptId, v]) => ({ promptId, ...v })) });
 }
 
+/** Demo readers ask to enter the example worlds, so Most Wanted has something to rank. Roughly a third to a half of each prompt's likers. */
+async function seedInterest() {
+  const prompts = await prisma.simPrompt.findMany({ where: { isSeed: true, wantCount: 0 }, orderBy: { publishedAt: "asc" }, select: { id: true, likes: { select: { userId: true }, orderBy: { createdAt: "asc" } } } });
+  for (const [n, p] of prompts.entries()) {
+    const wanters = p.likes.filter((_, i) => (i + n) % (2 + (n % 2)) === 0);
+    if (wanters.length === 0) continue;
+    await prisma.enterInterest.createMany({ data: wanters.map((w) => ({ promptId: p.id, userId: w.userId })), skipDuplicates: true });
+    await prisma.simPrompt.update({ where: { id: p.id }, data: { wantCount: wanters.length } });
+  }
+}
+
 async function unseed() {
   const contests = await prisma.contest.deleteMany({ where: { id: { startsWith: "seed-contest-" } } });
   // Remixes point at their originals, so they go first.
   const removedIds = (await prisma.simPrompt.findMany({ where: { isSeed: true }, select: { id: true } })).map((p) => p.id);
   const remixes = await prisma.simPrompt.deleteMany({ where: { isSeed: true, parentId: { not: null } } });
   const originals = await prisma.simPrompt.deleteMany({ where: { isSeed: true } });
-  const demo = await prisma.user.findMany({ where: { email: { endsWith: `@${SEED_DOMAIN}` } }, select: { id: true, email: true, _count: { select: { simPrompts: true } } } });
+  const demo = await prisma.user.findMany({ where: { OR: [{ isDemo: true }, { email: { endsWith: `@${SEED_DOMAIN}` } }] }, select: { id: true, email: true, _count: { select: { simPrompts: true } } } });
   const kept = demo.filter((u) => u._count.simPrompts > 0);
   const gone = demo.filter((u) => u._count.simPrompts === 0).map((u) => u.id);
   await prisma.notification.deleteMany({ where: { OR: [{ userId: { in: gone } }, { actorId: { in: gone } }] } });
@@ -401,8 +419,8 @@ async function unseed() {
   await prisma.versusMatch.deleteMany({ where: { OR: [{ winnerId: { in: removedIds } }, { loserId: { in: removedIds } }] } });
   await replayVersus();
   // Demo likes and comments on real prompts went with the accounts; put the counters right.
-  for (const p of await prisma.simPrompt.findMany({ select: { id: true, _count: { select: { likes: true, comments: true } } } })) {
-    await prisma.simPrompt.update({ where: { id: p.id }, data: { likeCount: p._count.likes, commentCount: p._count.comments } });
+  for (const p of await prisma.simPrompt.findMany({ select: { id: true, _count: { select: { likes: true, comments: true, interests: true } } } })) {
+    await prisma.simPrompt.update({ where: { id: p.id }, data: { likeCount: p._count.likes, commentCount: p._count.comments, wantCount: p._count.interests } });
   }
   console.log(`Removed ${remixes.count + originals.count} example prompts, ${contests.count} example Premieres and ${gone.length} demo accounts. The official @${OFFICIAL_USERNAME} account and its prompts were kept.`);
   for (const u of kept) console.warn(`Kept ${u.email}: it has published prompts that are not seed data.`);

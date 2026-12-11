@@ -1,4 +1,5 @@
-import { BRAND, LEGAL_DOCS, MIN_AGE } from "@apollo/config";
+import { BRAND, LEGAL_DOCS, MIN_AGE, flagDefault } from "@apollo/config";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { enabledProviders, signIn } from "@/auth";
 import { getViewer } from "@/lib/session";
@@ -13,6 +14,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <div className="mx-auto max-w-sm py-12">
       <h1 className="text-center text-3xl font-semibold tracking-tight">Sign in to {BRAND.name}</h1>
       <p className="mt-2 text-center text-sm text-dim">Write and publish {BRAND.items}, follow creators, keep your likes.</p>
+      {!flagDefault("PUBLIC_SIGNUP") && <p className="card mt-8 p-4 text-sm text-dim"><strong className="text-ink">Private beta.</strong> New accounts need an invite code; you will be asked for it after signing in. No invite? <Link href="/#waitlist" className="text-sun hover:underline">Join the waitlist</Link>.</p>}
       {age && <p role="alert" className="card mt-8 border-danger/40 p-4 text-sm">You need to be {MIN_AGE} or older to use {BRAND.name}, so we have not kept an account for you.</p>}
 
       {sent && <p className="card mt-8 p-4 text-sm">Check your inbox - we sent you a sign-in link.</p>}

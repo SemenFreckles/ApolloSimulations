@@ -54,7 +54,7 @@ async function main() {
       where: { email: u.email },
       update: {},
       // Backdated so seeded creators aren't treated as brand-new accounts.
-      create: { email: u.email, name: u.displayName, emailVerified: new Date(), role: u.role, createdAt: new Date(Date.now() - 30 * 86400_000),
+      create: { email: u.email, name: u.displayName, emailVerified: new Date(), role: u.role, isDemo: u.role !== "ADMIN", accessAt: new Date(), createdAt: new Date(Date.now() - 30 * 86400_000),
         profile: { create: { username: u.username, displayName: u.displayName, bio: u.bio } } },
     });
     ids[u.username] = user.id;

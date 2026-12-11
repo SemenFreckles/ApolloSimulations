@@ -26,3 +26,4 @@ export * from "./simrank";
 export * from "./moderation";
 export * from "./premiere";
 export * from "./versus";
+export * from "./beta";

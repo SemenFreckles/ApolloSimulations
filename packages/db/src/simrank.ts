@@ -11,6 +11,7 @@ export const CHARTS = [
   { id: "top-month", label: "Top This Month", blurb: "Most likes in the last 30 days." },
   { id: "top-all-time", label: "Top of All Time", blurb: "Most likes ever." },
   { id: "most-discussed", label: "Most Discussed", blurb: "Most different people commenting in the last 7 days." },
+  { id: "most-wanted", label: "Most Wanted", blurb: "The worlds the most people have asked to enter." },
   // Shown only while the Versus feature is on (the app filters on `flag`).
   { id: "versus-ranking", label: "Versus Ranking", blurb: "The worlds people pick most often in head-to-head Versus matches.", flag: "VERSUS" },
 ] as const;
@@ -52,9 +53,10 @@ export async function chart(db: PrismaClient, id: ChartId, opts: { mature: boole
       ? Prisma.sql`(${TRENDING.like} * p."likeCount" + ${TRENDING.commenter} * ${commenters(false)} + ${TRENDING.remix} * p."remixCount" + ${TRENDING.view}::float8 * p."viewCount")
           / power(greatest(extract(epoch FROM now() - p."publishedAt") / 3600.0, 0) + ${TRENDING.offsetHours}, ${TRENDING.gravity}::float8)`
       : id === "top-all-time" ? Prisma.sql`p."likeCount"`
+      : id === "most-wanted" ? Prisma.sql`p."wantCount"`
       : id === "most-discussed" ? commenters(true)
       : likesInWindow;
-  const tiebreak = id === "trending" ? Prisma.sql`p."publishedAt" DESC` : Prisma.sql`${commenters(false)} DESC, p."publishedAt" ASC`;
+  const tiebreak = id === "trending" ? Prisma.sql`p."publishedAt" DESC` : id === "most-wanted" ? Prisma.sql`p."likeCount" DESC, p."publishedAt" ASC` : Prisma.sql`${commenters(false)} DESC, p."publishedAt" ASC`;
   // Window charts list only prompts that earned something in the window.
   const floor = id === "trending" || id === "top-all-time" ? Prisma.empty : Prisma.sql`WHERE r.score > 0`;
 

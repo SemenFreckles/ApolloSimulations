@@ -25,6 +25,33 @@ An admin can switch any of the first four on or off for a single account at `/ad
 which also lists every flag's current state. The definitions are in
 `packages/config/src/flags.ts`; the site checks them through `apps/web/src/lib/flags.ts`.
 
+## Private beta
+
+While `FEATURE_PUBLIC_SIGNUP=false`:
+
+- Signed-out visitors see a landing page at `/` with six showcase prompts and a waitlist form.
+  Reading (`/s`, prompt pages, profiles, charts) stays public so links can be shared.
+- A new account must enter an **invite code** in the welcome step before it can do anything.
+  Accounts that existed before the beta, and admins, are let in without one.
+- `/admin/invites` creates batches of codes (label, number of codes, uses per code, optional
+  expiry) and switches codes off. An invite link is `/invite/{code}`.
+- `/admin/waitlist` lists waitlist signups; "Send invite" gives that address its own
+  single-use code and emails it. Until email is configured for production the page says the
+  email was not sent and offers the link to copy.
+- `/admin/demand` shows how many people pressed "Notify me when enterable" per prompt, with a
+  CSV download. The same count ranks the public **Most Wanted** chart.
+
+Locally, sign in as the admin (`mission_control`), create a code at `/admin/invites`, then use
+it with any new dev-login username.
+
+Example content: accounts made by the seed scripts are marked `isDemo` and labelled "Demo
+account" on the site. Remove them and every example prompt in one command, keeping the official
+account and its prompts:
+
+```bash
+npm run db:unseed
+```
+
 ## Legal pages (drafts)
 
 `/terms`, `/privacy`, `/community-guidelines`, `/copyright` and `/creator-promise` are **drafts

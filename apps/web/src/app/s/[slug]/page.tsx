@@ -10,6 +10,7 @@ import { Avatar } from "@/components/Avatar";
 import { OriginalBadge } from "@/components/OriginalBadge";
 import { PromptCard } from "@/components/PromptCard";
 import { PromptCommentForm, PromptComments, type CommentData } from "@/components/PromptComments";
+import { EnterButton } from "@/components/EnterButton";
 import { PromptLike, ViewBeacon } from "@/components/PromptLike";
 import { PromptBody, PromptFacts, PromptHeader } from "@/components/PromptView";
 import { ReportButton } from "@/components/ReportButton";
@@ -26,7 +27,7 @@ const load = cache((slug: string) =>
   prisma.simPrompt.findUnique({
     where: { slug },
     include: {
-      creator: { select: { status: true, profile: true, _count: { select: { followers: true } } } },
+      creator: { select: { status: true, isDemo: true, profile: true, _count: { select: { followers: true } } } },
       parent: { select: { id: true, slug: true, title: true, status: true, creator: { select: { profile: { select: { username: true, displayName: true } } } } } },
     },
   }));
@@ -86,6 +87,7 @@ export default async function PromptPage({ params, searchParams }: Props) {
   const sort = query.sort === "new" ? "new" : "top";
   const seeHidden = isCreator || isAdmin;
   const author = { select: { id: true, profile: { select: { username: true, displayName: true, avatarKey: true } } } } as const;
+  const wanted = viewer && !isCreator ? !!(await prisma.enterInterest.findUnique({ where: { promptId_userId: { promptId: id, userId: viewer.id } } })) : false;
   const [liked, following, rows, remixes, more, similar] = await Promise.all([
     viewer ? prisma.simPromptLike.findUnique({ where: { userId_promptId: { userId: viewer.id, promptId: id } } }) : null,
     viewer && !isCreator ? prisma.follow.findUnique({ where: { followerId_followingId: { followerId: viewer.id, followingId: p.creatorId } } }) : null,
@@ -145,7 +147,7 @@ export default async function PromptPage({ params, searchParams }: Props) {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link href={`/@${creator.username}`} className="flex min-w-0 items-center gap-2.5 text-sm">
             <Avatar name={creator.displayName} src={creator.avatarKey} size={36} />
-            <span className="min-w-0"><span className="block truncate font-medium">{creator.displayName}</span><span className="block text-xs text-dim">@{creator.username} · {compact(p.creator._count.followers)} followers</span></span>
+            <span className="min-w-0"><span className="block truncate font-medium">{creator.displayName}{p.creator.isDemo && <span className="badge ml-2 align-middle" title="An example account created for the beta, not a real person">Demo account</span>}</span><span className="block text-xs text-dim">@{creator.username} · {compact(p.creator._count.followers)} followers</span></span>
           </Link>
           {!isCreator && (viewer ? (
             <form action={toggleFollow.bind(null, p.creatorId)}><SubmitButton className={`btn btn-sm ${following ? "" : "btn-primary"}`}>{following ? "Following" : "Follow"}</SubmitButton></form>
@@ -173,6 +175,8 @@ export default async function PromptPage({ params, searchParams }: Props) {
           {!isCreator && <ReportButton targetType="PROMPT" targetId={id} signedIn={!!viewer} />}
         </div>
       )}
+
+      {live && <EnterButton promptId={id} wanted={wanted} count={p.wantCount} signedIn={!!viewer} own={isCreator} />}
 
       <article className="mt-8 border-t border-line pt-8"><PromptBody p={p} /></article>
 

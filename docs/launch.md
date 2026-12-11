@@ -3,7 +3,7 @@
 `[x]` is done and verified in this repository. `[ ]` is not done yet. Items marked **(you)**
 cannot be done from code. Milestone numbers refer to the launch-prep plan (M1 to M4).
 
-Last updated: end of launch-prep **M1**.
+Last updated: end of launch-prep **M2**.
 
 ## 1. Branding and naming (M1)
 
@@ -22,7 +22,7 @@ Last updated: end of launch-prep **M1**.
 - [x] `FEATURE_PREMIERE=false`: Premiere pages, actions, winner marks, hero slot, Hall of Fame hidden; code kept
 - [x] `FEATURE_VERSUS=false`: Versus pages, actions and the Versus Ranking chart hidden; code kept
 - [x] `FEATURE_PUBLIC_SIGNUP=false` defined
-- [ ] Signup actually requires an invite while `FEATURE_PUBLIC_SIGNUP` is off (M2)
+- [x] Signup requires an invite code while `FEATURE_PUBLIC_SIGNUP` is off (admins excepted; existing accounts kept)
 - [x] Admin per-account overrides for flags (`/admin/flags`)
 - [x] Admin page listing every flag's current state (`/admin/flags`)
 
@@ -58,18 +58,22 @@ Last updated: end of launch-prep **M1**.
 
 ## 6. Private beta (M2)
 
-- [ ] Invite codes: batches, usage limits, labels
-- [ ] Public landing page: what it is, 6 showcase prompts, waitlist signup
-- [ ] Admin waitlist with one-click "send invite"
-- [ ] Seed demo accounts clearly labelled, removable in one command
-- [ ] Official account's prompts kept when demo content is removed
+- [x] Invite codes: batches, usage limits, labels, optional expiry, switch off (`/admin/invites`)
+- [x] Invite links (`/invite/{code}`) that carry the code through sign-in
+- [x] Public landing page: what it is, 6 showcase prompts, waitlist signup (`/` when signed out)
+- [x] Admin waitlist with one-click "send invite" (`/admin/waitlist`)
+- [ ] Invite emails actually delivered (needs the email key and sending domain, M4; until then the page says the email was not sent and offers the link to copy)
+- [x] Seed demo accounts labelled "Demo account" on profiles and prompt pages
+- [x] Demo accounts and example prompts removable in one command (`npm run db:unseed`)
+- [x] Official account's prompts kept when demo content is removed (verified)
 
 ## 7. "Notify me when enterable" (M2)
 
-- [ ] Button on every prompt page
-- [ ] Public count: "X people want to enter this world."
-- [ ] "Most Wanted" chart ranked by this count
-- [ ] Admin export of demand per prompt
+- [x] Button on every prompt page
+- [x] Public count: "X people want to enter this world."
+- [x] "Most Wanted" chart ranked by this count (`/s/charts/most-wanted`, and a row on the hub)
+- [x] Admin export of demand per prompt (`/admin/demand`, CSV download)
+- [ ] Telling those people when a world becomes enterable (nothing is enterable yet; the list is kept)
 
 ## 8. Sharing and virality (M3)
 
@@ -106,8 +110,9 @@ Last updated: end of launch-prep **M1**.
 ## 12. Admin dashboard (M4)
 
 - [x] Feature flags
-- [ ] Invite codes
-- [ ] Waitlist
+- [x] Invite codes
+- [x] Waitlist
+- [x] Demand ("notify me") with export
 - [x] Reports and moderation queue
 - [x] Copyright flags
 - [x] DMCA requests

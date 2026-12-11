@@ -29,6 +29,7 @@ export default async function ChartPage({ params, searchParams }: Props) {
   const unit = (n: number) =>
     current.id === "most-discussed" ? `${compact(n)} ${n === 1 ? "person" : "people"} talking`
     : current.id === "trending" ? null
+    : current.id === "most-wanted" ? `${compact(n)} want to enter`
     : current.id === "versus-ranking" ? `${Math.round(n)} rating`
     : `${compact(n)} ${n === 1 ? "like" : "likes"}${current.id === "top-week" ? " this week" : current.id === "top-month" ? " this month" : ""}`;
 

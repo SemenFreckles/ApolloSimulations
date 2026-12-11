@@ -62,6 +62,21 @@ rows on the Worlds home are per-genre Trending.
 - **New** is `publishedAt` descending.
 - **From creators you follow** is `publishedAt` descending over followed accounts.
 
+## Most Wanted
+
+Ranks prompts by `wantCount`: how many accounts have pressed "Notify me when enterable" on the
+prompt's page and not taken it back.
+
+- **One per account per prompt** (`EnterInterest`, primary key `promptId, userId`). Pressing
+  again removes it and lowers the count.
+- **Not your own prompt.** The action refuses it.
+- **Who can ask:** signed-in accounts with a confirmed email that have finished the welcome
+  step. Limited to 30 presses a minute per account.
+- **Listing:** only prompts with at least one request. Ties go to more likes, then to the
+  prompt published first.
+- The count is public on the prompt page ("X people want to enter this world.") and is the
+  number in the admin export at `/admin/demand`.
+
 ## Versus Ranking (hidden with `FEATURE_VERSUS`)
 
 Code: `packages/db/src/versus.ts`. Versus shows a signed-in, email-verified account two

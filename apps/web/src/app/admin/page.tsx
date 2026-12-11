@@ -37,6 +37,7 @@ export default async function AdminPage() {
     prisma.user.findMany({ where: { status: "BANNED" }, include: { profile: true }, take: 50 }),
   ]);
   const worldsWaiting = (await prisma.simPrompt.count({ where: { OR: [{ status: "HELD" }, { status: "LIVE", flagged: true }] } })) + (await prisma.moderationFlag.count({ where: { status: "OPEN" } }));
+  const waitlistWaiting = await prisma.waitlistEntry.count({ where: { invitedAt: null } });
   const targets = await Promise.all(reports.map((r) => describeTarget(r.targetType, r.targetId)));
 
   return (
@@ -46,6 +47,9 @@ export default async function AdminPage() {
       <nav aria-label="Admin" className="flex flex-wrap gap-2">
         <Link href="/admin/prompts" className="btn">Prompt queue and audit log{worldsWaiting > 0 ? ` (${worldsWaiting})` : ""}</Link>
         <Link href="/admin/flags" className="btn">Feature flags</Link>
+        <Link href="/admin/invites" className="btn">Invite codes</Link>
+        <Link href="/admin/waitlist" className="btn">Waitlist{waitlistWaiting > 0 ? ` (${waitlistWaiting})` : ""}</Link>
+        <Link href="/admin/demand" className="btn">Demand</Link>
         {featureOn("ROME_SIM", admin) && <a href="/s/rome" className="btn">Open Rome (internal)</a>}
       </nav>
 

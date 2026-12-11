@@ -105,6 +105,13 @@ model User {
   birthDate     DateTime?  @db.Date
   flags         UserFlag[]
   acceptances   LegalAcceptance[]
+  /// Example accounts created by the seed scripts. Labelled on the site; `npm run db:unseed` removes them.
+  isDemo        Boolean    @default(false)
+  /// When this account was let in: by invite code, or automatically while signup is public.
+  accessAt      DateTime?
+  inviteCodeId  String?
+  inviteCode    InviteCode? @relation(fields: [inviteCodeId], references: [id], onDelete: SetNull)
+  interests     EnterInterest[]
 
   profile       Profile?
   accounts      Account[]
@@ -410,6 +417,8 @@ model SimPrompt {
   likeCount       Int             @default(0)
   commentCount    Int             @default(0)
   remixCount      Int             @default(0)
+  /// People who asked to be told when this world can be entered. Kept in step with EnterInterest.
+  wantCount       Int             @default(0)
   /// Published without the automatic check having run; shown in the moderation queue.
   flagged         Boolean         @default(false)
   /// The month (YYYY-MM) of the Monthly Premiere this prompt won. Set once, never cleared.
@@ -419,6 +428,7 @@ model SimPrompt {
   elo      EloRating?
   remixes  SimPrompt[]        @relation("remix")
   likes    SimPromptLike[]
+  interests EnterInterest[]
   comments SimPromptComment[]
   views    SimPromptView[]
 
@@ -660,4 +670,49 @@ model DmcaRequest {
   createdAt     DateTime     @default(now())
 
   @@index([status, createdAt])
+}
+
+/// An invite to the private beta. `batch` groups the codes made together; `label` says who they are for.
+model InviteCode {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  label       String    @default("")
+  batch       String    @default("")
+  maxUses     Int       @default(1)
+  uses        Int       @default(0)
+  expiresAt   DateTime?
+  disabledAt  DateTime?
+  createdById String?
+  createdAt   DateTime  @default(now())
+  users       User[]
+  waitlist    WaitlistEntry?
+
+  @@index([batch])
+}
+
+/// Someone who asked for an invite from the landing page.
+model WaitlistEntry {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  note         String      @default("")
+  createdAt    DateTime    @default(now())
+  invitedAt    DateTime?
+  /// When the invite email was handed to the mail server. Null means it was not sent.
+  emailedAt    DateTime?
+  inviteCodeId String?     @unique
+  inviteCode   InviteCode? @relation(fields: [inviteCodeId], references: [id], onDelete: SetNull)
+
+  @@index([invitedAt, createdAt])
+}
+
+/// "Notify me when enterable": one person wants to step inside one prompt's world.
+model EnterInterest {
+  promptId  String
+  prompt    SimPrompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@id([promptId, userId])
+  @@index([userId])
 }

@@ -194,7 +194,7 @@ describe("the application has no code that edits a published prompt", () => {
     }
   };
   roots.forEach(walk);
-  const ALLOWED = new Set(["status", "statusReason", "commentsEnabled", "pinnedCommentId", "featured", "flagged", "premiereWon", "viewCount", "likeCount", "commentCount", "remixCount"]);
+  const ALLOWED = new Set(["status", "statusReason", "commentsEnabled", "pinnedCommentId", "featured", "flagged", "premiereWon", "viewCount", "likeCount", "commentCount", "remixCount", "wantCount"]);
 
   it("every simPrompt update in the codebase writes only unlocked fields", () => {
     let seen = 0;

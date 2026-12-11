@@ -20,7 +20,7 @@ type Params = { params: Promise<{ username: string }> };
 async function load(username: string) {
   return prisma.profile.findUnique({
     where: { username: decodeURIComponent(username).toLowerCase() },
-    include: { user: { select: { id: true, status: true, _count: { select: { followers: true, following: true } } } } },
+    include: { user: { select: { id: true, status: true, isDemo: true, _count: { select: { followers: true, following: true } } } } },
   });
 }
 
@@ -54,7 +54,7 @@ export default async function ProfilePage({ params }: Params) {
       <div className="-mt-10 flex flex-col gap-5 px-2 sm:flex-row sm:items-end sm:px-6">
         <div className="rounded-full ring-4 ring-void"><Avatar name={profile.displayName} src={profile.avatarKey} size={104} /></div>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{profile.displayName}</h1>
+          <h1 className="truncate text-2xl font-semibold tracking-tight">{profile.displayName}{profile.user.isDemo && <span className="badge ml-3 align-middle text-xs font-normal" title="An example account created for the beta, not a real person">Demo account</span>}</h1>
           <p className="text-sm text-dim">
             @{profile.username}
             <span className="mx-2">·</span><span className="text-ink">{compact(profile.user._count.followers)}</span> followers

@@ -25,12 +25,12 @@ export async function Nav() {
     <header className="sticky top-0 z-40 border-b border-line/70 bg-void/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <Logo />
-        {games && <Link href={ROUTES.hub} className="hidden text-sm font-medium text-dim transition hover:text-ink sm:block">{BRAND.section}</Link>}
+        <Link href={ROUTES.hub} className="hidden text-sm font-medium text-dim transition hover:text-ink sm:block">{BRAND.section}</Link>
         <form action={games ? "/search" : ROUTES.search} className="mx-auto hidden w-full max-w-md sm:block">
           <input name="q" type="search" placeholder={games ? "Search games, tags, creators" : "Search by title, tag, era, place or creator"} aria-label="Search" className="input h-10 rounded-full py-0" />
         </form>
         <nav className="ml-auto flex items-center gap-1 sm:ml-0 sm:gap-2">
-          {games && <Link href={ROUTES.hub} className="btn btn-ghost px-3 sm:hidden">{BRAND.section}</Link>}
+          <Link href={ROUTES.hub} className="btn btn-ghost px-3 sm:hidden">{BRAND.section}</Link>
           <Link href={games ? "/search" : ROUTES.search} className="btn btn-ghost px-2.5 sm:hidden" aria-label="Search">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </Link>
