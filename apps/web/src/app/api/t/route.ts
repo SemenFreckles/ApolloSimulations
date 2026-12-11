@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { rateLimit } from "@apollo/infra";
 import { track } from "@/lib/analytics";
+import { sameOrigin } from "@/lib/guard";
 import { getViewer } from "@/lib/session";
 
 // Events the browser may report. Everything else is recorded by the server where it happens.
@@ -10,6 +11,7 @@ const shape = (path: string) => path.slice(0, 200).replace(/^\/@[^/]+/, "/@handl
 
 /** Page views and share clicks from the browser. No cookies; see lib/analytics.ts. */
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return new NextResponse(null, { status: 204 });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (!(await rateLimit(`t:${ip}`, 120, 60))) return new NextResponse(null, { status: 204 });
   const body = (await req.json().catch(() => null)) as { type?: string; path?: string; referrer?: string; via?: string; kind?: string } | null;

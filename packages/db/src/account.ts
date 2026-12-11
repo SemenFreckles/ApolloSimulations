@@ -115,5 +115,7 @@ export async function exportAccount(db: PrismaClient, userId: string) {
     following: following.map((f) => ({ at: f.createdAt, username: f.following.profile?.username ?? null })),
     followerCount: followers,
     gameComments,
+    feedback: await db.feedback.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: { message: true, path: true, createdAt: true } }),
+    emailPreferences: (await db.user.findUnique({ where: { id: userId }, select: { emailPrefs: true } }))?.emailPrefs ?? {},
   };
 }

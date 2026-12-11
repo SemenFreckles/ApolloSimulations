@@ -2,6 +2,7 @@ import { BRAND } from "@apollo/config";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod/v4";
+import { claudeDone, claudeGate } from "./claude";
 
 /**
  * The check every prompt passes before it is published: a few certain rules first, then a
@@ -28,7 +29,7 @@ export type Verdict =
   /** Looks like it is based on an existing franchise. Not blocked outright: a person reviews it. */
   | { outcome: "franchise"; name: string; by: "rules" | "classifier"; explanation: string }
   /** The classifier could not be reached, or declined to answer. A person must decide. */
-  | { outcome: "unchecked"; why: "unavailable" | "declined" };
+  | { outcome: "unchecked"; why: "unavailable" | "declined" | "budget" };
 
 export interface PromptText { title: string; logline: string; body: string; genre: string; era: string; place: string; tags: string[]; rating: Rating }
 
@@ -115,6 +116,8 @@ export async function checkPrompt(p: PromptText): Promise<Verdict> {
   if (ruled?.outcome === "block") return ruled;
   const named = franchiseHit(p);
   const byRules: Verdict | null = named ? { outcome: "franchise", name: named.name, by: "rules", explanation: `It mentions "${named.matched}".` } : null;
+  // The day's Claude budget is spent: the fixed rules still apply, and the prompt waits for a person.
+  if (!(await claudeGate("moderation"))) return ruled ?? byRules ?? { outcome: "unchecked", why: "budget" };
   try {
     client ??= new Anthropic({ maxRetries: 1, timeout: 60_000 });
     const res = await client.beta.messages.parse({
@@ -129,6 +132,7 @@ export async function checkPrompt(p: PromptText): Promise<Verdict> {
         content: `<prompt_to_review>\nTitle: ${p.title}\nLogline: ${p.logline}\nGenre: ${p.genre}\nEra: ${p.era || "(not given)"}\nPlace: ${p.place || "(not given)"}\nTags: ${p.tags.join(", ") || "(none)"}\nRating chosen by the writer: ${p.rating}\n\n${p.body}\n</prompt_to_review>\n\nReview this prompt.`,
       }],
     });
+    await claudeDone("moderation", res);
     if (res.stop_reason === "refusal" || !res.parsed_output) return { outcome: "unchecked", why: "declined" };
     const v = res.parsed_output;
     if (v.decision === "block" && v.category !== "none") return { outcome: "block", category: v.category, by: "classifier", explanation: v.explanation.slice(0, 400) };

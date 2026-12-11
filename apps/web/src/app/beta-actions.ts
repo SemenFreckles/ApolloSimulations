@@ -8,7 +8,8 @@ import { createInvites, inviteFromWaitlist, joinWaitlist, logAction, normalizeEm
 import { rateLimit } from "@apollo/infra";
 import { inviteLink } from "@/lib/beta";
 import { sendMail } from "@/lib/mail";
-import { requireAdmin } from "@/lib/session";
+import { requireAdminWrite } from "@/lib/session";
+import { HUMAN_ERROR, verifyHuman } from "@/lib/guard";
 import type { FormState } from "./actions";
 
 /** The waitlist form on the landing page. */
@@ -19,6 +20,7 @@ export async function joinWaitlistAction(_prev: FormState, form: FormData): Prom
   if (!(await rateLimit(`waitlist:${ip}`, 5, 3600))) return { error: "Too many requests from this connection. Try again in an hour." };
   const email = normalizeEmail(String(form.get("email") ?? ""));
   if (!email) return { error: "Enter a valid email address." };
+  if (!(await verifyHuman(form))) return { error: HUMAN_ERROR };
   // The reply is the same whether or not the address was already on the list.
   await joinWaitlist(prisma, email, String(form.get("note") ?? ""));
   await track("waitlist_joined");
@@ -29,7 +31,7 @@ export interface InviteFormState extends FormState { codes?: string[]; label?: s
 
 /** Makes a batch of invite codes. */
 export async function adminCreateInvites(_prev: InviteFormState, form: FormData): Promise<InviteFormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   const label = String(form.get("label") ?? "").trim();
   if (!label) return { error: "Give the batch a label, so you know later who these were for." };
   const days = Number(form.get("days") ?? 0);
@@ -44,7 +46,7 @@ export async function adminCreateInvites(_prev: InviteFormState, form: FormData)
 
 /** Switches one code, or a whole batch, off or back on. Accounts already let in are not affected. */
 export async function adminSetInvitesDisabled(where: { id: string } | { batch: string }, disabled: boolean) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   await prisma.inviteCode.updateMany({ where, data: { disabledAt: disabled ? new Date() : null } });
   await logAction(prisma, { actorId: admin.id, action: disabled ? "invites_disabled" : "invites_enabled", targetType: "INVITE", targetId: "id" in where ? where.id : where.batch });
   revalidatePath("/admin/invites");
@@ -52,7 +54,7 @@ export async function adminSetInvitesDisabled(where: { id: string } | { batch: s
 
 /** One click on the waitlist: make this address its own single-use code and email it. */
 export async function adminSendInvite(entryId: string) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   const made = await inviteFromWaitlist(prisma, entryId, admin.id);
   if (!made) return;
   const link = inviteLink(made.code.code);
@@ -72,7 +74,7 @@ export async function adminSendInvite(entryId: string) {
 }
 
 export async function adminRemoveWaitlistEntry(entryId: string) {
-  await requireAdmin();
+  await requireAdminWrite();
   await prisma.waitlistEntry.deleteMany({ where: { id: entryId } });
   revalidatePath("/admin/waitlist");
 }

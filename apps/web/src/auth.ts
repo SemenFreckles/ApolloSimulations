@@ -2,13 +2,24 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import Google from "next-auth/providers/google";
 import Discord from "next-auth/providers/discord";
-import Nodemailer from "next-auth/providers/nodemailer";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@apollo/db";
-import { RESERVED_USERNAMES, USERNAME_RE } from "@apollo/config";
+import { BRAND, RESERVED_USERNAMES, USERNAME_RE } from "@apollo/config";
+import { mailConfigured, sendMail } from "@apollo/infra";
 
 const providers: NextAuthConfig["providers"] = [];
-if (process.env.EMAIL_SERVER) providers.push(Nodemailer({ server: process.env.EMAIL_SERVER, from: process.env.EMAIL_FROM }));
+const emailEnabled = mailConfigured();
+// Sign-in links go through the same sender as every other email (Resend, or SMTP), with our own wording.
+if (emailEnabled) providers.push({
+  id: "nodemailer", type: "email", name: "Email", from: process.env.EMAIL_FROM ?? "", maxAge: 24 * 60 * 60, options: {},
+  async sendVerificationRequest({ identifier, url }) {
+    const res = await sendMail({
+      to: identifier, subject: `Your sign-in link for ${BRAND.name}`,
+      text: `Open this link to sign in to ${BRAND.name}:\n\n${url}\n\nIt works once and expires in 24 hours. If you did not ask for it, you can ignore this email.`,
+    });
+    if (!res.sent) throw new Error("The sign-in email could not be sent.");
+  },
+});
 if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) providers.push(Google);
 if (process.env.AUTH_DISCORD_ID && process.env.AUTH_DISCORD_SECRET) providers.push(Discord);
 
@@ -35,7 +46,7 @@ if (devLoginEnabled) {
 }
 
 export const enabledProviders = {
-  email: !!process.env.EMAIL_SERVER,
+  email: emailEnabled,
   google: !!(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET),
   discord: !!(process.env.AUTH_DISCORD_ID && process.env.AUTH_DISCORD_SECRET),
   dev: devLoginEnabled,

@@ -28,3 +28,6 @@ export * from "./premiere";
 export * from "./versus";
 export * from "./beta";
 export * from "./account";
+export * from "./claude";
+export * from "./digest";
+export * from "./metrics";

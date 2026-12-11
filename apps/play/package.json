@@ -1,3 +1,1 @@
-{ "name": "@apollo/play", "version": "0.0.0", "private": true,
-  "scripts": { "dev": "dotenv -e ../../.env -- tsx watch src/server.ts", "start": "dotenv -e ../../.env -- tsx src/server.ts" },
-  "dependencies": { "@apollo/config": "*", "@apollo/db": "*", "@apollo/infra": "*", "@apollo/bundle": "*" } }
+{"name":"@apollo/play","version":"0.0.0","private":true,"scripts":{"dev":"dotenv -e ../../.env -- tsx watch src/server.ts","start":"dotenv -e ../../.env -- tsx src/server.ts"},"dependencies":{"@apollo/bundle":"*","@apollo/config":"*","@apollo/db":"*","@apollo/infra":"*","@sentry/node":"^11.26.0"}}

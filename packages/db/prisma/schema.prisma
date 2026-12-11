@@ -117,6 +117,14 @@ model User {
   /// Set while status is DELETING: when the person asked, and when the account is erased unless they cancel.
   deletionRequestedAt DateTime?
   deleteAfter         DateTime?
+  /// Two-step sign-in for admins: the authenticator secret (encrypted) and hashed one-time recovery codes.
+  totpSecret     String?
+  totpEnabledAt  DateTime?
+  totpRecovery   String[]  @default([])
+  /// Which notification emails this account has switched off, e.g. {"comments": false}. Missing means the default.
+  emailPrefs     Json      @default("{}")
+  activeDays     UserActiveDay[]
+  feedback       Feedback[]
 
   profile       Profile?
   accounts      Account[]
@@ -338,9 +346,12 @@ model Notification {
   promptId  String?
   data      Json      @default("{}")
   readAt    DateTime?
+  /// When this was included in an email (or decided not to be). Null means not handled yet.
+  emailedAt DateTime?
   createdAt DateTime  @default(now())
 
   @@index([userId, createdAt])
+  @@index([emailedAt, createdAt])
 }
 
 // ── APOLLO WORLDS ───────────────────────────────────────────────
@@ -725,4 +736,47 @@ model EnterInterest {
 
   @@id([promptId, userId])
   @@index([userId])
+}
+
+// ── Launch operations ───────────────────────────────────────────
+
+/// A message from the "Send feedback" button, for the admin inbox.
+model Feedback {
+  id        String    @id @default(cuid())
+  userId    String?
+  /// Erased with the account that sent it.
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Optional reply address given by someone who is signed out.
+  email     String    @default("")
+  path      String    @default("")
+  message   String
+  doneAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([doneAt, createdAt])
+}
+
+/// Claude API use, one row per day and feature. The daily cap and the admin spend page read this.
+model ClaudeUsage {
+  day          DateTime @db.Date
+  feature      String
+  calls        Int      @default(0)
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  /// Estimated cost in millionths of a US dollar.
+  costMicros   BigInt   @default(0)
+  /// Calls refused because the daily cap or a per-account limit was reached.
+  refused      Int      @default(0)
+
+  @@id([day, feature])
+}
+
+/// One row per account per day it used the site while signed in. Used for retention figures only.
+model UserActiveDay {
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    DateTime @db.Date
+
+  @@id([userId, day])
+  @@index([day])
 }

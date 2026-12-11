@@ -6,6 +6,7 @@ import { prisma } from "@apollo/db";
 import { BundleError, validateUpload } from "@apollo/bundle";
 import { createMultipartUpload, presignPart, rateLimit } from "@apollo/infra";
 import { getViewer } from "@/lib/session";
+import { sameOrigin } from "@/lib/guard";
 
 const Body = z.object({ filename: z.string().min(1).max(200), size: z.number().int().positive() });
 
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
   if (off) return off;
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ error: "Sign in to upload a game." }, { status: 401 });
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Bad request" }, { status: 403 });
   if (!viewer.emailVerified) return NextResponse.json({ error: "Verify your email address before uploading." }, { status: 403 });
 
   const parsed = Body.safeParse(await req.json().catch(() => null));

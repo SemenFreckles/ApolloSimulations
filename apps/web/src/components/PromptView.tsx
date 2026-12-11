@@ -28,7 +28,7 @@ export function PromptFacts({ p, linked = false }: { p: PromptViewData; linked?:
 export function PromptHeader({ p, children }: { p: PromptViewData; children?: React.ReactNode }) {
   return (
     <header>
-      <PromptCover {...p} className="aspect-[16/9] sm:aspect-[21/9]" rounded="rounded-3xl" />
+      <PromptCover {...p} eager className="aspect-[16/9] sm:aspect-[21/9]" rounded="rounded-3xl" />
       <h1 className="mt-7 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{p.title || "Untitled world"}</h1>
       {children}
       <p className="mt-4 text-lg leading-relaxed text-dim text-pretty">{p.logline}</p>

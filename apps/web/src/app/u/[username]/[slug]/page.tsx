@@ -149,7 +149,7 @@ export default async function GamePage({ params, searchParams }: Params) {
       </div>
 
       <div className="mt-6 flex items-center gap-3.5">
-        <Link href={`/@${profile.username}`}><Avatar name={profile.displayName} src={profile.avatarKey} size={44} /></Link>
+        <Link href={`/@${profile.username}`} aria-label={`${profile.displayName}'s profile`}><Avatar name={profile.displayName} src={profile.avatarKey} size={44} /></Link>
         <div className="min-w-0 flex-1">
           <Link href={`/@${profile.username}`} className="block truncate font-medium">{profile.displayName}</Link>
           <p className="text-sm text-dim">{compact(followerCount)} {followerCount === 1 ? "follower" : "followers"}</p>

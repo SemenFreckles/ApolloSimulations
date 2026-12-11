@@ -20,7 +20,7 @@ export default async function InvitesPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <div>
-        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Moderation</Link> / Invite codes</p>
+        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Admin</Link> / Invite codes</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Invite codes</h1>
         <p className="mt-2 text-sm text-dim">
           {flagDefault("PUBLIC_SIGNUP")

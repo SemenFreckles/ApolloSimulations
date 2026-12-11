@@ -11,13 +11,15 @@ function hash(s: string): number {
  * A prompt's cover: the uploaded image, or a typographic title card drawn from its title,
  * genre and setting. The card is pure CSS, so it is identical wherever it appears.
  */
-export function PromptCover({ title, genre, era, place, coverKey, className = "aspect-[16/10]", rounded = "rounded-2xl" }: {
+export function PromptCover({ title, genre, era, place, coverKey, className = "aspect-[16/10]", rounded = "rounded-2xl", eager = false }: {
   title: string; genre: string; era?: string; place?: string; coverKey?: string | null; className?: string; rounded?: string;
+  /** For the one cover at the top of a page. Every other cover loads as it nears the screen. */
+  eager?: boolean;
 }) {
   const src = mediaUrl(coverKey);
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" className={`${className} ${rounded} w-full object-cover`} />;
+    return <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" className={`${className} ${rounded} w-full object-cover`} />;
   }
   const g = simGenre(genre);
   const h = hash(title || "untitled");

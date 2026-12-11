@@ -1,3 +1,4 @@
+import "./sentry";
 import { createServer } from "node:http";
 import { env, flagDefault } from "@apollo/config";
 import { prisma } from "@apollo/db";

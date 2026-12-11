@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { BRAND, SIM_LIMITS } from "@apollo/config";
+import { claudeDone, claudeGate } from "./claude";
 
 /**
  * "Help me expand this": Claude develops a passage of a private draft. It only ever returns
@@ -53,6 +54,8 @@ let client: Anthropic | undefined;
 
 export async function expandPassage(r: ExpandRequest): Promise<ExpandResult> {
   const down = { error: "Help me expand isn't available right now. Your draft is untouched; try again later.", unavailable: true };
+  // The day's Claude budget is spent: say so plainly. The writer's own daily allowance is given back by the caller.
+  if (!(await claudeGate("expand"))) return { error: "Help me expand has reached its limit for today across the site. It comes back at midnight UTC. Your draft is untouched.", unavailable: true };
   try {
     client ??= new Anthropic({ maxRetries: 1, timeout: 90_000 });
     const res = await client.beta.messages.create({
@@ -64,6 +67,7 @@ export async function expandPassage(r: ExpandRequest): Promise<ExpandResult> {
       system: EXPAND_SYSTEM,
       messages: [{ role: "user", content: expandUserMessage(r) }],
     });
+    await claudeDone("expand", res);
     if (res.stop_reason === "refusal") return { error: "Claude declined to expand this passage. Try rewording it." };
     const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim().replace(/^#{1,6}\s.*\n+/, "");
     if (!text) return down;

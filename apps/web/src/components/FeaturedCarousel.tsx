@@ -31,7 +31,7 @@ export function FeaturedCarousel({ slides }: { slides: Slide[] }) {
     <section aria-roledescription="carousel" aria-label="Featured worlds" className="mt-8" onMouseEnter={() => (paused.current = true)} onMouseLeave={() => (paused.current = false)} onFocus={() => (paused.current = true)} onBlur={() => (paused.current = false)}>
       <div ref={track} className="flex snap-x snap-mandatory overflow-x-auto rounded-3xl border border-line bg-panel [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {slides.map((s, i) => (
-          <Link key={s.id} href={`/s/${s.slug}`} aria-label={`${s.title}, featured ${i + 1} of ${slides.length}`} className="group grid w-full shrink-0 snap-start md:grid-cols-[1.25fr_1fr]">
+          <Link key={s.id} href={`/s/${s.slug}`} className="group grid w-full shrink-0 snap-start md:grid-cols-[1.25fr_1fr]">
             {s.cover}
             <div className="flex flex-col justify-center p-6 sm:p-8">
               <span className="badge w-fit text-sun">{s.label ?? "Featured"}</span>

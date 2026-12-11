@@ -1,5 +1,7 @@
 import { DELETION_GRACE_DAYS } from "@apollo/db";
+import { EMAIL_CATEGORIES, emailWanted } from "@apollo/config";
 import { DeleteAccountForm } from "@/components/DeleteAccountForm";
+import { EmailPrefsForm } from "@/components/EmailPrefsForm";
 import { requireViewer } from "@/lib/session";
 import { SettingsForm } from "./SettingsForm";
 
@@ -13,6 +15,11 @@ export default async function SettingsPage() {
       <h1 className="mb-8 text-3xl font-semibold tracking-tight">Profile settings</h1>
       <SettingsForm initial={{ username: p.username, displayName: p.displayName, bio: p.bio, links: p.links.join("\n") }} />
       <p className="mt-8 text-sm text-dim">Signed in as {viewer.email}</p>
+
+      <section className="mt-14" aria-labelledby="emails">
+        <h2 id="emails" className="section-title mb-4">Emails</h2>
+        <EmailPrefsForm categories={EMAIL_CATEGORIES.map((c) => ({ id: c.id, label: c.label, hint: c.hint, required: c.required, on: emailWanted(viewer.emailPrefs, c.id) }))} />
+      </section>
 
       <section className="mt-14" aria-labelledby="your-data">
         <h2 id="your-data" className="section-title mb-4">Your data</h2>

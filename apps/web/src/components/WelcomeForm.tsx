@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import type { FormState } from "@/app/actions";
 import { completeWelcome } from "@/app/legal-actions";
 import { SubmitButton } from "./SubmitButton";
+import { HumanCheck } from "./HumanCheck";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -34,6 +35,7 @@ export function WelcomeForm({ askInvite, invite, askBirthDate, thisYear, docs }:
 .
         </span>
       </label>}
+      <HumanCheck resetOn={state} />
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <SubmitButton className="btn btn-primary w-full" pendingText="Saving...">{docs.length > 0 ? "Agree and continue" : "Continue"}</SubmitButton>
     </form>

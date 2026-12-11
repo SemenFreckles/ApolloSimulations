@@ -7,6 +7,7 @@ import { Avatar } from "./Avatar";
 import { Heart } from "./PromptLike";
 import { ReportButton } from "./ReportButton";
 import { SubmitButton } from "./SubmitButton";
+import { HumanCheck } from "./HumanCheck";
 
 export interface CommentData {
   id: string; body: string; hidden: boolean; likeCount: number; liked: boolean; edited: boolean; createdAt: string; ago: string;
@@ -28,6 +29,7 @@ export function PromptCommentForm({ promptId, parentId = null, placeholder = "Ad
   return (
     <form ref={form} action={action} className="space-y-2">
       <textarea name="body" required maxLength={2000} rows={parentId ? 2 : 3} placeholder={placeholder} aria-label={placeholder} className="input resize-y" />
+      <HumanCheck resetOn={state} />
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <div className="flex justify-end gap-2">
         {onDone && <button type="button" className="btn btn-ghost btn-sm" onClick={onDone}>Cancel</button>}
@@ -58,9 +60,9 @@ function CommentLike({ comment, signedIn }: { comment: CommentData; signedIn: bo
   const [state, flip] = useOptimistic({ liked: comment.liked, count: comment.likeCount }, (s) => ({ liked: !s.liked, count: s.count + (s.liked ? -1 : 1) }));
   const [, start] = useTransition();
   const cls = `inline-flex cursor-pointer items-center gap-1 hover:text-ink ${state.liked ? "text-sun" : ""}`;
-  if (!signedIn) return <a href="/signin" className={cls}><Heart on={false} size={14} /> {state.count || ""}</a>;
+  if (!signedIn) return <a href="/signin" aria-label={`Sign in to like this comment. ${state.count} likes`} className={cls}><Heart on={false} size={14} /> {state.count || ""}</a>;
   return (
-    <button type="button" aria-pressed={state.liked} aria-label={state.liked ? "Unlike comment" : "Like comment"} className={cls} onClick={() => start(async () => { flip(null); await togglePromptCommentLike(comment.id); })}>
+    <button type="button" aria-pressed={state.liked} aria-label={`Like comment. ${state.count} likes`} className={cls} onClick={() => start(async () => { flip(null); await togglePromptCommentLike(comment.id); })}>
       <Heart on={state.liked} size={14} /> {state.count || ""}
     </button>
   );
@@ -78,10 +80,10 @@ function Comment({ c, ctx, reply }: { c: CommentData; ctx: Ctx; reply: boolean }
   const pinned = ctx.pinnedId === c.id;
   return (
     <div className={`flex gap-3 ${c.hidden ? "opacity-60" : ""}`}>
-      <Link href={`/@${c.author.username}`} className="shrink-0"><Avatar name={c.author.displayName} src={c.author.avatarKey} size={reply ? 28 : 36} /></Link>
+      <Link href={`/@${c.author.username}`} aria-label={`${c.author.displayName}'s profile`} className="shrink-0"><Avatar name={c.author.displayName} src={c.author.avatarKey} size={reply ? 28 : 36} /></Link>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 text-sm">
-          <Link href={`/@${c.author.username}`} className="font-medium hover:underline">{c.author.displayName}</Link>
+          <Link href={`/@${c.author.username}`} className="inline-flex min-h-6 items-center font-medium hover:underline">{c.author.displayName}</Link>
           <span className="text-xs text-dim">{c.ago}{c.edited ? " · edited" : ""}</span>
           {pinned && <span className="badge text-sun">Pinned by creator</span>}
           {c.hidden && <span className="badge">Hidden</span>}

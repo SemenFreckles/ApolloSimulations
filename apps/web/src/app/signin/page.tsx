@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { enabledProviders, signIn } from "@/auth";
 import { getViewer } from "@/lib/session";
+import { EmailSignInForm } from "@/components/EmailSignInForm";
 import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata = { title: "Sign in" };
@@ -32,13 +33,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           </form>
         )}
         {enabledProviders.email && (
-          <form
-            className="space-y-3 pt-2"
-            action={async (form: FormData) => { "use server"; await signIn("nodemailer", { email: String(form.get("email")), redirectTo: "/welcome" }); }}
-          >
-            <input name="email" type="email" required placeholder="you@example.com" aria-label="Email address" className="input" />
-            <SubmitButton className="btn btn-primary w-full" pendingText="Sending link...">Email me a sign-in link</SubmitButton>
-          </form>
+<EmailSignInForm />
         )}
       </div>
 

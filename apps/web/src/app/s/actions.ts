@@ -18,9 +18,10 @@ import { versusKey } from "@/lib/versus";
 import { expandPassage } from "@/lib/expand";
 import type { FormState } from "@/app/actions";
 import { storeImage } from "@/lib/images";
-import { getViewer, requireAdmin, requireViewer, type Viewer } from "@/lib/session";
+import { getViewer, requireAdminWrite, requireWriter, type Viewer } from "@/lib/session";
 import { isAdult, matureOk } from "@/lib/prompts";
 import { track } from "@/lib/analytics";
+import { HUMAN_ERROR, WRITE_LIMIT_ERROR, humanOk, humanRecently, writeLimit } from "@/lib/guard";
 
 const LIKE_MILESTONES = [1, 10, 50, 100, 500, 1000, 5000, 10000];
 const UNVERIFIED = "Confirm your email address first. Likes, comments and publishing need a verified account.";
@@ -33,7 +34,7 @@ const promptPath = (id: string) => `/s/${id}`;
 
 /** Starts a draft from a starter template, as a guided draft (eight sections) or a freeform page. */
 export async function createDraft(templateId: string, style: "guided" | "freeform") {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if ((await prisma.simPromptDraft.count({ where: { ownerId: viewer.id } })) >= SIM_LIMITS.draftsPerUser) redirect("/s/drafts?full=1");
   const template = SIM_TEMPLATES.find((t) => t.id === templateId) ?? SIM_TEMPLATES[SIM_TEMPLATES.length - 1]!;
   const sections: Sections = { ...emptySections(), ...template.sections };
@@ -46,7 +47,7 @@ export async function createDraft(templateId: string, style: "guided" | "freefor
 
 /** Starts a private draft from a published prompt. Publishing it credits the original for good. */
 export async function remixPrompt(promptId: string) {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const source = await prisma.simPrompt.findUnique({ where: { id: promptId } });
   if (!source || source.status !== "LIVE") redirect("/s");
   if (source.rating === "MATURE" && !(await matureOk(viewer))) redirect(promptPath(promptId));
@@ -65,7 +66,7 @@ export interface DraftInput {
 
 /** Autosave. Drafts are private and freely editable, so this accepts anything and tidies it. */
 export async function saveDraft(draftId: string, input: DraftInput): Promise<{ ok?: true; error?: string }> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (!(await rateLimit(`draftsave:${viewer.id}`, 120, 60))) return { error: "Saving too fast. Your next change will be saved." };
   const sections = readSections(input.sections);
   const body = sections ? composeSections(sections) : String(input.body ?? "");
@@ -82,7 +83,7 @@ export async function saveDraft(draftId: string, input: DraftInput): Promise<{ o
  * nothing; each account gets a fixed number a day.
  */
 export async function expandDraft(draftId: string, target: string, passage: string): Promise<{ text?: string; error?: string }> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const draft = await prisma.simPromptDraft.findUnique({ where: { id: draftId } });
   if (!draft || draft.ownerId !== viewer.id) return { error: "This draft no longer exists." };
   const text = String(passage ?? "").trim();
@@ -105,7 +106,7 @@ export async function expandDraft(draftId: string, target: string, passage: stri
 }
 
 export async function setDraftCover(draftId: string, form: FormData): Promise<{ coverKey?: string | null; error?: string }> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const draft = await prisma.simPromptDraft.findUnique({ where: { id: draftId }, select: { ownerId: true } });
   if (!draft || draft.ownerId !== viewer.id) return { error: "This draft no longer exists." };
   if (form.get("remove")) {
@@ -121,16 +122,17 @@ export async function setDraftCover(draftId: string, form: FormData): Promise<{ 
 }
 
 export async function deleteDraft(draftId: string) {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   await prisma.simPromptDraft.deleteMany({ where: { id: draftId, ownerId: viewer.id } });
   redirect("/s/drafts");
 }
 
 /** The one-way door. The form must carry the ticked confirmation. */
 export async function publishDraftAction(draftId: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (form.get("confirm") !== "on") return { error: "Tick the box to confirm you understand this cannot be edited after publishing." };
   if (!verified(viewer)) return { error: UNVERIFIED };
+  if (!(await humanOk(viewer.id, form))) return { error: HUMAN_ERROR };
   const draft = await prisma.simPromptDraft.findUnique({ where: { id: draftId } });
   if (!draft || draft.ownerId !== viewer.id) return { error: "This draft no longer exists." };
   const problem = publishProblem(normalizeFields(draft));
@@ -154,7 +156,7 @@ export async function publishDraftAction(draftId: string, _prev: FormState, form
   // Looks franchise-based: held for a person to review. Not public until they approve it.
   const franchise = verdict.outcome === "franchise" ? verdict : null;
   // No verdict: a moderator decides. Locally, without credentials, it goes live with a flag so development isn't blocked.
-  const hold = !!franchise || (verdict.outcome === "unchecked" && (verdict.why === "declined" || process.env.NODE_ENV === "production"));
+  const hold = !!franchise || (verdict.outcome === "unchecked" && (verdict.why === "declined" || verdict.why === "budget" || process.env.NODE_ENV === "production"));
   const flagged = verdict.outcome === "unchecked" && !hold;
 
   let id: string, slug: string;
@@ -177,7 +179,7 @@ export async function publishDraftAction(draftId: string, _prev: FormState, form
 // ── After publishing: the only things a creator can still do ───
 
 export async function deletePrompt(promptId: string) {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (await softDeletePrompt(prisma, promptId, viewer.id)) {
     revalidatePath("/s", "layout");
     redirect(`/@${viewer.profile.username}`);
@@ -185,13 +187,13 @@ export async function deletePrompt(promptId: string) {
 }
 
 export async function setPromptComments(promptId: string, enabled: boolean) {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   await setCommentsEnabled(prisma, promptId, viewer.id, enabled);
   revalidatePath("/s/[slug]", "page");
 }
 
 export async function pinPromptComment(promptId: string, commentId: string | null) {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   await pinComment(prisma, promptId, viewer.id, commentId);
   revalidatePath("/s/[slug]", "page");
 }
@@ -283,11 +285,12 @@ function readComment(form: FormData): { body: string } | { error: string } {
 }
 
 export async function addPromptComment(promptId: string, parentId: string | null, _prev: FormState, form: FormData): Promise<FormState> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (!verified(viewer)) return { error: UNVERIFIED };
   const read = readComment(form);
   if ("error" in read) return read;
   if (!(await rateLimit(`comment:${viewer.id}`, LIMITS.commentsPerMinute, 60))) return { error: "You're commenting very fast. Give it a minute." };
+  if (!(await humanOk(viewer.id, form))) return { error: HUMAN_ERROR };
   const prompt = await prisma.simPrompt.findUnique({ where: { id: promptId }, select: { creatorId: true, status: true, commentsEnabled: true } });
   if (!prompt || prompt.status !== "LIVE") return { error: "This prompt is no longer available." };
   if (!prompt.commentsEnabled) return { error: "The creator has turned comments off." };
@@ -315,7 +318,7 @@ export async function addPromptComment(promptId: string, parentId: string | null
 
 /** Authors may fix their own comment for five minutes after posting it. */
 export async function editPromptComment(commentId: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const read = readComment(form);
   if ("error" in read) return read;
   const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId } });
@@ -327,7 +330,7 @@ export async function editPromptComment(commentId: string, _prev: FormState, for
 }
 
 export async function deletePromptComment(commentId: string) {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId }, include: { _count: { select: { replies: true } } } });
   if (!comment) return;
   if (comment.authorId !== viewer.id && viewer.role !== "ADMIN") return;
@@ -342,7 +345,7 @@ export async function deletePromptComment(commentId: string) {
 
 /** The prompt's creator (or a moderator) hides a comment from everyone else, or shows it again. */
 export async function hidePromptComment(commentId: string, hidden: boolean) {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const comment = await prisma.simPromptComment.findUnique({ where: { id: commentId }, include: { prompt: { select: { creatorId: true } } } });
   if (!comment || (comment.prompt.creatorId !== viewer.id && viewer.role !== "ADMIN")) return;
   await prisma.simPromptComment.update({ where: { id: commentId }, data: { hidden } });
@@ -371,7 +374,7 @@ export async function togglePromptCommentLike(commentId: string): Promise<{ like
 // ── Moderators: remove or restore, never alter. Everything is written to the audit log. ──
 
 export async function adminRemovePrompt(promptId: string, form: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   const reason = String(form.get("reason") ?? "").trim() || "Removed by a moderator";
   const removed = await removePromptForPolicy(prisma, promptId, reason);
   if (removed) {
@@ -383,7 +386,7 @@ export async function adminRemovePrompt(promptId: string, form: FormData) {
 }
 
 export async function adminRestorePrompt(promptId: string) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   await restorePrompt(prisma, promptId);
   await logAction(prisma, { actorId: admin.id, action: "prompt_restored", targetType: "PROMPT", targetId: promptId });
   revalidatePath("/", "layout");
@@ -391,7 +394,7 @@ export async function adminRestorePrompt(promptId: string) {
 
 /** Lets a held prompt go public, exactly as it was submitted. */
 export async function adminApprovePrompt(promptId: string) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   const prompt = await approveHeldPrompt(prisma, promptId);
   if (prompt) {
     await prisma.notification.create({ data: { userId: prompt.creatorId, type: "PROMPT_APPROVED", promptId } });
@@ -403,14 +406,14 @@ export async function adminApprovePrompt(promptId: string) {
 
 /** A moderator has read a prompt that went live without the automatic check, and it is fine. */
 export async function adminMarkReviewed(promptId: string) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   await prisma.simPrompt.updateMany({ where: { id: promptId }, data: { flagged: false } });
   await logAction(prisma, { actorId: admin.id, action: "prompt_reviewed", targetType: "PROMPT", targetId: promptId });
   revalidatePath("/admin/prompts");
 }
 
 export async function adminResolveFlag(flagId: string, status: "RESOLVED" | "DISMISSED") {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   const flag = await prisma.moderationFlag.update({ where: { id: flagId }, data: { status } });
   await logAction(prisma, { actorId: admin.id, action: status === "RESOLVED" ? "flag_resolved" : "flag_dismissed", targetType: flag.targetType, targetId: flag.targetId, reason: flag.kind });
   revalidatePath("/admin/prompts");
@@ -418,7 +421,7 @@ export async function adminResolveFlag(flagId: string, status: "RESOLVED" | "DIS
 
 /** Puts a prompt in, or takes it out of, the hero carousel on the home page. */
 export async function adminSetFeatured(promptId: string, featured: boolean) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   await prisma.simPrompt.updateMany({ where: { id: promptId, status: "LIVE" }, data: { featured } });
   await logAction(prisma, { actorId: admin.id, action: featured ? "prompt_featured" : "prompt_unfeatured", targetType: "PROMPT", targetId: promptId });
   revalidatePath("/s", "layout");
@@ -427,7 +430,7 @@ export async function adminSetFeatured(promptId: string, featured: boolean) {
 /** Sets the theme of a Monthly Premiere. The theme is fixed once anyone has entered. */
 export async function adminSaveContest(_prev: FormState, form: FormData): Promise<FormState> {
   await requireFeature("PREMIERE");
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   const month = String(form.get("month") ?? "");
   const theme = String(form.get("theme") ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
   const description = String(form.get("description") ?? "").trim().slice(0, 600);
@@ -456,7 +459,7 @@ async function deviceKey(): Promise<string> {
 
 export async function enterPremiere(contestId: string, _prev: FormState, form: FormData): Promise<FormState> {
   await requireFeature("PREMIERE");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (!verified(viewer)) return { error: UNVERIFIED };
   try {
     await enterContest(prisma, { contestId, userId: viewer.id, promptId: String(form.get("promptId") ?? ""), now: worldsNow() });
@@ -470,7 +473,7 @@ export async function enterPremiere(contestId: string, _prev: FormState, form: F
 
 export async function withdrawPremiereEntry(contestId: string) {
   await requireFeature("PREMIERE");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   await withdrawEntry(prisma, { contestId, userId: viewer.id, now: worldsNow() }).catch((e) => { if (!(e instanceof PremiereError)) throw e; });
   revalidatePath("/s/premiere");
 }
@@ -481,6 +484,7 @@ export async function votePremiere(contestId: string, entryId: string): Promise<
   if (!viewer) return { error: "Sign in to vote." };
   if (!verified(viewer)) return { error: UNVERIFIED };
   if (!(await rateLimit(`pvote:${viewer.id}`, 20, 3600))) return { error: "You have changed your vote a lot. Try again later." };
+  if (!(await humanRecently(viewer.id))) return { error: "Confirm you are a person first, using the check at the top of this page." };
   try {
     await castVote(prisma, { contestId, userId: viewer.id, entryId, deviceKey: await deviceKey(), now: worldsNow() });
   } catch (e) {
@@ -496,7 +500,7 @@ export async function votePremiere(contestId: string, entryId: string): Promise<
 
 export async function judgeVersus(winnerId: string): Promise<{ ok?: true; error?: string }> {
   await requireFeature("VERSUS");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (!verified(viewer)) return { error: UNVERIFIED };
   if (!(await rateLimit(`versus:${viewer.id}`, 120, 3600))) return { error: "That's a lot of matches. Come back in a while." };
   const pair = (await redis().get(versusKey(viewer.id)))?.split(":");
@@ -513,7 +517,7 @@ export async function judgeVersus(winnerId: string): Promise<{ ok?: true; error?
 
 export async function skipVersus() {
   await requireFeature("VERSUS");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (await rateLimit(`versusskip:${viewer.id}`, 30, 3600)) await redis().del(versusKey(viewer.id));
   revalidatePath("/s/versus");
 }
@@ -523,7 +527,7 @@ export async function skipVersus() {
  * account follows the environment again. Logged.
  */
 export async function adminSetFlag(_prev: FormState, form: FormData): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   const flag = String(form.get("flag") ?? "");
   const state = String(form.get("state") ?? "");
   const username = String(form.get("username") ?? "").trim().replace(/^@/, "").toLowerCase();
@@ -541,7 +545,7 @@ export async function adminSetFlag(_prev: FormState, form: FormData): Promise<Fo
 }
 
 export async function adminClearFlag(userId: string, flag: string) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   await prisma.userFlag.deleteMany({ where: { userId, flag } });
   await logAction(prisma, { actorId: admin.id, action: "flag_override", targetType: "PROFILE", targetId: userId, reason: `${flag}: clear` });
   revalidatePath("/", "layout");

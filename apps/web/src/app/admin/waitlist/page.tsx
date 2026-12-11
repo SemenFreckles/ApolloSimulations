@@ -18,7 +18,7 @@ export default async function WaitlistPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <div>
-        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Moderation</Link> / Waitlist</p>
+        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Admin</Link> / Waitlist</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Waitlist</h1>
         <p className="mt-2 text-sm text-dim">{waiting} waiting · {entries.length - waiting} invited · {joined} joined. &quot;Send invite&quot; makes that person their own single-use code and emails it to them.</p>
         {!mailOn && <p className="card mt-4 border-sun/40 p-4 text-sm text-sun">Email is not set up on this server (<code>EMAIL_SERVER</code> is empty), so invites are not emailed. &quot;Send invite&quot; still creates the code: copy the link and send it yourself.</p>}

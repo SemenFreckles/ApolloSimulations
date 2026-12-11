@@ -83,6 +83,30 @@ browser, no email, name, username, IP address or content; signed-out visitors ge
 changes daily; Do Not Track and Global Privacy Control visitors are not counted. With
 `POSTHOG_KEY` empty nothing is sent.
 
+## Running it safely: admin, limits, monitoring
+
+Day-to-day operations are in [`docs/ops.md`](docs/ops.md); the launch checklist is
+[`docs/launch.md`](docs/launch.md). In short:
+
+- **One admin dashboard** at `/admin`: what is waiting for you (reports, held prompts,
+  copyright flags, DMCA notices, feedback, waitlist), key metrics (signups, publishes, likes,
+  D1/D7 retention), Claude API spend, feature flags, and which outside services are connected.
+- **Admin access** needs the admin role and a code from an authenticator app.
+  `npm run admin -- grant <email>` gives the role; the first visit to `/admin` walks through
+  setup. Locally, `DEV_SKIP_ADMIN_2FA=true` skips the code (ignored in production).
+- **"Send feedback"** is at the bottom of every page and lands in `/admin/feedback`.
+- **Claude spend cap**: `CLAUDE_DAILY_BUDGET_USD` (default 20). Alerts at 50/80/100%; at the
+  cap, "Help me expand" switches off and new prompts are held for review until midnight UTC.
+- **Bot protection, error monitoring, analytics, email** (Turnstile, Sentry, PostHog, Resend)
+  each switch on when their key is set in `.env` and are simply off without it.
+- **Emails**: people choose which notification emails they get in Settings; every email has
+  an unsubscribe link that works without signing in. `npm run emails:send` sends what is due
+  (the worker does this hourly).
+- **Backups**: `npm run db:backup` writes one; `npm run db:backup -- --test` also proves it
+  restores; `BACKUP_DAILY=true` makes the worker do it daily.
+- **End-to-end test**: with the site running locally, `npm run e2e` walks through invite
+  signup, draft, publish, like, comment, remix, share, notify-me and account deletion.
+
 ## Legal pages (drafts)
 
 `/terms`, `/privacy`, `/community-guidelines`, `/copyright` and `/creator-promise` are **drafts

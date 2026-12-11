@@ -5,7 +5,7 @@ import { track } from "@/lib/analytics";
 
 /**
  * The signed-in person's own data as one JSON file: account details, profile, published
- * prompts, drafts, comments, likes, follows and requests. Available during the deletion
+ * prompts, drafts, comments, likes, follows, requests, feedback messages and email preferences. Available during the deletion
  * grace period too.
  */
 export async function GET() {

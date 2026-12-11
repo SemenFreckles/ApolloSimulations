@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import { joinWaitlistAction } from "@/app/beta-actions";
 import type { FormState } from "@/app/actions";
 import { SubmitButton } from "./SubmitButton";
+import { HumanCheck } from "./HumanCheck";
 
 export function WaitlistForm() {
   const [state, action] = useActionState<FormState, FormData>(joinWaitlistAction, {});
@@ -18,6 +19,7 @@ export function WaitlistForm() {
       <input id="wl-note" name="note" maxLength={300} placeholder="What world would you write? (optional)" className="input" />
       {/* Not for people. Hidden from sight, from the keyboard and from screen readers. */}
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
+      <HumanCheck resetOn={state} />
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <p className="text-xs text-dim">We use your address only to send your invite. See the <a href="/privacy" className="text-sun hover:underline">Privacy Policy</a>.</p>
     </form>

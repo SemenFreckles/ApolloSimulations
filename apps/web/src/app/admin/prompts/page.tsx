@@ -21,7 +21,7 @@ const ACTIONS: Record<string, string> = {
   dmca_received: "Copyright notice received", dmca_upheld: "Copyright notice upheld", dmca_rejected: "Copyright notice rejected", flag_override: "Changed a feature flag for an account",
   premiere_created: "Announced a Premiere theme", premiere_theme_changed: "Changed a Premiere theme", premiere_finalized: "Premiere results published",
 };
-const FLAGS: Record<string, string> = { new_account_likes: "Likes from new accounts", new_account_votes: "Votes from new accounts", shared_device_votes: "Votes from one device", rapid_likes: "Liking very fast" };
+const FLAGS: Record<string, string> = { new_account_likes: "Likes from new accounts", new_account_votes: "Votes from new accounts", shared_device_votes: "Votes from one device", claude_spend_50: "Claude spend 50%", claude_spend_80: "Claude spend 80%", claude_spend_100: "Claude cap reached", rapid_likes: "Liking very fast" };
 
 const COPYRIGHT = "Copyright review";
 
@@ -95,7 +95,7 @@ export default async function PromptsAdmin() {
   return (
     <div className="mx-auto max-w-4xl space-y-12">
       <div>
-        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Moderation</Link> / Prompts</p>
+        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Admin</Link> / Prompts</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Prompt moderation</h1>
         <p className="mt-2 text-sm text-dim">You can hide a prompt, bring it back, or ban its creator. Nobody, including you, can change what a published prompt says. Reports from readers are on the <Link href="/admin" className="text-sun hover:underline">main moderation page</Link>.</p>
       </div>
@@ -148,8 +148,8 @@ export default async function PromptsAdmin() {
       </section>
 
       <section>
-        <h2 className="section-title mb-1">Suspicious activity ({flags.length})</h2>
-        <p className="mb-4 text-sm text-dim">Patterns that look like someone gaming likes or votes. Nothing is removed automatically.</p>
+        <h2 className="section-title mb-1">Alerts and suspicious activity ({flags.length})</h2>
+        <p className="mb-4 text-sm text-dim">Patterns that look like someone gaming likes or votes, and Claude spend alerts. Nothing is removed automatically.</p>
         {flags.length === 0 ? <p className="card p-8 text-center text-dim">No open flags.</p> : (
           <ul className="card divide-y divide-line">
             {flags.map((f) => {
@@ -158,7 +158,7 @@ export default async function PromptsAdmin() {
                 <li key={f.id} className="p-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="badge text-sun">{FLAGS[f.kind] ?? f.kind}</span>
-                    {t ? <Link href={t.href} className="font-medium hover:underline">{t.label}</Link> : <span className="text-dim">Target was deleted</span>}
+                    {f.targetType === "SYSTEM" ? <Link href="/admin#claude" className="font-medium hover:underline">Claude API spend, {f.targetId}</Link> : t ? <Link href={t.href} className="font-medium hover:underline">{t.label}</Link> : <span className="text-dim">Target was deleted</span>}
                     <span className="ml-auto text-xs text-dim">{timeAgo(f.createdAt)}</span>
                   </div>
                   <p className="mt-2 text-dim">{f.summary}</p>

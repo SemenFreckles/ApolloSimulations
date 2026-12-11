@@ -2,12 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { BRAND, env } from "@apollo/config";
+import { BRAND, EMAIL_CATEGORIES, env } from "@apollo/config";
 import { cancelDeletion, prisma, requestDeletion } from "@apollo/db";
 import { rateLimit } from "@apollo/infra";
 import { track } from "@/lib/analytics";
 import { sendMail } from "@/lib/mail";
-import { getViewer, requireViewer } from "@/lib/session";
+import { getViewer, requireWriter } from "@/lib/session";
 import type { FormState } from "./actions";
 
 const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -17,7 +17,7 @@ const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
  * erased when the grace period ends unless they cancel.
  */
 export async function requestAccountDeletion(_prev: FormState, form: FormData): Promise<FormState> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (String(form.get("confirm") ?? "").trim().toLowerCase().replace(/^@/, "") !== viewer.profile.username) return { error: `Type your username (${viewer.profile.username}) to confirm.` };
   if (form.get("understand") !== "on") return { error: "Tick the box to confirm you understand." };
   if (viewer.role === "ADMIN" && (await prisma.user.count({ where: { role: "ADMIN", status: "ACTIVE" } })) <= 1) return { error: "You are the only admin. Make someone else an admin before deleting this account." };
@@ -42,7 +42,18 @@ export async function requestAccountDeletion(_prev: FormState, form: FormData): 
 export async function cancelAccountDeletion() {
   const viewer = await getViewer();
   if (!viewer) redirect("/signin");
+  if (!(await rateLimit(`acctcancel:${viewer.id}`, 10, 3600))) redirect("/slow-down");
   if (await cancelDeletion(prisma, viewer.id)) await track("account_deletion_cancelled", { userId: viewer.id });
   revalidatePath("/", "layout");
   redirect("/settings");
+}
+
+/** Which notification emails this account gets. */
+export async function saveEmailPrefs(_prev: FormState, form: FormData): Promise<FormState> {
+  const viewer = await requireWriter();
+  if (!(await rateLimit(`emailprefs:${viewer.id}`, 30, 3600))) return { error: "Too many changes. Try again later." };
+  const prefs = Object.fromEntries(EMAIL_CATEGORIES.filter((c) => !c.required).map((c) => [c.id, form.get(c.id) === "on"]));
+  await prisma.user.update({ where: { id: viewer.id }, data: { emailPrefs: { ...prefs, all: Object.values(prefs).some(Boolean) } } });
+  revalidatePath("/settings");
+  return { ok: true };
 }

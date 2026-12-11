@@ -16,11 +16,11 @@ export function PromptLike({ promptId, liked, count, signedIn }: { promptId: str
   const [state, setOptimistic] = useOptimistic({ liked, count }, (s) => ({ liked: !s.liked, count: s.count + (s.liked ? -1 : 1) }));
   const [error, setError] = useState("");
   const [, start] = useTransition();
-  if (!signedIn) return <a href="/signin" className="btn"><Heart on={false} /> {compact(count)}</a>;
+  if (!signedIn) return <a href="/signin" aria-label={`Sign in to like. ${compact(count)} likes`} className="btn"><Heart on={false} /> {compact(count)}</a>;
   return (
     <span className="relative">
       <button
-        type="button" aria-pressed={state.liked} aria-label={state.liked ? "Unlike" : "Like"}
+        type="button" aria-pressed={state.liked} aria-label={`Like. ${compact(state.count)} likes`}
         className={`btn ${state.liked ? "border-sun/60 text-sun" : ""}`}
         onClick={() => start(async () => {
           setError("");

@@ -52,7 +52,7 @@ export async function Nav() {
                   {games && <MenuLink href="/studio">Studio</MenuLink>}
                   <MenuLink href={ROUTES.drafts}>Your drafts</MenuLink>
                   <MenuLink href="/settings">Settings</MenuLink>
-                  {viewer.role === "ADMIN" && <MenuLink href="/admin">Moderation</MenuLink>}
+                  {viewer.role === "ADMIN" && <MenuLink href="/admin">Admin</MenuLink>}
                   {featureOn("ROME_SIM", viewer) && <a href="/s/rome" className="block rounded-lg px-3 py-2 hover:bg-raised">Rome (internal)</a>}
                   <form action={signOutAction}>
                     <button className="w-full cursor-pointer rounded-lg px-3 py-2 text-left hover:bg-raised">Sign out</button>

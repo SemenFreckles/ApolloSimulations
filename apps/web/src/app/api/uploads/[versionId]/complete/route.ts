@@ -5,6 +5,8 @@ import { LIMITS } from "@apollo/config";
 import { prisma } from "@apollo/db";
 import { abortMultipartUpload, completeMultipartUpload, enqueueProcessing } from "@apollo/infra";
 import { getViewer } from "@/lib/session";
+import { sameOrigin } from "@/lib/guard";
+import { rateLimit } from "@apollo/infra";
 
 const Body = z.object({ parts: z.array(z.object({ PartNumber: z.number().int().min(1).max(10000), ETag: z.string().min(1).max(100) })).max(200) });
 
@@ -14,6 +16,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ version
   if (off) return off;
   const viewer = await getViewer();
   if (!viewer) return NextResponse.json({ error: "Sign in to upload a game." }, { status: 401 });
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Bad request" }, { status: 403 });
+  if (!(await rateLimit(`uploaddone:${viewer.id}`, 30, 3600))) return NextResponse.json({ error: "Too many uploads. Try again later." }, { status: 429 });
   const { versionId } = await params;
   const version = await prisma.gameVersion.findUnique({ where: { id: versionId }, include: { game: true } });
   if (!version || version.game.ownerId !== viewer.id) return NextResponse.json({ error: "Upload not found." }, { status: 404 });

@@ -6,6 +6,7 @@ import { contestPhase, contestWindow, finalizeDue, monthKey, monthLabel, prisma 
 import { withdrawPremiereEntry } from "@/app/s/actions";
 import { PromptCard } from "@/components/PromptCard";
 import { EnterPremiereForm, VoteButton } from "@/components/PremiereControls";
+import { HumanGate } from "@/components/HumanGate";
 import { SubmitButton } from "@/components/SubmitButton";
 import { worldsNow } from "@/lib/clock";
 import { getViewer } from "@/lib/session";
@@ -31,13 +32,14 @@ export default async function PremierePage({ searchParams }: { searchParams: Pro
   if (!contest && wanted) notFound();
 
   const head = (
+    <><HumanGate what="vote" />
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <p className="text-sm text-dim"><Link href="/s" className="hover:text-ink">{BRAND.section}</Link> / Monthly Premiere</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Monthly Premiere</h1>
       </div>
       <Link href="/s/premiere/hall-of-fame" className="btn">Hall of Fame</Link>
-    </div>
+    </div></>
   );
   if (!contest) {
     return <div className="mx-auto max-w-4xl">{head}<p className="card mt-8 p-12 text-center text-dim">The theme for {monthLabel(month)} has not been announced yet.</p></div>;

@@ -1,2 +1,2 @@
 { "name": "@apollo/config", "version": "0.0.0", "private": true, "main": "src/index.ts", "types": "src/index.ts",
-  "dependencies": { "zod": "^3.24.1" } }
+  "dependencies": { "zod": "^4.6.7" } }

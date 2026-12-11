@@ -143,6 +143,18 @@ export async function deletePrefix(prefix: string) {
   } while (token);
 }
 
+/** Every key under a prefix. */
+export async function listKeys(prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  let token: string | undefined;
+  do {
+    const page = await s3().send(new ListObjectsV2Command({ Bucket: Bucket(), Prefix: prefix, ContinuationToken: token }));
+    for (const o of page.Contents ?? []) if (o.Key) keys.push(o.Key);
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  return keys;
+}
+
 /** Streams a local file into the bucket without buffering it in memory. */
 export async function putFile(key: string, path: string, size: number, contentType: string) {
   const { createReadStream } = await import("node:fs");

@@ -15,7 +15,7 @@ export default async function FlagsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-10">
       <div>
-        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Moderation</Link> / Feature flags</p>
+        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Admin</Link> / Feature flags</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Feature flags</h1>
         <p className="mt-2 text-sm text-dim">Each flag is an environment variable, on only when it is set to <code>true</code>. Changing one means changing the environment and restarting. While a feature is off its pages return 404 and its links, actions and APIs are unavailable. Below, you can switch a feature on or off for single accounts without touching the environment.</p>
       </div>

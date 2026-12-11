@@ -3,6 +3,20 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { LEGAL_DOCS, LEGAL_MUST_ACCEPT, flagDefault, type LegalDocId } from "@apollo/config";
 import { prisma } from "@apollo/db";
+import { rateLimit, redis } from "@apollo/infra";
+import { admin2faPassed, admin2faSkipped } from "./admin2fa";
+
+/**
+ * Notes that this account used the site today: one row per account per day, written at most
+ * once a day thanks to a marker in Redis. Used only for the retention figures on the admin page.
+ */
+async function noteActiveDay(userId: string) {
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    if ((await redis().set(`seen:${userId}:${day}`, "1", "EX", 90_000, "NX")) !== "OK") return;
+    await prisma.userActiveDay.createMany({ data: [{ userId, day: new Date(day) }], skipDuplicates: true });
+  } catch { /* never in the way of a page */ }
+}
 
 /** The signed-in user with their profile, read fresh so bans, role and flag changes apply at once. */
 export const getViewer = cache(async () => {
@@ -14,6 +28,7 @@ export const getViewer = cache(async () => {
     include: { profile: true, flags: { select: { flag: true, enabled: true } }, acceptances: { select: { doc: true, version: true } } },
   });
   if (!user || user.status === "BANNED" || !user.profile) return null;
+  await noteActiveDay(user.id);
   /** Legal documents whose current version this account has not agreed to yet. */
   const toAccept: LegalDocId[] = LEGAL_MUST_ACCEPT.filter((d) => !user.acceptances.some((a) => a.doc === d && a.version === LEGAL_DOCS[d].version));
   /** While signup is by invite only, an account that has not used an invite code yet. Admins are let in. */
@@ -37,8 +52,36 @@ export async function requireViewer(): Promise<Viewer> {
   return viewer;
 }
 
-export async function requireAdmin(): Promise<Viewer> {
+/**
+ * For anything that writes: a signed-in, set-up account that is not writing implausibly fast.
+ * Every server action uses this (or requireAdminWrite), on top of the action's own limit.
+ */
+export async function requireWriter(): Promise<Viewer> {
+  const viewer = await requireViewer();
+  if (!(await rateLimit(`w:${viewer.id}`, 120, 60))) redirect("/slow-down");
+  return viewer;
+}
+
+/** An admin account, before the second step. Only the two-step page itself uses this. */
+export async function requireAdminRole(): Promise<Viewer> {
   const viewer = await requireViewer();
   if (viewer.role !== "ADMIN") redirect("/");
+  return viewer;
+}
+
+/**
+ * Every admin page and every admin action goes through here: the account must have the admin
+ * role AND have passed two-step sign-in in the last twelve hours.
+ */
+export async function requireAdmin(): Promise<Viewer> {
+  const viewer = await requireAdminRole();
+  if (!admin2faSkipped() && !(await admin2faPassed(viewer))) redirect("/admin/2fa");
+  return viewer;
+}
+
+/** For admin actions: the admin checks, plus a ceiling on how fast one admin account can change things. */
+export async function requireAdminWrite(): Promise<Viewer> {
+  const viewer = await requireAdmin();
+  if (!(await rateLimit(`aw:${viewer.id}`, 300, 60))) redirect("/slow-down");
   return viewer;
 }

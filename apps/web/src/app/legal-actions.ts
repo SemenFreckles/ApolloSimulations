@@ -9,8 +9,9 @@ import { INVITE_PROBLEMS, logAction, prisma, redeemInvite } from "@apollo/db";
 import { INVITE_COOKIE } from "@/lib/beta";
 import { rateLimit } from "@apollo/infra";
 import { signOut } from "@/auth";
-import { getViewer, requireAdmin } from "@/lib/session";
+import { getViewer, requireAdminWrite } from "@/lib/session";
 import type { FormState } from "./actions";
+import { HUMAN_ERROR, WRITE_LIMIT_ERROR, humanOk, writeLimit } from "@/lib/guard";
 
 /**
  * The welcome step: a date of birth (once) and agreement to the current Terms and Privacy
@@ -22,6 +23,9 @@ export async function completeWelcome(_prev: FormState, form: FormData): Promise
   if (!viewer) redirect("/signin");
   if (viewer.pendingDeletion) redirect("/welcome");
   if (viewer.toAccept.length && form.get("agree") !== "on") return { error: "Tick the box to agree before continuing." };
+  if (!(await writeLimit(viewer.id))) return { error: WRITE_LIMIT_ERROR };
+  // Signing up is where automated accounts are stopped.
+  if ((!viewer.birthDate || viewer.needsInvite) && !(await humanOk(viewer.id, form))) return { error: HUMAN_ERROR };
   const inviteCode = String(form.get("invite") ?? "").trim();
   if (viewer.needsInvite && !inviteCode) return { error: "Enter your invite code." };
 
@@ -84,7 +88,7 @@ export async function submitDmca(_prev: FormState, form: FormData): Promise<Form
 }
 
 export async function adminResolveDmca(id: string, form: FormData) {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   const upheld = form.get("outcome") === "upheld";
   const resolution = String(form.get("resolution") ?? "").trim().slice(0, 500);
   await prisma.dmcaRequest.update({ where: { id }, data: { status: upheld ? "RESOLVED" : "DISMISSED", resolution } });

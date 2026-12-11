@@ -14,7 +14,7 @@ export default async function DemandPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <div>
-        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Moderation</Link> / Demand</p>
+        <p className="text-sm text-dim"><Link href="/admin" className="hover:text-ink">Admin</Link> / Demand</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-3xl font-semibold tracking-tight">Demand</h1>
           <a href="/admin/demand/export" className="btn" download>Download CSV (all prompts)</a>

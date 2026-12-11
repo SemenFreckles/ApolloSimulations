@@ -10,7 +10,7 @@ import { logAction, prisma, publishIfReady } from "@apollo/db";
 import { deletePrefix, rateLimit } from "@apollo/infra";
 import { signOut } from "@/auth";
 import { storeImage } from "@/lib/images";
-import { requireAdmin, requireViewer } from "@/lib/session";
+import { requireAdminWrite, requireWriter } from "@/lib/session";
 
 export interface FormState {
   ok?: boolean;
@@ -27,7 +27,7 @@ export async function signOutAction() {
 
 export async function toggleLike(gameId: string) {
   await requireFeature("GAME_UPLOADS");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const game = await prisma.game.findUnique({ where: { id: gameId }, select: { id: true, ownerId: true, status: true } });
   if (!game || game.status !== "LIVE") return;
   const where = { userId_gameId: { userId: viewer.id, gameId } };
@@ -47,7 +47,7 @@ export async function toggleLike(gameId: string) {
 }
 
 export async function toggleFollow(userId: string) {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   if (userId === viewer.id) return;
   const where = { followerId_followingId: { followerId: viewer.id, followingId: userId } };
   if (await prisma.follow.findUnique({ where })) {
@@ -63,7 +63,7 @@ export async function toggleFollow(userId: string) {
 
 export async function addComment(gameId: string, parentId: string | null, _prev: FormState, form: FormData): Promise<FormState> {
   await requireFeature("GAME_UPLOADS");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const body = String(form.get("body") ?? "").trim();
   if (!body) return { error: "Write something first." };
   if (body.length > 2000) return { error: "Comments can be up to 2,000 characters." };
@@ -96,7 +96,7 @@ export async function addComment(gameId: string, parentId: string | null, _prev:
 /** Authors can delete their own comments; the game's creator and admins can delete any. */
 export async function deleteComment(commentId: string) {
   await requireFeature("GAME_UPLOADS");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const comment = await prisma.comment.findUnique({ where: { id: commentId }, include: { game: { select: { ownerId: true } }, _count: { select: { replies: true } } } });
   if (!comment) return;
   if (comment.authorId !== viewer.id && comment.game.ownerId !== viewer.id && viewer.role !== "ADMIN") return;
@@ -108,7 +108,7 @@ export async function deleteComment(commentId: string) {
 }
 
 export async function submitReport(targetType: "GAME" | "COMMENT" | "PROFILE" | "PROMPT" | "PROMPT_COMMENT", targetId: string, _prev: FormState, form: FormData): Promise<FormState> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const reason = String(form.get("reason") ?? "");
   if (!(REPORT_REASONS as readonly string[]).includes(reason)) return { error: "Pick a reason." };
   if (!(await rateLimit(`report:${viewer.id}`, LIMITS.reportsPerHour, 3600))) return { error: "You've sent a lot of reports. Try again later." };
@@ -124,7 +124,7 @@ export async function submitReport(targetType: "GAME" | "COMMENT" | "PROFILE" | 
 }
 
 export async function markNotificationsRead() {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   await prisma.notification.updateMany({ where: { userId: viewer.id, readAt: null }, data: { readAt: new Date() } });
   revalidatePath("/", "layout");
 }
@@ -143,7 +143,7 @@ const Details = z.object({
 
 export async function saveGameDetails(gameId: string, _prev: FormState, form: FormData): Promise<FormState> {
   await requireFeature("GAME_UPLOADS");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const game = await prisma.game.findUnique({ where: { id: gameId } });
   if (!game || game.ownerId !== viewer.id) return { error: "Game not found." };
 
@@ -188,7 +188,7 @@ export async function saveGameDetails(gameId: string, _prev: FormState, form: Fo
 
 export async function deleteGame(gameId: string) {
   await requireFeature("GAME_UPLOADS");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const game = await prisma.game.findUnique({ where: { id: gameId } });
   if (!game || (game.ownerId !== viewer.id && viewer.role !== "ADMIN")) return;
   await prisma.game.delete({ where: { id: gameId } });
@@ -199,7 +199,7 @@ export async function deleteGame(gameId: string) {
 
 export async function togglePin(gameId: string) {
   await requireFeature("GAME_UPLOADS");
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const game = await prisma.game.findUnique({ where: { id: gameId } });
   if (!game || game.ownerId !== viewer.id) return;
   await prisma.game.update({ where: { id: gameId }, data: { pinnedAt: game.pinnedAt ? null : new Date() } });
@@ -209,7 +209,7 @@ export async function togglePin(gameId: string) {
 // ── Profile ─────────────────────────────────────────────────────
 
 export async function updateProfile(_prev: FormState, form: FormData): Promise<FormState> {
-  const viewer = await requireViewer();
+  const viewer = await requireWriter();
   const username = String(form.get("username") ?? "").trim().toLowerCase();
   const displayName = String(form.get("displayName") ?? "").trim().slice(0, 40);
   if (!USERNAME_RE.test(username)) return { error: "Usernames are 3-24 characters: lowercase letters, numbers and underscores." };
@@ -238,7 +238,7 @@ export async function updateProfile(_prev: FormState, form: FormData): Promise<F
 
 export async function adminSetGameStatus(gameId: string, action: "unpublish" | "restore" | "approve") {
   await requireFeature("GAME_UPLOADS");
-  await requireAdmin();
+  await requireAdminWrite();
   const game = await prisma.game.findUnique({ where: { id: gameId } });
   if (!game) return;
   await prisma.game.update({
@@ -253,7 +253,7 @@ export async function adminSetGameStatus(gameId: string, action: "unpublish" | "
 }
 
 export async function adminSetUserStatus(userId: string, status: "ACTIVE" | "BANNED") {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   if (userId === admin.id) return;
   await prisma.user.update({ where: { id: userId }, data: { status } });
   await logAction(prisma, { actorId: admin.id, action: status === "BANNED" ? "user_banned" : "user_unbanned", targetType: "PROFILE", targetId: userId });
@@ -261,7 +261,7 @@ export async function adminSetUserStatus(userId: string, status: "ACTIVE" | "BAN
 }
 
 export async function adminResolveReport(reportId: string, status: "RESOLVED" | "DISMISSED") {
-  const admin = await requireAdmin();
+  const admin = await requireAdminWrite();
   await prisma.report.update({ where: { id: reportId }, data: { status, resolvedById: admin.id } });
   revalidatePath("/admin");
 }

@@ -1,6 +1,6 @@
 import { env } from "@apollo/config";
 import { prisma } from "@apollo/db";
-import { getViewer } from "@/lib/session";
+import { getViewer, requireAdmin } from "@/lib/session";
 
 // Values that a spreadsheet would run as a formula are made inert.
 const cell = (v: string | number) => {
@@ -13,6 +13,8 @@ const cell = (v: string | number) => {
 export async function GET() {
   const viewer = await getViewer();
   if (!viewer || viewer.role !== "ADMIN" || viewer.needsOnboarding) return new Response("Not found", { status: 404 });
+  // Admins must also have passed two-step sign-in; this sends them to it if not.
+  await requireAdmin();
   const base = env().APP_URL.replace(/\/$/, "");
   const rows = await prisma.simPrompt.findMany({
     where: { wantCount: { gt: 0 } }, orderBy: [{ wantCount: "desc" }, { likeCount: "desc" }],

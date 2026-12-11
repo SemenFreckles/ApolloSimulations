@@ -76,6 +76,7 @@ export * from "./rome";
 export * from "./brand";
 export * from "./flags";
 export * from "./legal";
+export * from "./email";
 
 export const SIM_GENRES = [
   { id: "HISTORICAL", label: "Historical", from: "#3b2a14", to: "#b7791f" },

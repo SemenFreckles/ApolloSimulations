@@ -43,5 +43,19 @@ body { background: var(--color-void); color: var(--color-ink); font-family: var(
 .legal ul { @apply mt-3 list-disc space-y-2 pl-6 text-dim marker:text-dim; }
 .legal ol { @apply mt-3 list-decimal space-y-2 pl-6 text-dim; }
 .legal strong { @apply font-semibold text-ink; }
-.legal a { @apply text-sun underline-offset-2 hover:underline; }
+.legal a { @apply text-sun; }
+/* Links inside running text are underlined, so they are not told apart by colour alone. */
+:is(p, label, .legal) a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .legal .placeholder { @apply rounded border border-dashed border-sun/50 px-1 text-sun; }
+
+/* Touch screens. Utilities still win over these, so a link or button styled elsewhere keeps its shape. */
+@layer base {
+  @media (pointer: coarse) {
+    /* Anything tappable that stands on its own is at least 24 by 24 (WCAG 2.2, target size). Links inside a sentence are left alone. */
+    a:not(:where(p, label, .legal) a), button, summary { display: inline-block; min-height: 24px; min-width: 24px; }
+  }
+}
+/* iOS Safari zooms the whole page when a focused field's text is under 16px. Not in a layer, so it wins over text-size utilities. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+}
